@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-unsafe-return */
+/* eslint-disable @typescript-eslint/no-unsafe-argument */
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
 /* eslint-disable prettier/prettier */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
@@ -14,18 +16,35 @@ export class CustomerService {
           "x-tenant-id": req.headers["x-tenant-id"],
         },
       });
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-return
       return response.data;
     } catch (error: any) {
       console.error(
         "Error fetching customer info:",
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
         error?.response?.data || error.message
       );
 
       throw new Error(
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-member-access
         error?.response?.data?.message || "Failed to fetch customer info"
+      );
+    }
+  }
+
+  async syncCustomer(req, dto) {
+    try {
+      const response = await axiosClient.post(`/customers`, dto, {
+        headers: {
+          "x-bu-key": req.headers["x-bu-key"],
+          "x-tenant-id": req.headers["x-tenant-id"],
+        },
+      });
+      return response.data;
+    } catch (error: any) {
+      console.error(
+        "Error while sync customer:",
+        error?.response?.data || error.message
+      );
+      throw new Error(
+        error?.response?.data?.message || "Failed to sync customer"
       );
     }
   }
