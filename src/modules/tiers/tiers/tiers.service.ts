@@ -1,5 +1,5 @@
-import { Injectable } from '@nestjs/common';
-import axiosClient from 'src/common/axios-client';
+import { Injectable } from "@nestjs/common";
+import axiosClient from "src/common/axios-client";
 
 type Tier = {
   id: number;
@@ -17,20 +17,20 @@ export class TiersService {
         headers: {
           Authorization: `Bearer ${token}`,
           // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-          'user-secret': token,
+          "user-secret": token,
         },
       });
       // eslint-disable-next-line @typescript-eslint/no-unsafe-return
       return response.data;
     } catch (error: any) {
       console.error(
-        'Error while creating tier:',
+        "Error while creating tier:",
         // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-        error?.response?.data || error.message,
+        error?.response?.data || error.message
       );
       throw new Error(
         // eslint-disable-next-line @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-member-access
-        error?.response?.data?.message || 'Failed to create tier',
+        error?.response?.data?.message || "Failed to create tier"
       );
     }
   }
@@ -38,7 +38,7 @@ export class TiersService {
   async findAll(client_id: number, name: string) {
     try {
       const response = await axiosClient.get(
-        `/tiers/${client_id}?name=${name}`,
+        `/tiers/${client_id}?name=${name}`
       );
       // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
       const tiers = response?.data ? (response?.data?.tiers as Tier[]) : [];
@@ -51,18 +51,18 @@ export class TiersService {
           acc[buId].push(tier);
           return acc;
         },
-        {} as Record<number, Tier[]>,
+        {} as Record<number, Tier[]>
       );
       return grouped;
     } catch (error: any) {
       console.error(
-        'Error fetching tiers:',
+        "Error fetching tiers:",
         // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-        error?.response?.data || error.message,
+        error?.response?.data || error.message
       );
       throw new Error(
         // eslint-disable-next-line @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-member-access
-        error?.response?.data?.message || 'Failed to fetch tiers',
+        error?.response?.data?.message || "Failed to fetch tiers"
       );
     }
   }
