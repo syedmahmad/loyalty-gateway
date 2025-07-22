@@ -12,6 +12,7 @@ export class BusinessUnitService {
   constructor(private readonly dataSource: DataSource) {}
   async getSingleBusinessUnit(businessUnitUuId) {
     try {
+      console.log("Business Unit Result1:", businessUnitUuId);
       const query = `SELECT 
         bu.*,
         t.name AS tenant_name,
@@ -20,7 +21,7 @@ export class BusinessUnitService {
       JOIN tenant t ON t.id = bu.tenant_id
       WHERE bu.uuid = ?`;
       const result = await this.dataSource.query(query, [businessUnitUuId]);
-      console.log("Business Unit Result:", result, businessUnitUuId);
+      console.log("Business Unit Result2:", result, businessUnitUuId);
       return result[0];
     } catch (error: any) {
       console.error(
