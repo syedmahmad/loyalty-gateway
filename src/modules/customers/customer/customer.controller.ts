@@ -1,7 +1,9 @@
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 /* eslint-disable @typescript-eslint/no-unsafe-return */
 import { Body, Controller, Get, Param, Post, Req } from "@nestjs/common";
 import { CustomerService } from "./customer.service";
 import { BulkCreateCustomerDto } from "../dto/create-customer.dto";
+import { TenantMapper } from "src/mappers/tenantMapper";
 
 @Controller("customer")
 export class CustomerController {
@@ -13,6 +15,9 @@ export class CustomerController {
 
   @Post("/sync")
   async syc(@Req() req: Request, @Body() dto: BulkCreateCustomerDto) {
-    return this.service.syncCustomer(req, dto);
+    const tenant: string = req["tenant"];
+    const mapper = new TenantMapper(tenant);
+    const mappedPayload = mapper.createCustomer(dto);
+    return this.service.syncCustomer(req, mappedPayload);
   }
 }

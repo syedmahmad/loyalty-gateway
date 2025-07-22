@@ -15,23 +15,21 @@ export class TenantMiddleware implements NestMiddleware {
 
   async use(req: Request, res: Response, next: NextFunction) {
     const tenantUuId = req.headers["x-tenant-id"];
-    const businessUnitUuId = req.headers["x-bu-key"];
+    const businessUnitUuId = req.headers["x-business-unit-id"];
 
     if (!tenantUuId && !businessUnitUuId) {
       throw new UnauthorizedException("header is missing");
     }
 
     const bu = await this.service.getSingleBusinessUnit(businessUnitUuId);
-
     if (!bu) {
       throw new UnauthorizedException("Business unit not found");
     }
-
-    if (bu.tenant.uuid !== tenantUuId) {
+    if (bu.tenant_uuid !== tenantUuId) {
       throw new UnauthorizedException("Invalid tenant id");
     }
 
-    req["tenant"] = bu?.tenant?.name;
+    req["tenant"] = bu?.tenant_name;
     next();
   }
 }

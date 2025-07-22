@@ -3,7 +3,11 @@
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
 /* eslint-disable prettier/prettier */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
-import { Injectable } from "@nestjs/common";
+import {
+  BadRequestException,
+  Injectable,
+  InternalServerErrorException,
+} from "@nestjs/common";
 import axiosClient from "src/common/axios-client";
 
 @Injectable()
@@ -12,40 +16,43 @@ export class CustomerService {
     try {
       const response = await axiosClient.get(`/customers/single/${uuid}`, {
         headers: {
-          "x-bu-key": req.headers["x-bu-key"],
+          "x-business-unit-id": req.headers["x-business-unit-id"],
           "x-tenant-id": req.headers["x-tenant-id"],
         },
       });
       return response.data;
     } catch (error: any) {
-      console.error(
-        "Error fetching customer info:",
-        error?.response?.data || error.message
-      );
+      const message =
+        error?.response?.data?.message || "Failed to get customer info";
+      const status = error?.response?.status || 500;
 
-      throw new Error(
-        error?.response?.data?.message || "Failed to fetch customer info"
-      );
+      if (status >= 400 && status < 500) {
+        throw new BadRequestException(message);
+      }
+
+      throw new InternalServerErrorException(message);
     }
   }
 
-  async syncCustomer(req, dto) {
+  async syncCustomer(req, mappedPayload) {
     try {
-      const response = await axiosClient.post(`/customers`, dto, {
+      const response = await axiosClient.post(`/customers`, mappedPayload, {
         headers: {
-          "x-bu-key": req.headers["x-bu-key"],
+          "x-business-unit-id": req.headers["x-business-unit-id"],
           "x-tenant-id": req.headers["x-tenant-id"],
         },
       });
       return response.data;
     } catch (error: any) {
-      console.error(
-        "Error while sync customer:",
-        error?.response?.data || error.message
-      );
-      throw new Error(
-        error?.response?.data?.message || "Failed to sync customer"
-      );
+      const message =
+        error?.response?.data?.message || "Failed to sync customer";
+      const status = error?.response?.status || 500;
+
+      if (status >= 400 && status < 500) {
+        throw new BadRequestException(message);
+      }
+
+      throw new InternalServerErrorException(message);
     }
   }
 }

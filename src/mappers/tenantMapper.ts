@@ -7,12 +7,12 @@ export class TenantMapper {
 
   createUser(payload: any): any {
     switch (this.tenant) {
-      case 'DKM':
+      case "DKM":
         return {
           name: payload.full_name,
           email: payload.email_address,
         };
-      case 'NATC':
+      case "NATC":
         return {
           userName: payload.username,
           mailId: payload.email,
@@ -24,12 +24,12 @@ export class TenantMapper {
 
   createCoupon(payload: any): any {
     switch (this.tenant) {
-      case 'helloworld':
+      case "DKM":
         return {
           name: payload.full_name,
           email: payload.email_address,
         };
-      case 'NATC':
+      case "NATC":
         return {
           userName: payload.username,
           mailId: payload.email,
@@ -41,9 +41,9 @@ export class TenantMapper {
 
   editCoupon(payload: any): any {
     switch (this.tenant) {
-      case 'helloworld':
+      case "DKM":
         return { ...payload };
-      case 'NATC':
+      case "NATC":
         return {
           couponId: payload.id,
           updatedFields: payload.changes,
@@ -55,7 +55,7 @@ export class TenantMapper {
 
   createTier(payload: any): any {
     switch (this.tenant) {
-      case 'DKM':
+      case "DKM":
         return {
           name: payload.tier_name,
           min_points: payload.points,
@@ -65,7 +65,7 @@ export class TenantMapper {
           created_by: payload.created_by,
           updated_by: payload.updated_by,
         };
-      case 'NATC':
+      case "NATC":
         return {
           name: payload.name,
           min_points: payload.min_points,
@@ -75,6 +75,20 @@ export class TenantMapper {
           created_by: payload.created_by,
           updated_by: payload.updated_by,
         };
+      default:
+        throw new Error(`Unknown tenant: ${this.tenant}`);
+    }
+  }
+
+  createCustomer(payload: any): any {
+    switch (this.tenant) {
+      case "DKM":
+        return {
+          name: payload.full_name,
+          email: payload.email_address,
+        };
+      case "NATC":
+        return { ...payload };
       default:
         throw new Error(`Unknown tenant: ${this.tenant}`);
     }
