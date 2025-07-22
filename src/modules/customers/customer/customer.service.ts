@@ -22,6 +22,7 @@ export class CustomerService {
       });
       return response.data;
     } catch (error: any) {
+
       const message =
         error?.response?.data?.message || "Failed to get customer info";
       const status = error?.response?.status || 500;

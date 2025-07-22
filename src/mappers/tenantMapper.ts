@@ -2,17 +2,19 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 // import { ITenantMapper } from './tenant-mapper.interface';
 
+import { TENANT } from "src/config/constants";
+
 export class TenantMapper {
   constructor(private tenant: string) {}
 
   createUser(payload: any): any {
     switch (this.tenant) {
-      case "DKM":
+      case TENANT.DKM:
         return {
           name: payload.full_name,
           email: payload.email_address,
         };
-      case "NATC":
+      case TENANT.NATC:
         return {
           userName: payload.username,
           mailId: payload.email,
@@ -24,12 +26,12 @@ export class TenantMapper {
 
   createCoupon(payload: any): any {
     switch (this.tenant) {
-      case "DKM":
+      case TENANT.DKM:
         return {
           name: payload.full_name,
           email: payload.email_address,
         };
-      case "NATC":
+      case TENANT.NATC:
         return {
           userName: payload.username,
           mailId: payload.email,
@@ -41,9 +43,9 @@ export class TenantMapper {
 
   editCoupon(payload: any): any {
     switch (this.tenant) {
-      case "DKM":
+      case TENANT.DKM:
         return { ...payload };
-      case "NATC":
+      case TENANT.NATC:
         return {
           couponId: payload.id,
           updatedFields: payload.changes,
@@ -55,7 +57,7 @@ export class TenantMapper {
 
   createTier(payload: any): any {
     switch (this.tenant) {
-      case "DKM":
+      case TENANT.DKM:
         return {
           name: payload.tier_name,
           min_points: payload.points,
@@ -65,7 +67,7 @@ export class TenantMapper {
           created_by: payload.created_by,
           updated_by: payload.updated_by,
         };
-      case "NATC":
+      case TENANT.NATC:
         return {
           name: payload.name,
           min_points: payload.min_points,
@@ -82,12 +84,12 @@ export class TenantMapper {
 
   createCustomer(payload: any): any {
     switch (this.tenant) {
-      case "DKM":
+      case TENANT.DKM:
         return {
           name: payload.full_name,
           email: payload.email_address,
         };
-      case "NATC":
+      case TENANT.NATC:
         return { ...payload };
       default:
         throw new Error(`Unknown tenant: ${this.tenant}`);
