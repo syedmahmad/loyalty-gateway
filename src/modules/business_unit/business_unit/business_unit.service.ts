@@ -20,6 +20,7 @@ export class BusinessUnitService {
       JOIN tenant t ON t.id = bu.tenant_id
       WHERE bu.uuid = ?`;
       const result = await this.dataSource.query(query, [businessUnitUuId]);
+      console.log("Business Unit Result:", result, businessUnitUuId);
       return result[0];
     } catch (error: any) {
       console.error(
