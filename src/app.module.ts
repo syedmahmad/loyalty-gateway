@@ -1,5 +1,5 @@
 /* eslint-disable prettier/prettier */
-import { MiddlewareConsumer, Module } from "@nestjs/common";
+import { MiddlewareConsumer, Module, RequestMethod } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { AppController } from "./app.controller";
 import { AppService } from "./app.service";
@@ -14,6 +14,9 @@ import { BusinessUnitService } from "src/modules/business_unit/business_unit/bus
 import { BusinessUnitModule } from "./modules/business_unit/business_unit.module";
 import { ScheduleModule } from "@nestjs/schedule";
 import { TypeOrmModule } from "@nestjs/typeorm";
+import { QrCodesModule } from "./qr_codes/qr_codes.module";
+import { QrCodesController } from "./qr_codes/qr_codes/qr_codes.controller";
+import { QrCodesService } from "./qr_codes/qr_codes/qr_codes.service";
 
 @Module({
   imports: [
@@ -36,12 +39,19 @@ import { TypeOrmModule } from "@nestjs/typeorm";
     IntegrationsModule,
     TiersModule,
     BusinessUnitModule,
+    QrCodesModule,
   ],
-  controllers: [AppController],
-  providers: [AppService, BusinessUnitService],
+  controllers: [AppController, QrCodesController],
+  providers: [AppService, BusinessUnitService, QrCodesService],
 })
 export class AppModule {
   configure(consumer: MiddlewareConsumer) {
-    consumer.apply(TenantMiddleware).forRoutes("*");
+    consumer
+      .apply(TenantMiddleware)
+      .exclude({
+        path: "qrcodes/qr/:shortid",
+        method: RequestMethod.ALL,
+      })
+      .forRoutes("*");
   }
 }

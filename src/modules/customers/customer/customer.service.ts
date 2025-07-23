@@ -40,9 +40,11 @@ export class CustomerService {
   }
 
   async syncCustomer(req, mappedPayload) {
+    const token = req.headers?.authorization?.replace(/^Bearer\s+/i, "");
     try {
       const response = await axiosClient.post(`/customers`, mappedPayload, {
         headers: {
+          "user-secret": token,
           "x-business-unit-id": req.headers["x-business-unit-id"],
           "x-tenant-id": req.headers["x-tenant-id"],
         },
@@ -153,5 +155,4 @@ export class CustomerService {
 
     throw new BadRequestException("Event not found");
   }
-
 }
