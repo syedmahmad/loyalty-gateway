@@ -40,11 +40,9 @@ export class CustomerService {
   }
 
   async syncCustomer(req, mappedPayload) {
-    const token = req.headers?.authorization?.replace(/^Bearer\s+/i, "");
     try {
       const response = await axiosClient.post(`/customers`, mappedPayload, {
         headers: {
-          "user-secret": token,
           "x-business-unit-id": req.headers["x-business-unit-id"],
           "x-tenant-id": req.headers["x-tenant-id"],
         },
@@ -70,7 +68,7 @@ export class CustomerService {
       wlt.*
       FROM customer cus
       JOIN wallet wlt ON wlt.customer_id = cus.id
-      WHERE cus.id = ?`;
+      WHERE cus.uuid = ?`;
     const customerInfo = await this.dataSource.query(customerQuery, [
       bodyPayload.customer_id,
     ]);
@@ -135,7 +133,7 @@ export class CustomerService {
 
       try {
         const response = await axiosClient.post(
-          `/wallets/transactions`,
+          `/wallets/create-transaction`,
           customerWalletPayload
         );
         return response.data;

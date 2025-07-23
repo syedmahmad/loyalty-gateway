@@ -16,11 +16,6 @@ export class TenantMiddleware implements NestMiddleware {
   async use(req: Request, res: Response, next: NextFunction) {
     const tenantUuId = req.headers["x-tenant-id"];
     const businessUnitUuId = req.headers["x-business-unit-id"];
-    const authHeader = req.headers["authorization"];
-
-    if (!authHeader) {
-      throw new UnauthorizedException("Authorization header is missing");
-    }
 
     if (!tenantUuId && !businessUnitUuId) {
       throw new UnauthorizedException("header is missing");
