@@ -20,4 +20,10 @@ export class CustomerController {
     const mappedPayload = mapper.createCustomer(dto);
     return this.service.syncCustomer(req, mappedPayload);
   }
+
+  @Post("earn-burn")
+  async earnAndBurnPoints(@Req() req: Request, @Body() body: any) {
+    // const tenant: string = req["tenant"];
+    return this.service.earnAndBurnPoints(body);
+  }
 }
