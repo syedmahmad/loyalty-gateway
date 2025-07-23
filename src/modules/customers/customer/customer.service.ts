@@ -61,7 +61,7 @@ export class CustomerService {
     }
   }
 
-  async earnAndBurnPoints(bodyPayload) {
+  async earnPoints(bodyPayload) {
     const customerQuery = `SELECT 
       cus.*,
       wlt.id as wallet_id,

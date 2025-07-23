@@ -21,9 +21,9 @@ export class CustomerController {
     return this.service.syncCustomer(req, mappedPayload);
   }
 
-  @Post("earn-burn")
-  async earnAndBurnPoints(@Req() req: Request, @Body() body: any) {
+  @Post("earn")
+  async earnPoints(@Req() req: Request, @Body() body: any) {
     // const tenant: string = req["tenant"];
-    return this.service.earnAndBurnPoints(body);
+    return this.service.earnPoints(body);
   }
 }
