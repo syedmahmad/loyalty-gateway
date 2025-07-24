@@ -153,4 +153,86 @@ export class CustomerService {
 
     throw new BadRequestException("Event not found");
   }
+
+  async burnPoints(bodyPayload) {
+    const { customer_id, points_to_burn, rule_name, total_amount } = bodyPayload;
+
+    const customerQuery = `SELECT 
+      cus.*, 
+      wlt.id as wallet_id, 
+      wlt.* 
+      FROM customer cus 
+      JOIN wallet wlt ON wlt.customer_id = cus.id 
+      WHERE cus.uuid = ?`;
+
+    const customerInfo = await this.dataSource.query(customerQuery, [customer_id]);
+    const customer = customerInfo[0];
+
+    if (!customer) {
+      throw new NotFoundException("Customer not found");
+    }
+
+    const ruleQuery = `SELECT * FROM rules WHERE status = 1 AND name = ? AND type = 'burn'`;
+    const rules = await this.dataSource.query(ruleQuery, [rule_name]);
+    const rule = rules[0];
+
+    if (!rule) {
+      throw new NotFoundException("Burn rule not found");
+    }
+
+    // Rule Validations
+    if (total_amount < rule.min_amount_spent) {
+      throw new BadRequestException(`Minimum amount to burn points is ${rule.min_amount_spent}`);
+    }
+
+    if (points_to_burn > rule.max_redeemption_points_limit) {
+      throw new BadRequestException(`You can burn at most ${rule.max_redeemption_points_limit} points in one transaction`);
+    }
+
+    const discountAmount = points_to_burn * rule.points_conversion_factor;
+    const maxAllowedDiscount = (total_amount * rule.max_burn_percent_on_invoice) / 100;
+
+    if (discountAmount > maxAllowedDiscount) {
+      throw new BadRequestException(
+        `You can only burn up to ${rule.max_burn_percent_on_invoice}% of the invoice`
+      );
+    }
+
+    // Wallet Transaction Payload
+    const burnPayload: any = {
+      customer_id: customer.id,
+      business_unit_id: customer.business_unit_id,
+      wallet_id: customer.wallet_id,
+      type: "burn",
+      amount: points_to_burn,
+      status: "active",
+      source_type: rule.name,
+      source_id: rule.id,
+      description: `Burned ${points_to_burn} points for a discount of ${discountAmount} on total amount of ${total_amount}`,
+    };
+
+    try {
+      await axiosClient.post(`/wallets/create-transaction`, burnPayload);
+      const walletQuery = `SELECT * FROM wallet WHERE id = ?`;
+      const walletInfo = await this.dataSource.query(walletQuery, [customer.wallet_id]);
+      const wallet = walletInfo[0];
+      return {
+        message: "Burn successful",
+        total_amount,
+        discount_amount: discountAmount,
+        payable_amount: total_amount - discountAmount,
+        wallet: wallet
+      };
+    } catch (error: any) {
+      const message =
+        error?.response?.data?.message || "Failed to create burn transaction";
+      const status = error?.response?.status || 500;
+
+      if (status >= 400 && status < 500) {
+        throw new BadRequestException(message);
+      }
+
+      throw new InternalServerErrorException(message);
+    }
+  }
 }

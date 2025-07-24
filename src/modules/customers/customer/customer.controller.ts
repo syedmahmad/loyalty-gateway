@@ -4,6 +4,7 @@ import { Body, Controller, Get, Param, Post, Req } from "@nestjs/common";
 import { CustomerService } from "./customer.service";
 import { BulkCreateCustomerDto } from "../dto/create-customer.dto";
 import { TenantMapper } from "src/mappers/tenantMapper";
+import { BurnPointsDto } from "../dto/burn-points.dto";
 
 @Controller("customer")
 export class CustomerController {
@@ -24,6 +25,11 @@ export class CustomerController {
   @Post("earn")
   async earnPoints(@Req() req: Request, @Body() body: any) {
     // const tenant: string = req["tenant"];
+    return this.service.earnPoints(body);
+  }
+
+  @Post("burn")
+  async burnPoints(@Body() body: BurnPointsDto) {
     return this.service.earnPoints(body);
   }
 }
