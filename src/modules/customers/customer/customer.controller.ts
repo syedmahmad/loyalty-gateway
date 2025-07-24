@@ -30,6 +30,6 @@ export class CustomerController {
 
   @Post("burn")
   async burnPoints(@Body() body: BurnPointsDto) {
-    return this.service.earnPoints(body);
+    return this.service.burnPoints(body);
   }
 }

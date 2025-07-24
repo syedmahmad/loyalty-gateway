@@ -5,7 +5,7 @@ export class BurnPointsDto {
   customer_id: string;
 
   @IsString()
-  rule_name: string;
+  event_name: string;
 
   @IsNumber()
   @IsPositive()

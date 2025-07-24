@@ -155,7 +155,7 @@ export class CustomerService {
   }
 
   async burnPoints(bodyPayload) {
-    const { customer_id, points_to_burn, rule_name, total_amount } = bodyPayload;
+    const { customer_id, points_to_burn, event_name, total_amount } = bodyPayload;
 
     const customerQuery = `SELECT 
       cus.*, 
@@ -172,8 +172,8 @@ export class CustomerService {
       throw new NotFoundException("Customer not found");
     }
 
-    const ruleQuery = `SELECT * FROM rules WHERE status = 1 AND name = ? AND type = 'burn'`;
-    const rules = await this.dataSource.query(ruleQuery, [rule_name]);
+    const ruleQuery = `SELECT * FROM rules WHERE status = 1 AND name = ? AND rule_type = 'burn'`;
+    const rules = await this.dataSource.query(ruleQuery, [event_name]);
     const rule = rules[0];
 
     if (!rule) {
