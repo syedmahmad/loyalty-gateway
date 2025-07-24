@@ -12,6 +12,7 @@ import {
 } from "@nestjs/common";
 import axiosClient from "src/common/axios-client";
 import { DataSource } from "typeorm";
+import * as dayjs from "dayjs";
 
 @Injectable()
 export class CustomerService {
@@ -100,6 +101,8 @@ export class CustomerService {
 
     const earnPoints = matchedRule?.reward_points || 0;
 
+    const currentDate = new Date();
+
     // Update points: earn - burn
     const customerWalletPayload: any = {
       customer_id: customer?.id,
@@ -110,7 +113,14 @@ export class CustomerService {
       status: "active",
       source_type: matchedRule.event_triggerer,
       source_id: matchedRule.id,
+      description: matchedRule.event_triggerer,
     };
+
+    if (matchedRule.validity_after_assignment) {
+      customerWalletPayload["expiry_date"] = dayjs(currentDate)
+        .add(Number(matchedRule.validity_after_assignment), "day")
+        .format("YYYY-MM-DD");
+    }
 
     try {
       const response = await axiosClient.post(
