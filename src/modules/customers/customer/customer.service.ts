@@ -63,6 +63,7 @@ export class CustomerService {
   }
 
   async earnPoints(bodyPayload) {
+    const { amount } = bodyPayload;
     const customerQuery = `SELECT 
       cus.*,
       wlt.id as wallet_id,
@@ -88,11 +89,19 @@ export class CustomerService {
       throw new BadRequestException("Already rewarded");
     }
 
-    let matchedRule = await this.resolveRuleByEvent(bodyPayload.event, false);
+    let matchedRule = await this.resolveRuleByEvent(
+      bodyPayload.event,
+      amount,
+      false
+    );
 
     if (!matchedRule) {
       // Fallback: try to match from active campaigns
-      matchedRule = await this.resolveRuleByEvent(bodyPayload.event, true);
+      matchedRule = await this.resolveRuleByEvent(
+        bodyPayload.event,
+        amount,
+        true
+      );
     }
 
     if (!matchedRule) {
@@ -111,9 +120,9 @@ export class CustomerService {
       type: "earn",
       amount: earnPoints,
       status: "active",
-      source_type: matchedRule.event_triggerer,
+      source_type: matchedRule?.event_triggerer || null,
       source_id: matchedRule.id,
-      description: matchedRule.event_triggerer,
+      description: matchedRule?.event_triggerer || matchedRule?.name,
     };
 
     if (matchedRule.validity_after_assignment) {
@@ -141,7 +150,11 @@ export class CustomerService {
     }
   }
 
-  async resolveRuleByEvent(event: string, useCampaign: boolean = false) {
+  async resolveRuleByEvent(
+    event: string,
+    amount: number,
+    useCampaign: boolean = false
+  ) {
     let rulesQuery: string;
     let rulesParams: any[];
 
@@ -159,11 +172,22 @@ export class CustomerService {
     }
 
     const rules = await this.dataSource.query(rulesQuery, rulesParams);
+
+    if (amount) {
+      return (
+        rules.find(
+          (rule) =>
+            rule.min_amount_spent !== null && rule.min_amount_spent <= amount
+        ) || null
+      );
+    }
+
     return rules.find((rule) => rule.event_triggerer === event) || null;
   }
 
   async burnPoints(bodyPayload) {
-    const { customer_id, points_to_burn, event_name, total_amount } = bodyPayload;
+    const { customer_id, points_to_burn, event_name, total_amount } =
+      bodyPayload;
 
     const customerQuery = `SELECT 
       cus.*, 
@@ -173,7 +197,9 @@ export class CustomerService {
       JOIN wallet wlt ON wlt.customer_id = cus.id 
       WHERE cus.uuid = ?`;
 
-    const customerInfo = await this.dataSource.query(customerQuery, [customer_id]);
+    const customerInfo = await this.dataSource.query(customerQuery, [
+      customer_id,
+    ]);
     const customer = customerInfo[0];
 
     if (!customer) {
@@ -190,15 +216,20 @@ export class CustomerService {
 
     // Rule Validations
     if (total_amount < rule.min_amount_spent) {
-      throw new BadRequestException(`Minimum amount to burn points is ${rule.min_amount_spent}`);
+      throw new BadRequestException(
+        `Minimum amount to burn points is ${rule.min_amount_spent}`
+      );
     }
 
     if (points_to_burn > rule.max_redeemption_points_limit) {
-      throw new BadRequestException(`You can burn at most ${rule.max_redeemption_points_limit} points in one transaction`);
+      throw new BadRequestException(
+        `You can burn at most ${rule.max_redeemption_points_limit} points in one transaction`
+      );
     }
 
     const discountAmount = points_to_burn * rule.points_conversion_factor;
-    const maxAllowedDiscount = (total_amount * rule.max_burn_percent_on_invoice) / 100;
+    const maxAllowedDiscount =
+      (total_amount * rule.max_burn_percent_on_invoice) / 100;
 
     if (discountAmount > maxAllowedDiscount) {
       throw new BadRequestException(
@@ -222,14 +253,16 @@ export class CustomerService {
     try {
       await axiosClient.post(`/wallets/create-transaction`, burnPayload);
       const walletQuery = `SELECT * FROM wallet WHERE id = ?`;
-      const walletInfo = await this.dataSource.query(walletQuery, [customer.wallet_id]);
+      const walletInfo = await this.dataSource.query(walletQuery, [
+        customer.wallet_id,
+      ]);
       const wallet = walletInfo[0];
       return {
         message: "Burn successful",
         total_amount,
         discount_amount: discountAmount,
         payable_amount: total_amount - discountAmount,
-        wallet: wallet
+        wallet: wallet,
       };
     } catch (error: any) {
       const message =
