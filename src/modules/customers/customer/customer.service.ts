@@ -79,15 +79,14 @@ export class CustomerService {
       throw new NotFoundException("Customer not found");
     }
 
-    const customerTransactionQuery = `SELECT * FROM wallet_transaction WHERE business_unit_id = ? AND wallet_id = ? AND source_type = ?`;
-    const transactionInfo = await this.dataSource.query(
-      customerTransactionQuery,
-      [customer?.business_unit_id, customer?.wallet_id, bodyPayload?.event]
-    );
-
-    if (transactionInfo.length) {
-      throw new BadRequestException("Already rewarded");
-    }
+    // const customerTransactionQuery = `SELECT * FROM wallet_transaction WHERE business_unit_id = ? AND wallet_id = ? AND source_type = ?`;
+    // const transactionInfo = await this.dataSource.query(
+    //   customerTransactionQuery,
+    //   [customer?.business_unit_id, customer?.wallet_id, bodyPayload?.event]
+    // );
+    // if (transactionInfo.length) {
+    //   throw new BadRequestException("Already rewarded");
+    // }
 
     let matchedRule = await this.resolveRuleByEvent(
       bodyPayload.event,
@@ -107,6 +106,26 @@ export class CustomerService {
     if (!matchedRule) {
       throw new BadRequestException("No rule found for event.");
     }
+
+    if (matchedRule.event_triggerer === "birthday") {
+      const currentDate = new Date();
+      const dob = new Date(customer.DOB);
+      const isBirthdayToday =
+        currentDate.getDate() === dob.getDate() &&
+        currentDate.getMonth() === dob.getMonth();
+
+      if (!isBirthdayToday) {
+        throw new BadRequestException(
+          "Today is not your birthday, so you're not eligible for the birthday reward."
+        );
+      }
+    }
+
+    await this.checkAlreadyRewared(
+      customer?.business_unit_id,
+      customer?.wallet_id,
+      matchedRule
+    );
 
     const earnPoints = matchedRule?.reward_points || 0;
 
@@ -274,6 +293,59 @@ export class CustomerService {
       }
 
       throw new InternalServerErrorException(message);
+    }
+  }
+
+  async checkAlreadyRewared(business_unit_id, wallet_id, matchedRule) {
+    const { frequency, event_triggerer } = matchedRule;
+
+    const previousRewardsQuery = `
+    SELECT * FROM wallet_transaction 
+    WHERE business_unit_id = ? AND wallet_id = ?
+  `;
+    const previousRewards = await this.dataSource.query(previousRewardsQuery, [
+      business_unit_id,
+      wallet_id,
+    ]);
+
+    const currentDate = new Date();
+
+    const isSameYear = (d1: Date, d2: Date) =>
+      d1.getFullYear() === d2.getFullYear();
+
+    const isSameDate = (d1: Date, d2: Date) =>
+      d1.toDateString() === d2.toDateString();
+
+    const hasBeenRewarded = () => {
+      if (!previousRewards.length) return false;
+
+      return previousRewards.some((reward) => {
+        const rewardDate = new Date(reward.created_at);
+
+        // Only check rewards that match the current event
+        if (reward.source_type !== event_triggerer) return false;
+
+        switch (frequency) {
+          case "once": {
+            return true; 
+          }
+
+          case "yearly": {
+            return isSameYear(rewardDate, currentDate);
+          }
+
+          case "daily": {
+            return isSameDate(rewardDate, currentDate);
+          }
+
+          default:
+            return false;
+        }
+      });
+    };
+
+    if (hasBeenRewarded()) {
+      throw new BadRequestException("Already rewarded");
     }
   }
 }
