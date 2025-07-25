@@ -63,7 +63,7 @@ export class CustomerService {
   }
 
   async earnPoints(bodyPayload) {
-    const { amount } = bodyPayload;
+    const { amount, context, order } = bodyPayload;
     const customerQuery = `SELECT 
       cus.*,
       wlt.id as wallet_id,
@@ -79,18 +79,10 @@ export class CustomerService {
       throw new NotFoundException("Customer not found");
     }
 
-    // const customerTransactionQuery = `SELECT * FROM wallet_transaction WHERE business_unit_id = ? AND wallet_id = ? AND source_type = ?`;
-    // const transactionInfo = await this.dataSource.query(
-    //   customerTransactionQuery,
-    //   [customer?.business_unit_id, customer?.wallet_id, bodyPayload?.event]
-    // );
-    // if (transactionInfo.length) {
-    //   throw new BadRequestException("Already rewarded");
-    // }
-
     let matchedRule = await this.resolveRuleByEvent(
       bodyPayload.event,
       amount,
+      context,
       false
     );
 
@@ -99,6 +91,7 @@ export class CustomerService {
       matchedRule = await this.resolveRuleByEvent(
         bodyPayload.event,
         amount,
+        context,
         true
       );
     }
@@ -117,6 +110,23 @@ export class CustomerService {
       if (!isBirthdayToday) {
         throw new BadRequestException(
           "Today is not your birthday, so you're not eligible for the birthday reward."
+        );
+      }
+    }
+
+    if (matchedRule.rule_type === "dynamic rule") {
+      const contextValue = context[matchedRule.slug];
+      const { condition_operator, condition_value } = matchedRule;
+
+      const result = this.evaluateDynamicCondition(
+        contextValue,
+        condition_operator,
+        condition_value
+      );
+
+      if (!result) {
+        throw new BadRequestException(
+          `Rule condition mismatch: "${matchedRule.slug}" did not satisfy "${matchedRule.condition_operator} ${matchedRule.condition_value}"`
         );
       }
     }
@@ -155,6 +165,11 @@ export class CustomerService {
         `/wallets/create-transaction`,
         customerWalletPayload
       );
+
+      if (response.status === 201 && order) {
+        await axiosClient.post(`/wallets/create-order`, order);
+      }
+
       return response.data;
     } catch (error: any) {
       const message =
@@ -172,6 +187,7 @@ export class CustomerService {
   async resolveRuleByEvent(
     event: string,
     amount: number,
+    context: any,
     useCampaign: boolean = false
   ) {
     let rulesQuery: string;
@@ -191,7 +207,6 @@ export class CustomerService {
     }
 
     const rules = await this.dataSource.query(rulesQuery, rulesParams);
-
     if (amount) {
       return (
         rules.find(
@@ -201,7 +216,15 @@ export class CustomerService {
       );
     }
 
-    return rules.find((rule) => rule.event_triggerer === event) || null;
+    if (event) {
+      return rules.find((rule) => rule.event_triggerer === event) || null;
+    }
+
+    const dynamicRules = rules.filter(
+      (rule) => rule.rule_type === "dynamic rule"
+    );
+    const contextKeys = Object.keys(context);
+    return dynamicRules.find((rule) => rule.slug === contextKeys[0]) || null;
   }
 
   async burnPoints(bodyPayload) {
@@ -327,14 +350,14 @@ export class CustomerService {
 
         switch (frequency) {
           case "once": {
-            return true; 
+            return true;
           }
 
           case "yearly": {
             return isSameYear(rewardDate, currentDate);
           }
 
-          case "daily": {
+          case "anytime": {
             return isSameDate(rewardDate, currentDate);
           }
 
@@ -346,6 +369,37 @@ export class CustomerService {
 
     if (hasBeenRewarded()) {
       throw new BadRequestException("Already rewarded");
+    }
+  }
+
+  evaluateDynamicCondition(
+    contextValue: any,
+    operator: string,
+    conditionValue: any
+  ): boolean {
+    // Normalize condition value
+    if (conditionValue === "true") conditionValue = true;
+    else if (conditionValue === "false") conditionValue = false;
+    else if (!isNaN(conditionValue) && conditionValue.trim() !== "") {
+      conditionValue = Number(conditionValue);
+    }
+
+    switch (operator) {
+      case "==":
+        return contextValue == conditionValue;
+      case "!==":
+        return contextValue !== conditionValue;
+      case ">":
+        return contextValue > conditionValue;
+      case "<":
+        return contextValue < conditionValue;
+      case ">=":
+        return contextValue >= conditionValue;
+      case "<=":
+        return contextValue <= conditionValue;
+      default:
+        console.warn("Unsupported operator:", operator);
+        return false;
     }
   }
 }
