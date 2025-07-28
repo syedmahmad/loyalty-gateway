@@ -30,15 +30,15 @@ export class TiersService {
         error?.response?.data || error.message,
       );
       throw new Error(
-        error?.response?.data?.message || "Failed to create tier"
+        error?.response?.data?.message || "Failed to create tier",
       );
     }
   }
 
-  async findAll(client_id: number, name: string) {
+  async findAll(business_unit_id: string) {
     try {
       const response = await axiosClient.get(
-        `/tiers/${client_id}?name=${name}`
+        `/tiers/business-unit/${business_unit_id}`,
       );
       const tiers = response?.data ? (response?.data?.tiers as Tier[]) : [];
       const grouped: Record<number, Tier[]> = tiers.reduce(
@@ -60,6 +60,38 @@ export class TiersService {
       );
       throw new Error(
         error?.response?.data?.message || "Failed to fetch tiers",
+      );
+    }
+  }
+
+  async getAllTierBenefits(client_id: number) {
+    try {
+      const response = await axiosClient.get(`/tiers/${client_id}/benefits`);
+      return response.data; // or return response.data.benefits if you wrap it
+    } catch (error: any) {
+      console.error(
+        "Error fetching tier benefits:",
+        error?.response?.data || error.message,
+      );
+      throw new Error(
+        error?.response?.data?.message || "Failed to fetch tier benefits",
+      );
+    }
+  }
+
+  async getCurrentCustomerTier(customerId: number) {
+    try {
+      const response = await axiosClient.get(
+        `/tiers/customer/${customerId}/tier`,
+      );
+      return response.data;
+    } catch (error: any) {
+      console.error(
+        "Error fetching current customer tier:",
+        error?.response?.data || error.message,
+      );
+      throw new Error(
+        error?.response?.data?.message || "Failed to fetch customer tier",
       );
     }
   }

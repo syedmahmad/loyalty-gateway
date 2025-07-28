@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unsafe-return */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
-import { Body, Controller, Get, Param, Post, Query, Req } from "@nestjs/common";
+import { Body, Controller, Get, Param, Post, Req } from "@nestjs/common";
 import { TiersService } from "./tiers.service";
 import { Request } from "express";
 import { TenantMapper } from "src/mappers/tenantMapper";
@@ -19,12 +19,26 @@ export class TiersController {
     return response;
   }
 
-  @Get(":client_id")
-  async findAll(
-    @Req() req: Request,
-    @Param("client_id") client_id: number,
-    @Query("name") name?: string
-  ) {
-    return this.tiersService.findAll(client_id, name ?? "");
+  @Get()
+  async findAll(@Req() req: Request) {
+    const businessUnitId_header = req.headers["x-business-unit-id"];
+    const businessUnitId = Array.isArray(businessUnitId_header)
+      ? businessUnitId_header[0]
+      : businessUnitId_header;
+    if (!businessUnitId) {
+      throw new Error("Client ID and Business Unit ID are required");
+    }
+
+    return this.tiersService.findAll(businessUnitId);
+  }
+
+  @Get(":client_id/benefits")
+  async getAllTierBenefits(@Param("client_id") client_id: number) {
+    return await this.tiersService.getAllTierBenefits(client_id);
+  }
+
+  @Get("/customer/:customer_id/tier")
+  async getCurrentCustomerTier(@Param("customer_id") customerId: number) {
+    return await this.tiersService.getCurrentCustomerTier(customerId);
   }
 }
