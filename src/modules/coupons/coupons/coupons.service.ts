@@ -13,7 +13,7 @@ export class CouponsService {
     } catch (error: any) {
       console.error(
         "Error fetching coupons:",
-        error?.response?.data || error.message
+        error?.response?.data || error.message,
       );
 
       throw new Error(
