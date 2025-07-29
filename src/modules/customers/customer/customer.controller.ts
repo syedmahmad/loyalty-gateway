@@ -4,7 +4,7 @@ import { Body, Controller, Get, Param, Post, Req } from "@nestjs/common";
 import { CustomerService } from "./customer.service";
 import { BulkCreateCustomerDto } from "../dto/create-customer.dto";
 import { TenantMapper } from "src/mappers/tenantMapper";
-import { BurnPointsDto } from "../dto/burn-points.dto";
+import { BurnPointsDto, BurnWithCampaignDto } from "../dto/burn-points.dto";
 
 @Controller("customer")
 export class CustomerController {
@@ -31,5 +31,10 @@ export class CustomerController {
   @Post("burn")
   async burnPoints(@Body() body: BurnPointsDto) {
     return this.service.burnPoints(body);
+  }
+
+  @Post("/burn/with-campaign")
+  async burnPointsWithCampaign(@Body() body: BurnWithCampaignDto) {
+    return await this.service.burnPointsWithCampaign(body);
   }
 }

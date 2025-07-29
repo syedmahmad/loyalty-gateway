@@ -6,6 +6,7 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   InternalServerErrorException,
   NotFoundException,
@@ -400,6 +401,147 @@ export class CustomerService {
       default:
         console.warn("Unsupported operator:", operator);
         return false;
+    }
+  }
+
+  async burnPointsWithCampaign(bodyPayload) {
+    const {
+      customer_id,
+      points_to_burn,
+      event_name,
+      total_amount,
+      campaign_name,
+    } = bodyPayload;
+
+    const now = new Date();
+
+    // Step 1: Fetch customer and wallet
+    const customerQuery = `
+      SELECT cus.*, wlt.id as wallet_id, wlt.*, cus.id as customer_id
+      FROM customer cus 
+      JOIN wallet wlt ON wlt.customer_id = cus.id 
+      WHERE cus.uuid = ?
+    `;
+    const customerInfo = await this.dataSource.query(customerQuery, [customer_id]);
+    const customer = customerInfo[0];
+
+    if (!customer) throw new NotFoundException("Customer not found");
+
+    // Step 2: Fetch active campaign by name
+    const campaignQuery = `
+      SELECT * FROM campaigns
+      WHERE name = ? 
+        AND active = true 
+        AND status = 1 
+        AND start_date <= ? 
+        AND end_date >= ? 
+        AND business_unit_id = ?
+      LIMIT 1
+    `;
+    const campaigns = await this.dataSource.query(campaignQuery, [
+      campaign_name,
+      now,
+      now,
+      customer.business_unit_id,
+    ]);
+    const campaign = campaigns[0];
+
+    if (!campaign) {
+      throw new NotFoundException("No active campaign found with this name");
+    }
+
+    // Step 3: Validate segment access using customer_segments_members
+    const hasSegmentsQuery = `
+      SELECT 1 FROM campaign_customer_segments 
+      WHERE campaign_id = ? 
+      LIMIT 1
+    `;
+    const hasSegments = await this.dataSource.query(hasSegmentsQuery, [campaign.id]);
+
+    if (hasSegments.length > 0) {
+      const matchQuery = `
+        SELECT 1
+        FROM campaign_customer_segments ccs
+        JOIN customer_segment_members csm 
+          ON csm.segment_id = ccs.segment_id
+        WHERE ccs.campaign_id = ? AND csm.customer_id = ?
+        LIMIT 1
+      `;
+      const match = await this.dataSource.query(matchQuery, [campaign.id, customer.customer_id]);
+
+      if (match.length === 0) {
+        throw new ForbiddenException("Customer is not eligible for this campaign");
+      }
+    }
+
+    // Step 4: Fetch the burn rule from this campaign
+    const ruleQuery = `
+      SELECT r.*
+      FROM campaign_rules cr
+      JOIN rules r ON r.id = cr.rule_id
+      WHERE cr.campaign_id = ? 
+        AND r.name = ? 
+        AND r.rule_type = 'burn' 
+        AND r.status = 1
+      LIMIT 1
+    `;
+    
+    const rules = await this.dataSource.query(ruleQuery, [campaign.id, event_name]);
+    const rule = rules[0];
+
+    if (!rule) throw new NotFoundException("Burn rule not found for this campaign");
+
+    // Step 5: Validate burn rule
+    if (total_amount < rule.min_amount_spent) {
+      throw new BadRequestException(`Minimum amount to burn is ${rule.min_amount_spent}`);
+    }
+
+    if (points_to_burn > rule.max_redeemption_points_limit) {
+      throw new BadRequestException(`You can burn at most ${rule.max_redeemption_points_limit} points`);
+    }
+
+    const discountAmount = points_to_burn * rule.points_conversion_factor;
+    const maxAllowedDiscount = (total_amount * rule.max_burn_percent_on_invoice) / 100;
+
+    if (discountAmount > maxAllowedDiscount) {
+      throw new BadRequestException(
+        `You can only burn up to ${rule.max_burn_percent_on_invoice}% of the invoice`
+      );
+    }
+
+    // Step 6: Create burn transaction
+    const burnPayload: any = {
+      customer_id: customer.customer_id,
+      business_unit_id: customer.business_unit_id,
+      wallet_id: customer.wallet_id,
+      type: "burn",
+      amount: points_to_burn,
+      status: "active",
+      source_type: rule.name,
+      source_id: rule.id,
+      description: `Burned ${points_to_burn} points for discount of ${discountAmount} on amount ${total_amount}`,
+    };
+
+    try {
+      await axiosClient.post(`/wallets/create-transaction`, burnPayload);
+
+      const walletQuery = `SELECT * FROM wallet WHERE id = ?`;
+      const walletInfo = await this.dataSource.query(walletQuery, [customer.wallet_id]);
+      const wallet = walletInfo[0];
+
+      return {
+        message: "Burn successful",
+        total_amount,
+        discount_amount: discountAmount,
+        payable_amount: total_amount - discountAmount,
+        wallet: wallet,
+      };
+    } catch (error: any) {
+      const message = error?.response?.data?.message || "Failed to create burn transaction";
+      const status = error?.response?.status || 500;
+
+      if (status >= 400 && status < 500) throw new BadRequestException(message);
+      throw new InternalServerErrorException(message);
     }
   }
 }
