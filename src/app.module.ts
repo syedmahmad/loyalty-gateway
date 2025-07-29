@@ -41,6 +41,7 @@ import { RulesModule } from "./modules/rules/rules.module";
     TiersModule,
     BusinessUnitModule,
     QrCodesModule,
+    // WalletCronModule,
   ],
   controllers: [AppController, QrCodesController],
   providers: [AppService, BusinessUnitService, QrCodesService],
