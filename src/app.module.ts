@@ -1,4 +1,3 @@
-/* eslint-disable prettier/prettier */
 import { MiddlewareConsumer, Module, RequestMethod } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { AppController } from "./app.controller";
@@ -17,6 +16,7 @@ import { TypeOrmModule } from "@nestjs/typeorm";
 import { QrCodesModule } from "./qr_codes/qr_codes.module";
 import { QrCodesController } from "./qr_codes/qr_codes/qr_codes.controller";
 import { QrCodesService } from "./qr_codes/qr_codes/qr_codes.service";
+import { RulesModule } from "./modules/rules/rules.module";
 
 @Module({
   imports: [
@@ -35,6 +35,7 @@ import { QrCodesService } from "./qr_codes/qr_codes/qr_codes.service";
     CouponsModule,
     CustomersModule,
     CampaignsModule,
+    RulesModule,
     PointsModule,
     IntegrationsModule,
     TiersModule,
