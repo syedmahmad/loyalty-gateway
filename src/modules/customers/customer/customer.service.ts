@@ -64,7 +64,7 @@ export class CustomerService {
   }
 
   async earnPoints(bodyPayload) {
-    const { amount, context, order } = bodyPayload;
+    const { amount, context, order, event_name } = bodyPayload;
     const customerQuery = `SELECT 
       cus.*,
       wlt.id as wallet_id,
@@ -81,19 +81,18 @@ export class CustomerService {
     }
 
     let matchedRule = await this.resolveRuleByEvent(
-      bodyPayload.event,
+      event_name,
       amount,
       context,
-      false
+      true
     );
 
     if (!matchedRule) {
-      // Fallback: try to match from active campaigns
       matchedRule = await this.resolveRuleByEvent(
-        bodyPayload.event,
+        event_name,
         amount,
         context,
-        true
+        false
       );
     }
 
@@ -150,7 +149,7 @@ export class CustomerService {
       type: "earn",
       amount: earnPoints,
       status: "active",
-      source_type: matchedRule?.event_triggerer || null,
+      source_type: matchedRule?.name || null,
       source_id: matchedRule.id,
       description: matchedRule?.event_triggerer || matchedRule?.name,
     };
@@ -192,7 +191,7 @@ export class CustomerService {
   }
 
   async resolveRuleByEvent(
-    event: string,
+    event_name: string,
     amount: number,
     context: any,
     useCampaign: boolean = false
@@ -223,8 +222,8 @@ export class CustomerService {
       );
     }
 
-    if (event) {
-      return rules.find((rule) => rule.event_triggerer === event) || null;
+    if (event_name) {
+      return rules.find((rule) => rule.event_triggerer === event_name) || null;
     }
 
     const dynamicRules = rules.filter(
