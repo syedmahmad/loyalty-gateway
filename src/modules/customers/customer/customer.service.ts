@@ -162,14 +162,20 @@ export class CustomerService {
     }
 
     try {
-      const response = await axiosClient.post(
-        `/wallets/create-transaction`,
-        customerWalletPayload
-      );
-
-      if (response.status === 201 && order) {
-        await axiosClient.post(`/wallets/create-order`, order);
+      let orderResponse: any = null;
+      if (order) {
+        orderResponse = await axiosClient.post(`/wallets/create-order`, {
+          ...order,
+          wallet_id: customer?.wallet_id,
+          business_unit_id: customer?.business_unit_id,
+        });
+        orderResponse = orderResponse?.data?.id;
       }
+
+      const response = await axiosClient.post(`/wallets/create-transaction`, {
+        ...customerWalletPayload,
+        wallet_order_id: orderResponse,
+      });
 
       return response.data;
     } catch (error: any) {
@@ -422,7 +428,9 @@ export class CustomerService {
       JOIN wallet wlt ON wlt.customer_id = cus.id 
       WHERE cus.uuid = ?
     `;
-    const customerInfo = await this.dataSource.query(customerQuery, [customer_id]);
+    const customerInfo = await this.dataSource.query(customerQuery, [
+      customer_id,
+    ]);
     const customer = customerInfo[0];
 
     if (!customer) throw new NotFoundException("Customer not found");
@@ -456,7 +464,9 @@ export class CustomerService {
       WHERE campaign_id = ? 
       LIMIT 1
     `;
-    const hasSegments = await this.dataSource.query(hasSegmentsQuery, [campaign.id]);
+    const hasSegments = await this.dataSource.query(hasSegmentsQuery, [
+      campaign.id,
+    ]);
 
     if (hasSegments.length > 0) {
       const matchQuery = `
@@ -467,10 +477,15 @@ export class CustomerService {
         WHERE ccs.campaign_id = ? AND csm.customer_id = ?
         LIMIT 1
       `;
-      const match = await this.dataSource.query(matchQuery, [campaign.id, customer.customer_id]);
+      const match = await this.dataSource.query(matchQuery, [
+        campaign.id,
+        customer.customer_id,
+      ]);
 
       if (match.length === 0) {
-        throw new ForbiddenException("Customer is not eligible for this campaign");
+        throw new ForbiddenException(
+          "Customer is not eligible for this campaign"
+        );
       }
     }
 
@@ -485,23 +500,32 @@ export class CustomerService {
         AND r.status = 1
       LIMIT 1
     `;
-    
-    const rules = await this.dataSource.query(ruleQuery, [campaign.id, event_name]);
+
+    const rules = await this.dataSource.query(ruleQuery, [
+      campaign.id,
+      event_name,
+    ]);
     const rule = rules[0];
 
-    if (!rule) throw new NotFoundException("Burn rule not found for this campaign");
+    if (!rule)
+      throw new NotFoundException("Burn rule not found for this campaign");
 
     // Step 5: Validate burn rule
     if (total_amount < rule.min_amount_spent) {
-      throw new BadRequestException(`Minimum amount to burn is ${rule.min_amount_spent}`);
+      throw new BadRequestException(
+        `Minimum amount to burn is ${rule.min_amount_spent}`
+      );
     }
 
     if (points_to_burn > rule.max_redeemption_points_limit) {
-      throw new BadRequestException(`You can burn at most ${rule.max_redeemption_points_limit} points`);
+      throw new BadRequestException(
+        `You can burn at most ${rule.max_redeemption_points_limit} points`
+      );
     }
 
     const discountAmount = points_to_burn * rule.points_conversion_factor;
-    const maxAllowedDiscount = (total_amount * rule.max_burn_percent_on_invoice) / 100;
+    const maxAllowedDiscount =
+      (total_amount * rule.max_burn_percent_on_invoice) / 100;
 
     if (discountAmount > maxAllowedDiscount) {
       throw new BadRequestException(
@@ -526,7 +550,9 @@ export class CustomerService {
       await axiosClient.post(`/wallets/create-transaction`, burnPayload);
 
       const walletQuery = `SELECT * FROM wallet WHERE id = ?`;
-      const walletInfo = await this.dataSource.query(walletQuery, [customer.wallet_id]);
+      const walletInfo = await this.dataSource.query(walletQuery, [
+        customer.wallet_id,
+      ]);
       const wallet = walletInfo[0];
 
       return {
@@ -537,7 +563,8 @@ export class CustomerService {
         wallet: wallet,
       };
     } catch (error: any) {
-      const message = error?.response?.data?.message || "Failed to create burn transaction";
+      const message =
+        error?.response?.data?.message || "Failed to create burn transaction";
       const status = error?.response?.status || 500;
 
       if (status >= 400 && status < 500) throw new BadRequestException(message);

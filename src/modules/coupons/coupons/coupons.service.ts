@@ -34,8 +34,14 @@ export class CouponsService {
 
   async redeemCoupon(payload) {
     let couponInfo: any = {};
-    const { customer_id, coupon_code, original_price, product, services } =
-      payload;
+    const {
+      customer_id,
+      coupon_code,
+      original_price,
+      product,
+      services,
+      userVehicle,
+    } = payload;
     try {
       const couponQuery = `SELECT 
       coupons.*,
@@ -64,7 +70,8 @@ export class CouponsService {
       customer_id,
       product,
       original_price,
-      services
+      services,
+      userVehicle
     );
 
     // Handle TIER_BASED coupon
@@ -122,12 +129,16 @@ export class CouponsService {
     customer_id,
     product,
     original_price = 0,
-    services = []
+    services = [],
+    userVehicle = {}
   ) {
     const { coupon_type, metadata } = payload;
     const conditions = JSON.parse(metadata || "{}");
 
     switch (coupon_type) {
+      case "VEHICLE_SPECIFIC":
+        return this.evaluateVehicleSpecific(userVehicle, customer_id, metadata);
+
       case "USER_SPECIFIC":
         return this.evaluateUserSpecific(customer_id, metadata);
 
@@ -156,6 +167,32 @@ export class CouponsService {
       default:
         return false;
     }
+  }
+
+  async evaluateVehicleSpecific(
+    userVehicle: any,
+    customer_id: string,
+    metadata: any
+  ) {
+    const customer = await this.getCustomerInfo(customer_id);
+    if (!customer) return false;
+
+    const conditions = JSON.parse(metadata);
+    return conditions.some((condition) => {
+      const isMatch =
+        (!condition.make || condition.make === userVehicle.make) &&
+        (!condition.year || condition.year === userVehicle.year) &&
+        (!condition.model || condition.model === userVehicle.model) &&
+        (!condition.variant ||
+          condition.variant.includes(userVehicle.variant)) &&
+        this.evaluateCondition(
+          userVehicle[condition.type],
+          condition.operator,
+          condition.value,
+        );
+
+      return isMatch;
+    });
   }
 
   async evaluateUserSpecific(
