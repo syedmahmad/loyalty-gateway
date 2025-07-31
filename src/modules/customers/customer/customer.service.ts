@@ -49,7 +49,14 @@ export class CustomerService {
           "x-tenant-id": req.headers["x-tenant-id"],
         },
       });
-      return response.data;
+
+      const baseUrl = `${req.protocol}://${req.get("host")}`;
+      const updatedData = response?.data.map((item) => ({
+        ...item,
+        qr_code_url: `${baseUrl}${item.qr_code_url}`,
+      }));
+
+      return updatedData;
     } catch (error: any) {
       const message =
         error?.response?.data?.message || "Failed to sync customer";
@@ -81,6 +88,7 @@ export class CustomerService {
     }
 
     let matchedRule = await this.resolveRuleByEvent(
+      customer,
       event_name,
       amount,
       context,
@@ -89,6 +97,7 @@ export class CustomerService {
 
     if (!matchedRule) {
       matchedRule = await this.resolveRuleByEvent(
+        customer,
         event_name,
         amount,
         context,
@@ -149,9 +158,9 @@ export class CustomerService {
       type: "earn",
       amount: earnPoints,
       status: "active",
-      source_type: matchedRule?.name || null,
+      source_type: matchedRule?.event_triggerer || null,
       source_id: matchedRule.id,
-      description: matchedRule?.event_triggerer || matchedRule?.name,
+      description: `Earned ${earnPoints} points (${matchedRule?.name})`,
     };
 
     if (matchedRule.validity_after_assignment) {
@@ -191,6 +200,7 @@ export class CustomerService {
   }
 
   async resolveRuleByEvent(
+    customer: any,
     event_name: string,
     amount: number,
     context: any,
@@ -204,12 +214,12 @@ export class CustomerService {
       SELECT r.* FROM campaigns c
       JOIN campaign_rules cr ON c.id = cr.campaign_id
       JOIN rules r ON cr.rule_id = r.id
-      WHERE c.status = ?
+      WHERE c.active = true AND c.status = 1 AND r.rule_type != "burn" AND c.business_unit_id = ?
     `;
-      rulesParams = [1];
+      rulesParams = [customer.business_unit_id];
     } else {
-      rulesQuery = `SELECT * FROM rules WHERE status = ?`;
-      rulesParams = [1];
+      rulesQuery = `SELECT * FROM rules WHERE status = ? AND rule_type != ?`;
+      rulesParams = [1, "burn"];
     }
 
     const rules = await this.dataSource.query(rulesQuery, rulesParams);
