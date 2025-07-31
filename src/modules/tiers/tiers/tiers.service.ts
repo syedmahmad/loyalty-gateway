@@ -64,7 +64,7 @@ export class TiersService {
     }
   }
 
-  async getAllTierBenefits(client_id: number) {
+  async getAllTierBenefits(client_id: string) {
     try {
       const response = await axiosClient.get(`/tiers/${client_id}/benefits`);
       return response.data; // or return response.data.benefits if you wrap it
