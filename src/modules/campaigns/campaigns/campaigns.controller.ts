@@ -11,8 +11,8 @@ export class CampaignsController {
     return this.campaignService.findAll(tenantUuId, name ?? "");
   }
 
-  @Get("/:id")
-  async getSingleCampaign(@Param("id") campaignId: string) {
-    return this.campaignService.getSingleCampaign(campaignId);
+  @Get("/:uuid")
+  async getSingleCampaign(@Param("uuid") campaignUuid: string) {
+    return this.campaignService.getSingleCampaign(campaignUuid);
   }
 }
