@@ -27,7 +27,7 @@ export class CampaignsService {
     }
   }
 
-  async getSingleCampaignBenefits(campaignId) {
+  async getSingleCampaign(campaignId) {
     try {
       const response = await axiosClient.get<CampaignResponse>(
         `/campaigns/single/${campaignId}`,
