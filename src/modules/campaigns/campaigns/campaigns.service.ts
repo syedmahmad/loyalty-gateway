@@ -13,7 +13,7 @@ export class CampaignsService {
   async findAll(client_id: string, name: string) {
     try {
       const response = await axiosClient.get(
-        `/campaigns/${client_id}?name=${name}`,
+        `/campaigns/third-party/${client_id}?name=${name}`,
       );
       return response.data;
     } catch (error: any) {
