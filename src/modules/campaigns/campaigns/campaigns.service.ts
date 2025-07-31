@@ -30,7 +30,7 @@ export class CampaignsService {
   async getSingleCampaign(campaignId) {
     try {
       const response = await axiosClient.get<CampaignResponse>(
-        `/campaigns/single/${campaignId}`,
+        `/campaigns/third-party/single/${campaignId}`,
       );
       return {
         success: true,
