@@ -33,8 +33,9 @@ export class TiersController {
   }
 
   @Get(":client_id/benefits")
-  async getAllTierBenefits(@Param("client_id") client_id: number) {
-    return await this.tiersService.getAllTierBenefits(client_id);
+  async getAllTierBenefits(@Req() req: Request) {
+    const tenantUuId = req.headers["x-tenant-id"] as string;
+    return await this.tiersService.getAllTierBenefits(tenantUuId);
   }
 
   @Get("/customer/:customer_id/tier")

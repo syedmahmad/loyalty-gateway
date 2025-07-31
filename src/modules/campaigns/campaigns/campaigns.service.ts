@@ -10,7 +10,7 @@ interface CampaignResponse {
 
 @Injectable()
 export class CampaignsService {
-  async findAll(client_id: number, name: string) {
+  async findAll(client_id: string, name: string) {
     try {
       const response = await axiosClient.get(
         `/campaigns/${client_id}?name=${name}`,
