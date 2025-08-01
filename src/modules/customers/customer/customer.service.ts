@@ -15,6 +15,7 @@ import axiosClient from "src/common/axios-client";
 import { DataSource } from "typeorm";
 import * as dayjs from "dayjs";
 import { BurnWithCampaignDto } from "../dto/burn-points.dto";
+import { RulesModule } from "src/modules/rules/rules.module";
 
 @Injectable()
 export class CustomerService {
@@ -72,7 +73,7 @@ export class CustomerService {
   }
 
   async earnPoints(bodyPayload) {
-    const { amount, context, order, event_name } = bodyPayload;
+    const { amount, condition, order, event_name } = bodyPayload;
     const customerQuery = `SELECT 
       cus.*,
       wlt.id as wallet_id,
@@ -92,7 +93,6 @@ export class CustomerService {
       customer,
       event_name,
       amount,
-      context,
       true
     );
 
@@ -101,13 +101,12 @@ export class CustomerService {
         customer,
         event_name,
         amount,
-        context,
         false
       );
     }
 
     if (!matchedRule) {
-      throw new BadRequestException("No rule found for event.");
+      throw new BadRequestException("No rule found for this event.");
     }
 
     if (matchedRule.event_triggerer === "birthday") {
@@ -124,8 +123,14 @@ export class CustomerService {
       }
     }
 
+    let source_type = matchedRule?.event_triggerer || null;
     if (matchedRule.rule_type === "dynamic rule") {
-      const contextValue = context[matchedRule.slug];
+      if (condition.condition_name !== matchedRule.condition_type) {
+        throw new BadRequestException(
+          `Dynamic rule condition name mismatch: expected '${matchedRule.condition_type}' but received '${condition.condition_name}'`
+        );
+      }
+      const contextValue = condition.condition_value;
       const { condition_operator, condition_value } = matchedRule;
 
       const result = this.evaluateDynamicCondition(
@@ -134,9 +139,11 @@ export class CustomerService {
         condition_value
       );
 
+      source_type = matchedRule.condition_type;
+
       if (!result) {
         throw new BadRequestException(
-          `Rule condition mismatch: "${matchedRule.slug}" did not satisfy "${matchedRule.condition_operator} ${matchedRule.condition_value}"`
+          `Rule condition mismatch: "${matchedRule.condition_type}" did not satisfy "${matchedRule.condition_operator} ${matchedRule.condition_value}"`
         );
       }
     }
@@ -159,7 +166,7 @@ export class CustomerService {
       type: "earn",
       amount: earnPoints,
       status: "active",
-      source_type: matchedRule?.event_triggerer || null,
+      source_type: source_type,
       source_id: matchedRule.id,
       description: `Earned ${earnPoints} points (${matchedRule?.name})`,
     };
@@ -204,27 +211,36 @@ export class CustomerService {
     customer: any,
     event_name: string,
     amount: number,
-    context: any,
     useCampaign: boolean = false
   ) {
     let rulesQuery: string;
     let rulesParams: any[];
 
     if (useCampaign) {
-      rulesQuery = `
-      SELECT r.* FROM campaigns c
-      JOIN campaign_rules cr ON c.id = cr.campaign_id
-      JOIN rules r ON cr.rule_id = r.id
-      WHERE c.active = true AND c.status = 1 AND r.rule_type != "burn" AND c.business_unit_id = ?
-    `;
-      rulesParams = [customer.business_unit_id];
+      return await this.handleCampaignRules({
+        customer_id: customer.id,
+        business_unit_id: customer.business_unit_id,
+        event_name,
+        total_amount: amount,
+      });
     } else {
-      rulesQuery = `SELECT * FROM rules WHERE status = ? AND rule_type != ?`;
-      rulesParams = [1, "burn"];
+      rulesQuery = `SELECT * FROM rules WHERE status = 1 AND rule_type != "burn" AND name = ?`;
+      rulesParams = [event_name];
     }
 
     const rules = await this.dataSource.query(rulesQuery, rulesParams);
+
+    if (rules.length && rules[0].rule_type === "spend and earn" && !amount) {
+      throw new BadRequestException(`Amount is required`);
+    }
+
     if (amount) {
+      if (amount < rules[0]?.min_amount_spent) {
+        throw new BadRequestException(
+          `Minimum amount to earn points is ${rules[0].min_amount_spent}`
+        );
+      }
+
       return (
         rules.find(
           (rule) =>
@@ -234,14 +250,8 @@ export class CustomerService {
     }
 
     if (event_name) {
-      return rules.find((rule) => rule.event_triggerer === event_name) || null;
+      return rules[0];
     }
-
-    const dynamicRules = rules.filter(
-      (rule) => rule.rule_type === "dynamic rule"
-    );
-    const contextKeys = Object.keys(context);
-    return dynamicRules.find((rule) => rule.slug === contextKeys[0]) || null;
   }
 
   async burnPoints(bodyPayload) {
@@ -337,7 +347,8 @@ export class CustomerService {
   }
 
   async checkAlreadyRewared(business_unit_id, wallet_id, matchedRule) {
-    const { frequency, event_triggerer } = matchedRule;
+    const { frequency, event_triggerer, rule_type, condition_type } =
+      matchedRule;
 
     const previousRewardsQuery = `
     SELECT * FROM wallet_transaction 
@@ -356,14 +367,20 @@ export class CustomerService {
     const isSameDate = (d1: Date, d2: Date) =>
       d1.toDateString() === d2.toDateString();
 
+    const triggerer =
+      rule_type === "dynamic rule" ? condition_type : event_triggerer;
+
     const hasBeenRewarded = () => {
       if (!previousRewards.length) return false;
 
-      return previousRewards.some((reward) => {
-        const rewardDate = new Date(reward.created_at);
+      const matchingRewards = previousRewards.filter(
+        (reward) => reward.source_type === triggerer
+      );
 
-        // Only check rewards that match the current event
-        if (reward.source_type !== event_triggerer) return false;
+      if (!matchingRewards.length) return false;
+
+      return matchingRewards.some((reward) => {
+        const rewardDate = new Date(reward.created_at);
 
         switch (frequency) {
           case "once": {
@@ -566,4 +583,94 @@ export class CustomerService {
     }
   }
 
+
+  async handleRules() {}
+  async handleCampaignRules(bodyPayload) {
+    const { customer_id, business_unit_id, event_name, total_amount } =
+      bodyPayload;
+
+    const now = new Date();
+
+    const campaignQuery = `
+      SELECT * FROM campaigns
+      WHERE name = ? 
+        AND active = true 
+        AND status = 1 
+        AND start_date <= ? 
+        AND end_date >= ? 
+        AND business_unit_id = ?
+      LIMIT 1
+    `;
+    const campaigns = await this.dataSource.query(campaignQuery, [
+      event_name,
+      now,
+      now,
+      business_unit_id,
+    ]);
+    const campaign = campaigns[0];
+
+    if (!campaign) {
+      return false;
+    }
+
+    const hasSegmentsQuery = `
+      SELECT 1 FROM campaign_customer_segments 
+      WHERE campaign_id = ? 
+      LIMIT 1
+    `;
+    const hasSegments = await this.dataSource.query(hasSegmentsQuery, [
+      campaign.id,
+    ]);
+
+    if (hasSegments.length > 0) {
+      const matchQuery = `
+        SELECT 1
+        FROM campaign_customer_segments ccs
+        JOIN customer_segment_members csm 
+          ON csm.segment_id = ccs.segment_id
+        WHERE ccs.campaign_id = ? AND csm.customer_id = ?
+        LIMIT 1
+      `;
+      const match = await this.dataSource.query(matchQuery, [
+        campaign.id,
+        customer_id,
+      ]);
+
+      if (match.length === 0) {
+        throw new ForbiddenException(
+          "Customer is not eligible for this campaign"
+        );
+      }
+    }
+
+    const ruleQuery = `
+      SELECT r.*
+      FROM campaign_rules cr
+      JOIN rules r ON r.id = cr.rule_id
+      WHERE cr.campaign_id = ? 
+        AND r.rule_type != 'burn' 
+        AND r.status = 1
+      LIMIT 1
+    `;
+
+    const rules = await this.dataSource.query(ruleQuery, [
+      campaign.id,
+      event_name,
+    ]);
+    const rule = rules[0];
+
+    if (rules.rule_type === "spend and earn" && !total_amount) {
+      throw new BadRequestException(`Amount is required`);
+    }
+
+    if (total_amount) {
+      if (total_amount < rule.min_amount_spent) {
+        throw new BadRequestException(
+          `Minimum amount to earn points is ${rule.min_amount_spent}`
+        );
+      }
+    }
+
+    return rule;
+  }
 }
