@@ -76,6 +76,7 @@ export class CustomerService {
     const { amount, condition, order, event_name } = bodyPayload;
     const customerQuery = `SELECT 
       cus.*,
+      cus.business_unit_id as customer_business_unit_id,
       wlt.id as wallet_id,
       wlt.*
       FROM customer cus
@@ -219,7 +220,7 @@ export class CustomerService {
     if (useCampaign) {
       return await this.handleCampaignRules({
         customer_id: customer.id,
-        business_unit_id: customer.business_unit_id,
+        business_unit_id: customer.customer_business_unit_id,
         event_name,
         total_amount: amount,
       });
