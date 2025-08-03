@@ -367,7 +367,10 @@ export class CustomerService {
       d1.getFullYear() === d2.getFullYear();
 
     const isSameDate = (d1: Date, d2: Date) =>
-      d1.toDateString() === d2.toDateString();
+      // d1.toDateString() === d2.toDateString();
+      d1.getHours() === d2.getHours() &&
+      d1.getMinutes() === d2.getMinutes() &&
+      d1.getSeconds() === d2.getSeconds();
 
     const triggerer =
       rule_type === "dynamic rule" ? condition_type : event_triggerer;
