@@ -74,7 +74,8 @@ export class CustomerService {
 
   async earnPoints(bodyPayload) {
     const { condition, order, event_name } = bodyPayload;
-    const { amount } = order;
+    // const { amount } = order;
+    const { amount } = order ?? {};
     const customerQuery = `SELECT 
       cus.*,
       cus.business_unit_id as customer_business_unit_id,
@@ -105,6 +106,18 @@ export class CustomerService {
         amount,
         false
       );
+
+      if (!matchedRule) {
+        const matchedCoupon = await this.handleCampaignCoupons({
+          customer_id: customer.id,
+          business_unit_id: customer.customer_business_unit_id,
+          event_name,
+          total_amount: amount,
+          wallet_id: customer?.wallet_id,
+          order,
+        });
+        return matchedCoupon;
+      }
     }
 
     if (!matchedRule) {
@@ -679,7 +692,7 @@ export class CustomerService {
     const rule = rules[0];
 
     if (
-      rule.rule_type === "spend and earn" &&
+      rule?.rule_type === "spend and earn" &&
       (total_amount === undefined ||
         total_amount === null ||
         total_amount === "")
@@ -688,7 +701,7 @@ export class CustomerService {
     }
 
     if (total_amount) {
-      if (total_amount < rule.min_amount_spent) {
+      if (total_amount < rule?.min_amount_spent) {
         throw new BadRequestException(
           `Minimum amount to earn points is ${rule.min_amount_spent}`
         );
@@ -696,5 +709,151 @@ export class CustomerService {
     }
 
     return rule;
+  }
+
+  async handleCampaignCoupons(bodyPayload) {
+    const {
+      customer_id,
+      business_unit_id,
+      event_name,
+      total_amount,
+      wallet_id,
+      order,
+    } = bodyPayload;
+
+    const now = new Date();
+
+    const campaignQuery = `
+      SELECT * FROM campaigns
+      WHERE name = ? 
+        AND active = true 
+        AND status = 1 
+        AND start_date <= ? 
+        AND end_date >= ? 
+        AND business_unit_id = ?
+      LIMIT 1
+    `;
+    const campaigns = await this.dataSource.query(campaignQuery, [
+      event_name,
+      now,
+      now,
+      business_unit_id,
+    ]);
+    const campaign = campaigns[0];
+
+    if (!campaign) {
+      return false;
+    }
+
+    const hasSegmentsQuery = `
+      SELECT 1 FROM campaign_customer_segments 
+      WHERE campaign_id = ? 
+      LIMIT 1
+    `;
+    const hasSegments = await this.dataSource.query(hasSegmentsQuery, [
+      campaign.id,
+    ]);
+
+    if (hasSegments.length > 0) {
+      const matchQuery = `
+        SELECT 1
+        FROM campaign_customer_segments ccs
+        JOIN customer_segment_members csm 
+          ON csm.segment_id = ccs.segment_id
+        WHERE ccs.campaign_id = ? AND csm.customer_id = ?
+        LIMIT 1
+      `;
+      const match = await this.dataSource.query(matchQuery, [
+        campaign.id,
+        customer_id,
+      ]);
+
+      if (match.length === 0) {
+        throw new ForbiddenException(
+          "Customer is not eligible for this campaign"
+        );
+      }
+    }
+
+    const couponQuery = `
+      SELECT c.*
+      FROM campaign_coupons c_coupos
+      JOIN coupons c ON c.id = c_coupos.coupon_id
+      WHERE c_coupos.campaign_id = ? 
+        AND c.status = 1
+      LIMIT 1
+    `;
+
+    const coupons = await this.dataSource.query(couponQuery, [campaign.id]);
+    const coupon = coupons[0];
+
+    if (
+      total_amount === undefined ||
+      total_amount === null ||
+      total_amount === ""
+    ) {
+      throw new BadRequestException(`Amount is required`);
+    }
+
+    if (total_amount) {
+      const { operator, value } = JSON.parse(coupon.conditions)[0];
+      const result = this.evaluateDynamicCondition(
+        total_amount,
+        operator,
+        value
+      );
+
+      if (!result) {
+        throw new BadRequestException("No rule or coupon found for this event");
+      }
+
+      const earnPoints =
+        coupon.discount_type === "fixed_discount"
+          ? (coupon.discount_price ?? 0)
+          : (total_amount * coupon.discount_price) / 100;
+
+      // Update points: earn - burn
+      const customerWalletPayload: any = {
+        customer_id: customer_id,
+        business_unit_id: business_unit_id,
+        wallet_id: wallet_id,
+        type: "earn",
+        amount: earnPoints,
+        status: "active",
+        source_type: "coupon",
+        source_id: coupon.id,
+        description: `Earned ${earnPoints} points (${coupon?.name})`,
+      };
+
+      try {
+        let orderResponse: any = null;
+        if (order) {
+          orderResponse = await axiosClient.post(`/wallets/create-order`, {
+            ...order,
+            wallet_id: wallet_id,
+            business_unit_id: business_unit_id,
+          });
+          orderResponse = orderResponse?.data?.id;
+        }
+
+        const response = await axiosClient.post(`/wallets/create-transaction`, {
+          ...customerWalletPayload,
+          wallet_order_id: orderResponse,
+        });
+
+        return response.data;
+      } catch (error: any) {
+        const message =
+          error?.response?.data?.message ||
+          "Failed to get customer wallet info";
+        const status = error?.response?.status || 500;
+
+        if (status >= 400 && status < 500) {
+          throw new BadRequestException(message);
+        }
+
+        throw new InternalServerErrorException(message);
+      }
+    }
   }
 }
