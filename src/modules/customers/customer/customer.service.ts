@@ -114,6 +114,7 @@ export class CustomerService {
           total_amount: amount,
           wallet_id: customer?.wallet_id,
           order,
+          customer_uuid: customer.uuid,
         });
         return matchedCoupon;
       }
@@ -718,8 +719,10 @@ export class CustomerService {
       total_amount,
       wallet_id,
       order,
+      customer_uuid,
     } = bodyPayload;
 
+    await this.checkAlreadyRewaredCoupons(business_unit_id, wallet_id);
     const now = new Date();
 
     const campaignQuery = `
@@ -840,6 +843,16 @@ export class CustomerService {
           wallet_order_id: orderResponse,
         });
 
+        const customerActivityPayload = {
+          customer_uuid: customer_uuid,
+          activity_type: "coupon",
+          campaign_id: campaign.id,
+          coupon_id: coupon.id,
+          amount: earnPoints,
+        };
+
+        await axiosClient.post(`/customers/activity`, customerActivityPayload);
+
         return response.data;
       } catch (error: any) {
         const message =
@@ -853,6 +866,21 @@ export class CustomerService {
 
         throw new InternalServerErrorException(message);
       }
+    }
+  }
+
+  async checkAlreadyRewaredCoupons(business_unit_id, wallet_id) {
+    const previousRewardsQuery = `
+    SELECT * FROM wallet_transaction 
+    WHERE business_unit_id = ? AND wallet_id = ?
+  `;
+    const previousRewards = await this.dataSource.query(previousRewardsQuery, [
+      business_unit_id,
+      wallet_id,
+    ]);
+
+    if (previousRewards.length) {
+      throw new BadRequestException("Already rewarded");
     }
   }
 }
