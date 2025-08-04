@@ -29,10 +29,10 @@ export class CustomerController {
     return this.service.earnPoints(body);
   }
 
-  @Post("burn")
-  async burnPoints(@Body() body: BurnPointsDto) {
-    return this.service.burnPoints(body);
-  }
+  // @Post("burn")
+  // async burnPoints(@Body() body: BurnPointsDto) {
+  //   return this.service.burnPoints(body);
+  // }
 
   @Post("/burn/with-campaign")
   async burnPointsWithCampaign(@Body() body: BurnWithCampaignDto) {
