@@ -5,6 +5,7 @@ import { CustomerService } from "./customer.service";
 import { BulkCreateCustomerDto } from "../dto/create-customer.dto";
 import { TenantMapper } from "src/mappers/tenantMapper";
 import { BurnPointsDto, BurnWithCampaignDto } from "../dto/burn-points.dto";
+import { EarnPointsDto } from "../dto/earn-points.dto";
 
 @Controller("customer")
 export class CustomerController {
@@ -23,7 +24,7 @@ export class CustomerController {
   }
 
   @Post("earn")
-  async earnPoints(@Req() req: Request, @Body() body: any) {
+  async earnPoints(@Req() req: Request, @Body() body: EarnPointsDto) {
     // const tenant: string = req["tenant"];
     return this.service.earnPoints(body);
   }

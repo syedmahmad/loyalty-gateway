@@ -72,9 +72,10 @@ export class CustomerService {
   }
 
   async earnPoints(bodyPayload) {
-    const { condition, order, event_name } = bodyPayload;
-    // const { amount } = order;
+    const { condition, order, event_name, campaign_type } = bodyPayload;
     const { amount } = order ?? {};
+
+    // Step 1: Get Customer & Wallet Info
     const customerQuery = `SELECT 
       cus.*,
       cus.business_unit_id as customer_business_unit_id,
@@ -87,27 +88,50 @@ export class CustomerService {
       bodyPayload.customer_id,
     ]);
     const customer = customerInfo[0];
-    if (!customer) {
-      throw new NotFoundException("Customer not found");
-    }
+    if (!customer) throw new NotFoundException("Customer not found");
 
-    let matchedRule = await this.resolveRuleByEvent(
-      customer,
-      event_name,
-      amount,
-      true
-    );
+    // Step 2: handling CampaignEarning and RuleBasedEarning
+    const payload = { condition, event_name, amount, customer, order };
+    return campaign_type
+      ? this.handleCampaignEarning({ ...payload, campaign_type })
+      : this.handleRuleBasedEarning(payload);
+  }
 
-    if (!matchedRule) {
-      matchedRule = await this.resolveRuleByEvent(
-        customer,
-        event_name,
-        amount,
-        false
-      );
+  async handleCampaignEarning(payload) {
+    const { customer, event_name, amount, condition, order, campaign_type } =
+      payload;
+    switch (campaign_type) {
+      case "DISCOUNT_POINTS": {
+        // Step 1: Resolve matching rule
+        const { campaignId, matchedRule } = await this.resolveRuleByEvent(
+          customer,
+          event_name,
+          amount,
+          true
+        );
+        if (!matchedRule) {
+          throw new BadRequestException("No rule found for this event.");
+        }
 
-      if (!matchedRule) {
-        const matchedCoupon = await this.handleCampaignCoupons({
+        this.validateSpecialConditions(matchedRule, customer, condition);
+        await this.checkAlreadyRewaredPoints(
+          customer.business_unit_id,
+          customer.wallet_id,
+          matchedRule
+        );
+        return this.processTransaction({
+          matchedRule,
+          customer,
+          order,
+          source_type:
+            matchedRule.rule_type === "dynamic rule"
+              ? matchedRule.condition_type
+              : matchedRule.event_triggerer,
+          campaignId: campaignId,
+        });
+      }
+      case "DISCOUNT_COUPONS": {
+        return await this.handleCampaignCoupons({
           customer_id: customer.id,
           business_unit_id: customer.customer_business_unit_id,
           event_name,
@@ -116,110 +140,43 @@ export class CustomerService {
           order,
           customer_uuid: customer.uuid,
         });
-        return matchedCoupon;
       }
+      default:
+        throw new BadRequestException(
+          `Unsupported campaign type: ${campaign_type}`
+        );
     }
+  }
 
+  async handleRuleBasedEarning(payload) {
+    const { customer, event_name, amount, condition, order } = payload;
+
+    // Step 1: Resolve matching rule
+    const matchedRule = await this.resolveRuleByEvent(
+      customer,
+      event_name,
+      amount,
+      false
+    );
     if (!matchedRule) {
       throw new BadRequestException("No rule found for this event.");
     }
 
-    if (matchedRule.event_triggerer === "birthday") {
-      const currentDate = new Date();
-      const dob = new Date(customer.DOB);
-      const isBirthdayToday =
-        currentDate.getDate() === dob.getDate() &&
-        currentDate.getMonth() === dob.getMonth();
-
-      if (!isBirthdayToday) {
-        throw new BadRequestException(
-          "Today is not your birthday, so you're not eligible for the birthday reward."
-        );
-      }
-    }
-
-    let source_type = matchedRule?.event_triggerer || null;
-    if (matchedRule.rule_type === "dynamic rule") {
-      if (condition.condition_name !== matchedRule.condition_type) {
-        throw new BadRequestException(
-          `Dynamic rule condition name mismatch: expected '${matchedRule.condition_type}' but received '${condition.condition_name}'`
-        );
-      }
-      const contextValue = condition.condition_value;
-      const { condition_operator, condition_value } = matchedRule;
-
-      const result = this.evaluateDynamicCondition(
-        contextValue,
-        condition_operator,
-        condition_value
-      );
-
-      source_type = matchedRule.condition_type;
-
-      if (!result) {
-        throw new BadRequestException(
-          `Rule condition mismatch: "${matchedRule.condition_type}" did not satisfy "${matchedRule.condition_operator} ${matchedRule.condition_value}"`
-        );
-      }
-    }
-
-    await this.checkAlreadyRewared(
+    this.validateSpecialConditions(matchedRule, customer, condition);
+    await this.checkAlreadyRewaredPoints(
       customer?.business_unit_id,
       customer?.wallet_id,
       matchedRule
     );
-
-    const earnPoints = matchedRule?.reward_points || 0;
-
-    const currentDate = new Date();
-
-    // Update points: earn - burn
-    const customerWalletPayload: any = {
-      customer_id: customer?.id,
-      business_unit_id: customer?.business_unit_id,
-      wallet_id: customer?.wallet_id,
-      type: "earn",
-      amount: earnPoints,
-      status: "active",
-      source_type: source_type,
-      source_id: matchedRule.id,
-      description: `Earned ${earnPoints} points (${matchedRule?.name})`,
-    };
-
-    if (matchedRule.validity_after_assignment) {
-      customerWalletPayload["expiry_date"] = dayjs(currentDate)
-        .add(Number(matchedRule.validity_after_assignment), "day")
-        .format("YYYY-MM-DD");
-    }
-
-    try {
-      let orderResponse: any = null;
-      if (order) {
-        orderResponse = await axiosClient.post(`/wallets/create-order`, {
-          ...order,
-          wallet_id: customer?.wallet_id,
-          business_unit_id: customer?.customer_business_unit_id,
-        });
-        orderResponse = orderResponse?.data?.id;
-      }
-
-      const response = await axiosClient.post(`/wallets/create-transaction`, {
-        ...customerWalletPayload,
-        wallet_order_id: orderResponse,
-      });
-
-      return response.data;
-    } catch (error: any) {
-      const message =
-        error?.response?.data?.message || "Failed to get customer wallet info";
-      const status = error?.response?.status || 500;
-
-      if (status >= 400 && status < 500) {
-        throw new BadRequestException(message);
-      }
-
-      throw new InternalServerErrorException(message);
-    }
+    return this.processTransaction({
+      matchedRule,
+      customer,
+      order,
+      source_type:
+        matchedRule.rule_type === "dynamic rule"
+          ? matchedRule.condition_type
+          : matchedRule.event_triggerer,
+    });
   }
 
   async resolveRuleByEvent(
@@ -266,6 +223,380 @@ export class CustomerService {
 
     if (event_name) {
       return rules[0];
+    }
+  }
+
+  async handleCampaignRules(bodyPayload) {
+    const { customer_id, business_unit_id, event_name, total_amount } =
+      bodyPayload;
+
+    const now = new Date();
+
+    const campaignQuery = `
+      SELECT * FROM campaigns
+      WHERE name = ? 
+        AND active = true 
+        AND status = 1 
+        AND start_date <= ? 
+        AND end_date >= ? 
+        AND business_unit_id = ?
+      LIMIT 1
+    `;
+    const campaigns = await this.dataSource.query(campaignQuery, [
+      event_name,
+      now,
+      now,
+      business_unit_id,
+    ]);
+    const campaign = campaigns[0];
+
+    if (!campaign) {
+      return false;
+    }
+
+    const hasSegmentsQuery = `
+      SELECT 1 FROM campaign_customer_segments 
+      WHERE campaign_id = ? 
+      LIMIT 1
+    `;
+    const hasSegments = await this.dataSource.query(hasSegmentsQuery, [
+      campaign.id,
+    ]);
+
+    if (hasSegments.length > 0) {
+      const matchQuery = `
+        SELECT 1
+        FROM campaign_customer_segments ccs
+        JOIN customer_segment_members csm 
+          ON csm.segment_id = ccs.segment_id
+        WHERE ccs.campaign_id = ? AND csm.customer_id = ?
+        LIMIT 1
+      `;
+      const match = await this.dataSource.query(matchQuery, [
+        campaign.id,
+        customer_id,
+      ]);
+
+      if (match.length === 0) {
+        throw new ForbiddenException(
+          "Customer is not eligible for this campaign"
+        );
+      }
+    }
+
+    const ruleQuery = `
+      SELECT r.*
+      FROM campaign_rules cr
+      JOIN rules r ON r.id = cr.rule_id
+      WHERE cr.campaign_id = ? 
+        AND r.rule_type != 'burn' 
+        AND r.status = 1
+      LIMIT 1
+    `;
+
+    const rules = await this.dataSource.query(ruleQuery, [
+      campaign.id,
+      event_name,
+    ]);
+    const rule = rules[0];
+
+    if (
+      rule?.rule_type === "spend and earn" &&
+      (total_amount === undefined ||
+        total_amount === null ||
+        total_amount === "")
+    ) {
+      throw new BadRequestException(`Amount is required`);
+    }
+
+    if (total_amount) {
+      if (total_amount < rule?.min_amount_spent) {
+        throw new BadRequestException(
+          `Minimum amount to earn points is ${rule.min_amount_spent}`
+        );
+      }
+    }
+
+    return { campaignId: campaign.id, matchedRule: rule };
+  }
+
+  async handleCampaignCoupons(bodyPayload) {
+    const {
+      customer_id,
+      business_unit_id,
+      event_name,
+      total_amount,
+      wallet_id,
+      order,
+      customer_uuid,
+    } = bodyPayload;
+
+    const now = new Date();
+
+    const campaignQuery = `
+      SELECT * FROM campaigns
+      WHERE name = ? 
+        AND active = true 
+        AND status = 1 
+        AND start_date <= ? 
+        AND end_date >= ? 
+        AND business_unit_id = ?
+      LIMIT 1
+    `;
+    const campaigns = await this.dataSource.query(campaignQuery, [
+      event_name,
+      now,
+      now,
+      business_unit_id,
+    ]);
+    const campaign = campaigns[0];
+
+    if (!campaign) {
+      return false;
+    }
+
+    const hasSegmentsQuery = `
+      SELECT 1 FROM campaign_customer_segments 
+      WHERE campaign_id = ? 
+      LIMIT 1
+    `;
+    const hasSegments = await this.dataSource.query(hasSegmentsQuery, [
+      campaign.id,
+    ]);
+
+    if (hasSegments.length > 0) {
+      const matchQuery = `
+        SELECT 1
+        FROM campaign_customer_segments ccs
+        JOIN customer_segment_members csm 
+          ON csm.segment_id = ccs.segment_id
+        WHERE ccs.campaign_id = ? AND csm.customer_id = ?
+        LIMIT 1
+      `;
+      const match = await this.dataSource.query(matchQuery, [
+        campaign.id,
+        customer_id,
+      ]);
+
+      if (match.length === 0) {
+        throw new ForbiddenException(
+          "Customer is not eligible for this campaign"
+        );
+      }
+    }
+
+    const couponQuery = `
+      SELECT c.*
+      FROM campaign_coupons c_coupos
+      JOIN coupons c ON c.id = c_coupos.coupon_id
+      WHERE c_coupos.campaign_id = ? 
+        AND c.status = 1
+      LIMIT 1
+    `;
+
+    const coupons = await this.dataSource.query(couponQuery, [campaign.id]);
+    const coupon = coupons[0];
+
+    await this.checkAlreadyRewaredCoupons(customer_uuid, coupon.id);
+
+    if (
+      total_amount === undefined ||
+      total_amount === null ||
+      total_amount === ""
+    ) {
+      throw new BadRequestException(`Amount is required`);
+    }
+
+    if (total_amount) {
+      const { operator, value } = JSON.parse(coupon.conditions)[0];
+      const result = this.evaluateDynamicCondition(
+        total_amount,
+        operator,
+        value
+      );
+
+      if (!result) {
+        throw new BadRequestException("No rule or coupon found for this event");
+      }
+
+      const earnPoints =
+        coupon.discount_type === "fixed_discount"
+          ? (coupon.discount_price ?? 0)
+          : (total_amount * coupon.discount_price) / 100;
+
+      // Update points: earn - burn
+      const customerWalletPayload: any = {
+        customer_id: customer_id,
+        business_unit_id: business_unit_id,
+        wallet_id: wallet_id,
+        type: "earn",
+        amount: earnPoints,
+        status: "active",
+        source_type: "coupon",
+        source_id: coupon.id,
+        description: `Earned ${earnPoints} points (${coupon?.name})`,
+      };
+
+      try {
+        let orderResponse: any = null;
+        if (order) {
+          orderResponse = await axiosClient.post(`/wallets/create-order`, {
+            ...order,
+            wallet_id: wallet_id,
+            business_unit_id: business_unit_id,
+          });
+          orderResponse = orderResponse?.data?.id;
+        }
+
+        const response = await axiosClient.post(`/wallets/create-transaction`, {
+          ...customerWalletPayload,
+          wallet_order_id: orderResponse,
+        });
+
+        const customerActivityPayload = {
+          customer_uuid: customer_uuid,
+          activity_type: "coupon",
+          campaign_id: campaign.id,
+          coupon_id: coupon.id,
+          amount: earnPoints,
+        };
+
+        await axiosClient.post(`/customers/activity`, customerActivityPayload);
+
+        return response.data;
+      } catch (error: any) {
+        const message =
+          error?.response?.data?.message ||
+          "Failed to get customer wallet info";
+        const status = error?.response?.status || 500;
+
+        if (status >= 400 && status < 500) {
+          throw new BadRequestException(message);
+        }
+
+        throw new InternalServerErrorException(message);
+      }
+    }
+  }
+
+  private validateSpecialConditions(
+    matchedRule: any,
+    customer: any,
+    condition: any
+  ) {
+    // Birthday
+    if (matchedRule.event_triggerer === "birthday") {
+      const today = new Date();
+      const dob = new Date(customer.DOB);
+      const isBirthday =
+        today.getDate() === dob.getDate() &&
+        today.getMonth() === dob.getMonth();
+
+      if (!isBirthday) {
+        throw new BadRequestException(
+          "Today is not your birthday, so you're not eligible."
+        );
+      }
+    }
+
+    // Dynamic rule
+    if (matchedRule.rule_type === "dynamic rule") {
+      if (condition.condition_name !== matchedRule.condition_type) {
+        throw new BadRequestException(
+          `Expected condition '${matchedRule.condition_type}' but got '${condition.condition_name}'`
+        );
+      }
+
+      const isValid = this.evaluateDynamicCondition(
+        condition.condition_value,
+        matchedRule.condition_operator,
+        matchedRule.condition_value
+      );
+
+      if (!isValid) {
+        throw new BadRequestException(
+          `Condition '${matchedRule.condition_type}' did not satisfy '${matchedRule.condition_operator} ${matchedRule.condition_value}'`
+        );
+      }
+    }
+  }
+
+  private async processTransaction({
+    matchedRule,
+    customer,
+    order,
+    source_type,
+    campaignId,
+  }: {
+    matchedRule: any;
+    customer: any;
+    order?: any;
+    source_type: string;
+    campaignId?: number;
+  }) {
+    const earnPoints = matchedRule.reward_points || 0;
+    const currentDate = new Date();
+
+    const payload: any = {
+      customer_id: customer.id,
+      business_unit_id: customer.business_unit_id,
+      wallet_id: customer.wallet_id,
+      type: "earn",
+      amount: earnPoints,
+      status: "active",
+      source_type,
+      source_id: matchedRule.id,
+      description: `Earned ${earnPoints} points (${matchedRule.name})`,
+    };
+
+    if (matchedRule.validity_after_assignment) {
+      payload.expiry_date = dayjs(currentDate)
+        .add(Number(matchedRule.validity_after_assignment), "day")
+        .format("YYYY-MM-DD");
+    }
+
+    try {
+      let wallet_order_id: string | null = null;
+
+      if (order) {
+        const orderRes = await axiosClient.post(`/wallets/create-order`, {
+          ...order,
+          wallet_id: customer.wallet_id,
+          business_unit_id: customer.business_unit_id,
+        });
+        wallet_order_id = orderRes?.data?.id || null;
+      }
+
+      const transactionRes = await axiosClient.post(
+        `/wallets/create-transaction`,
+        {
+          ...payload,
+          wallet_order_id,
+        }
+      );
+
+      const customerActivityPayload = {
+        customer_uuid: customer.uuid,
+        activity_type: "rule",
+        campaign_id: campaignId ? campaignId : null,
+        rule_id: matchedRule.id,
+        rule_name: matchedRule.name,
+        amount: earnPoints,
+      };
+
+      await axiosClient.post(`/customers/activity`, customerActivityPayload);
+
+      return transactionRes.data;
+    } catch (error: any) {
+      const message =
+        error?.response?.data?.message || "Failed to create wallet transaction";
+      const status = error?.response?.status || 500;
+
+      if (status >= 400 && status < 500) {
+        throw new BadRequestException(message);
+      }
+
+      throw new InternalServerErrorException(message);
     }
   }
 
@@ -358,69 +689,6 @@ export class CustomerService {
       }
 
       throw new InternalServerErrorException(message);
-    }
-  }
-
-  async checkAlreadyRewared(business_unit_id, wallet_id, matchedRule) {
-    const { frequency, event_triggerer, rule_type, condition_type } =
-      matchedRule;
-
-    const previousRewardsQuery = `
-    SELECT * FROM wallet_transaction 
-    WHERE business_unit_id = ? AND wallet_id = ?
-  `;
-    const previousRewards = await this.dataSource.query(previousRewardsQuery, [
-      business_unit_id,
-      wallet_id,
-    ]);
-
-    const currentDate = new Date();
-
-    const isSameYear = (d1: Date, d2: Date) =>
-      d1.getFullYear() === d2.getFullYear();
-
-    const isSameDate = (d1: Date, d2: Date) =>
-      // d1.toDateString() === d2.toDateString();
-      d1.getHours() === d2.getHours() &&
-      d1.getMinutes() === d2.getMinutes() &&
-      d1.getSeconds() === d2.getSeconds();
-
-    const triggerer =
-      rule_type === "dynamic rule" ? condition_type : event_triggerer;
-
-    const hasBeenRewarded = () => {
-      if (!previousRewards.length) return false;
-
-      const matchingRewards = previousRewards.filter(
-        (reward) => reward.source_type === triggerer
-      );
-
-      if (!matchingRewards.length) return false;
-
-      return matchingRewards.some((reward) => {
-        const rewardDate = new Date(reward.created_at);
-
-        switch (frequency) {
-          case "once": {
-            return true;
-          }
-
-          case "yearly": {
-            return isSameYear(rewardDate, currentDate);
-          }
-
-          case "anytime": {
-            return isSameDate(rewardDate, currentDate);
-          }
-
-          default:
-            return false;
-        }
-      });
-    };
-
-    if (hasBeenRewarded()) {
-      throw new BadRequestException("Already rewarded");
     }
   }
 
@@ -616,260 +884,10 @@ export class CustomerService {
     }
   }
 
-  async handleRules() {}
-  async handleCampaignRules(bodyPayload) {
-    const { customer_id, business_unit_id, event_name, total_amount } =
-      bodyPayload;
+  async checkAlreadyRewaredPoints(business_unit_id, wallet_id, matchedRule) {
+    const { frequency, event_triggerer, rule_type, condition_type } =
+      matchedRule;
 
-    const now = new Date();
-
-    const campaignQuery = `
-      SELECT * FROM campaigns
-      WHERE name = ? 
-        AND active = true 
-        AND status = 1 
-        AND start_date <= ? 
-        AND end_date >= ? 
-        AND business_unit_id = ?
-      LIMIT 1
-    `;
-    const campaigns = await this.dataSource.query(campaignQuery, [
-      event_name,
-      now,
-      now,
-      business_unit_id,
-    ]);
-    const campaign = campaigns[0];
-
-    if (!campaign) {
-      return false;
-    }
-
-    const hasSegmentsQuery = `
-      SELECT 1 FROM campaign_customer_segments 
-      WHERE campaign_id = ? 
-      LIMIT 1
-    `;
-    const hasSegments = await this.dataSource.query(hasSegmentsQuery, [
-      campaign.id,
-    ]);
-
-    if (hasSegments.length > 0) {
-      const matchQuery = `
-        SELECT 1
-        FROM campaign_customer_segments ccs
-        JOIN customer_segment_members csm 
-          ON csm.segment_id = ccs.segment_id
-        WHERE ccs.campaign_id = ? AND csm.customer_id = ?
-        LIMIT 1
-      `;
-      const match = await this.dataSource.query(matchQuery, [
-        campaign.id,
-        customer_id,
-      ]);
-
-      if (match.length === 0) {
-        throw new ForbiddenException(
-          "Customer is not eligible for this campaign"
-        );
-      }
-    }
-
-    const ruleQuery = `
-      SELECT r.*
-      FROM campaign_rules cr
-      JOIN rules r ON r.id = cr.rule_id
-      WHERE cr.campaign_id = ? 
-        AND r.rule_type != 'burn' 
-        AND r.status = 1
-      LIMIT 1
-    `;
-
-    const rules = await this.dataSource.query(ruleQuery, [
-      campaign.id,
-      event_name,
-    ]);
-    const rule = rules[0];
-
-    if (
-      rule?.rule_type === "spend and earn" &&
-      (total_amount === undefined ||
-        total_amount === null ||
-        total_amount === "")
-    ) {
-      throw new BadRequestException(`Amount is required`);
-    }
-
-    if (total_amount) {
-      if (total_amount < rule?.min_amount_spent) {
-        throw new BadRequestException(
-          `Minimum amount to earn points is ${rule.min_amount_spent}`
-        );
-      }
-    }
-
-    return rule;
-  }
-
-  async handleCampaignCoupons(bodyPayload) {
-    const {
-      customer_id,
-      business_unit_id,
-      event_name,
-      total_amount,
-      wallet_id,
-      order,
-      customer_uuid,
-    } = bodyPayload;
-
-    await this.checkAlreadyRewaredCoupons(business_unit_id, wallet_id);
-    const now = new Date();
-
-    const campaignQuery = `
-      SELECT * FROM campaigns
-      WHERE name = ? 
-        AND active = true 
-        AND status = 1 
-        AND start_date <= ? 
-        AND end_date >= ? 
-        AND business_unit_id = ?
-      LIMIT 1
-    `;
-    const campaigns = await this.dataSource.query(campaignQuery, [
-      event_name,
-      now,
-      now,
-      business_unit_id,
-    ]);
-    const campaign = campaigns[0];
-
-    if (!campaign) {
-      return false;
-    }
-
-    const hasSegmentsQuery = `
-      SELECT 1 FROM campaign_customer_segments 
-      WHERE campaign_id = ? 
-      LIMIT 1
-    `;
-    const hasSegments = await this.dataSource.query(hasSegmentsQuery, [
-      campaign.id,
-    ]);
-
-    if (hasSegments.length > 0) {
-      const matchQuery = `
-        SELECT 1
-        FROM campaign_customer_segments ccs
-        JOIN customer_segment_members csm 
-          ON csm.segment_id = ccs.segment_id
-        WHERE ccs.campaign_id = ? AND csm.customer_id = ?
-        LIMIT 1
-      `;
-      const match = await this.dataSource.query(matchQuery, [
-        campaign.id,
-        customer_id,
-      ]);
-
-      if (match.length === 0) {
-        throw new ForbiddenException(
-          "Customer is not eligible for this campaign"
-        );
-      }
-    }
-
-    const couponQuery = `
-      SELECT c.*
-      FROM campaign_coupons c_coupos
-      JOIN coupons c ON c.id = c_coupos.coupon_id
-      WHERE c_coupos.campaign_id = ? 
-        AND c.status = 1
-      LIMIT 1
-    `;
-
-    const coupons = await this.dataSource.query(couponQuery, [campaign.id]);
-    const coupon = coupons[0];
-
-    if (
-      total_amount === undefined ||
-      total_amount === null ||
-      total_amount === ""
-    ) {
-      throw new BadRequestException(`Amount is required`);
-    }
-
-    if (total_amount) {
-      const { operator, value } = JSON.parse(coupon.conditions)[0];
-      const result = this.evaluateDynamicCondition(
-        total_amount,
-        operator,
-        value
-      );
-
-      if (!result) {
-        throw new BadRequestException("No rule or coupon found for this event");
-      }
-
-      const earnPoints =
-        coupon.discount_type === "fixed_discount"
-          ? (coupon.discount_price ?? 0)
-          : (total_amount * coupon.discount_price) / 100;
-
-      // Update points: earn - burn
-      const customerWalletPayload: any = {
-        customer_id: customer_id,
-        business_unit_id: business_unit_id,
-        wallet_id: wallet_id,
-        type: "earn",
-        amount: earnPoints,
-        status: "active",
-        source_type: "coupon",
-        source_id: coupon.id,
-        description: `Earned ${earnPoints} points (${coupon?.name})`,
-      };
-
-      try {
-        let orderResponse: any = null;
-        if (order) {
-          orderResponse = await axiosClient.post(`/wallets/create-order`, {
-            ...order,
-            wallet_id: wallet_id,
-            business_unit_id: business_unit_id,
-          });
-          orderResponse = orderResponse?.data?.id;
-        }
-
-        const response = await axiosClient.post(`/wallets/create-transaction`, {
-          ...customerWalletPayload,
-          wallet_order_id: orderResponse,
-        });
-
-        const customerActivityPayload = {
-          customer_uuid: customer_uuid,
-          activity_type: "coupon",
-          campaign_id: campaign.id,
-          coupon_id: coupon.id,
-          amount: earnPoints,
-        };
-
-        await axiosClient.post(`/customers/activity`, customerActivityPayload);
-
-        return response.data;
-      } catch (error: any) {
-        const message =
-          error?.response?.data?.message ||
-          "Failed to get customer wallet info";
-        const status = error?.response?.status || 500;
-
-        if (status >= 400 && status < 500) {
-          throw new BadRequestException(message);
-        }
-
-        throw new InternalServerErrorException(message);
-      }
-    }
-  }
-
-  async checkAlreadyRewaredCoupons(business_unit_id, wallet_id) {
     const previousRewardsQuery = `
     SELECT * FROM wallet_transaction 
     WHERE business_unit_id = ? AND wallet_id = ?
@@ -879,8 +897,68 @@ export class CustomerService {
       wallet_id,
     ]);
 
-    if (previousRewards.length) {
+    const currentDate = new Date();
+
+    const isSameYear = (d1: Date, d2: Date) =>
+      d1.getFullYear() === d2.getFullYear();
+
+    const isSameDate = (d1: Date, d2: Date) =>
+      // d1.toDateString() === d2.toDateString();
+      d1.getHours() === d2.getHours() &&
+      d1.getMinutes() === d2.getMinutes() &&
+      d1.getSeconds() === d2.getSeconds();
+
+    const triggerer =
+      rule_type === "dynamic rule" ? condition_type : event_triggerer;
+
+    const hasBeenRewarded = () => {
+      if (!previousRewards.length) return false;
+
+      const matchingRewards = previousRewards.filter(
+        (reward) => reward.source_type === triggerer
+      );
+
+      if (!matchingRewards.length) return false;
+
+      return matchingRewards.some((reward) => {
+        const rewardDate = new Date(reward.created_at);
+
+        switch (frequency) {
+          case "once": {
+            return true;
+          }
+
+          case "yearly": {
+            return isSameYear(rewardDate, currentDate);
+          }
+
+          case "anytime": {
+            return isSameDate(rewardDate, currentDate);
+          }
+
+          default:
+            return false;
+        }
+      });
+    };
+
+    if (hasBeenRewarded()) {
       throw new BadRequestException("Already rewarded");
+    }
+  }
+
+  async checkAlreadyRewaredCoupons(customer_uuid, coupon_id) {
+    const previousRewardsQuery = `
+    SELECT * FROM customer_activity 
+    WHERE customer_uuid = ? AND coupon_id = ?
+  `;
+    const previousRewards = await this.dataSource.query(previousRewardsQuery, [
+      customer_uuid,
+      coupon_id,
+    ]);
+
+    if (previousRewards.length) {
+      throw new BadRequestException("Already rewarded Coupon");
     }
   }
 }
