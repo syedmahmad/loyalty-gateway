@@ -32,6 +32,8 @@
     "dayjs": "^1.11.13",
     "express": "^5.1.0",
     "mysql2": "^3.14.2",
+    "oci-common": "^2.114.0",
+    "oci-keymanagement": "^2.114.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
     "typeorm": "^0.3.25"

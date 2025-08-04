@@ -17,21 +17,35 @@ import { QrCodesModule } from "./qr_codes/qr_codes.module";
 import { QrCodesController } from "./qr_codes/qr_codes/qr_codes.controller";
 import { QrCodesService } from "./qr_codes/qr_codes/qr_codes.service";
 import { RulesModule } from "./modules/rules/rules.module";
+import { GatewayLoggerMiddleware } from "./middleware/gateway-logger.middleware";
+import { decrypt } from "./utils/decrypt";
 
 @Module({
   imports: [
     ScheduleModule.forRoot(),
     ConfigModule.forRoot({ isGlobal: true }),
-    TypeOrmModule.forRoot({
-      type: "mysql",
-      host: process.env.DB_HOST,
-      port: process.env.DB_PORT ? parseInt(process.env.DB_PORT, 10) : undefined,
-      username: process.env.DB_USERNAME,
-      password: process.env.DB_PASSWORD,
-      database: process.env.DB_NAME,
-      autoLoadEntities: true,
-      synchronize: true,
+    TypeOrmModule.forRootAsync({
+      inject: [],
+      useFactory: async () => {
+        const host = await decrypt(process.env.DB_HOST || "");
+        const port = parseInt(await decrypt(process.env.DB_PORT || ""), 10);
+        const username = await decrypt(process.env.DB_USERNAME || "");
+        const password = await decrypt(process.env.DB_PASSWORD || "");
+        const database = await decrypt(process.env.DB_NAME || "");
+
+        return {
+          type: "mysql",
+          host,
+          port,
+          username,
+          password,
+          database,
+          autoLoadEntities: true,
+          synchronize: true,
+        };
+      },
     }),
+
     CouponsModule,
     CustomersModule,
     CampaignsModule,
@@ -44,7 +58,12 @@ import { RulesModule } from "./modules/rules/rules.module";
     // WalletCronModule,
   ],
   controllers: [AppController, QrCodesController],
-  providers: [AppService, BusinessUnitService, QrCodesService],
+  providers: [
+    AppService,
+    BusinessUnitService,
+    QrCodesService,
+    GatewayLoggerMiddleware,
+  ],
 })
 export class AppModule {
   configure(consumer: MiddlewareConsumer) {
@@ -55,5 +74,7 @@ export class AppModule {
         method: RequestMethod.ALL,
       })
       .forRoutes("*");
+
+    consumer.apply(GatewayLoggerMiddleware).forRoutes("*");
   }
 }

@@ -15,7 +15,6 @@ import axiosClient from "src/common/axios-client";
 import { DataSource } from "typeorm";
 import * as dayjs from "dayjs";
 import { BurnWithCampaignDto } from "../dto/burn-points.dto";
-import { RulesModule } from "src/modules/rules/rules.module";
 
 @Injectable()
 export class CustomerService {

@@ -41,18 +41,7 @@ export class TiersService {
         `/tiers/business-unit/${business_unit_id}`,
       );
       const tiers = response?.data ? (response?.data?.tiers as Tier[]) : [];
-      const grouped: Record<number, Tier[]> = tiers.reduce(
-        (acc, tier) => {
-          const buId = tier.business_unit_id;
-          if (!acc[buId]) {
-            acc[buId] = [];
-          }
-          acc[buId].push(tier);
-          return acc;
-        },
-        {} as Record<number, Tier[]>,
-      );
-      return grouped;
+      return tiers;
     } catch (error: any) {
       console.error(
         "Error fetching tiers:",
