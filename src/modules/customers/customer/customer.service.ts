@@ -91,6 +91,7 @@ export class CustomerService {
       throw new NotFoundException("Customer not found");
     }
 
+    // through campaigns.
     let matchedRule = await this.resolveRuleByEvent(
       customer,
       event_name,
@@ -105,6 +106,10 @@ export class CustomerService {
         amount,
         false
       );
+
+      // if (campaign_type === "DISCOUNT_COUPONS") {
+
+      // } else if (campaign_type === "DISCOUNT_POINTS") {
 
       if (!matchedRule) {
         const matchedCoupon = await this.handleCampaignCoupons({
@@ -245,7 +250,7 @@ export class CustomerService {
     const rules = await this.dataSource.query(rulesQuery, rulesParams);
 
     if (rules.length && rules[0].rule_type === "spend and earn" && !amount) {
-      throw new BadRequestException(`Amount is required`);
+      throw new BadRequestException(`Amount is required in order`);
     }
 
     if (amount) {
@@ -644,6 +649,7 @@ export class CustomerService {
       return false;
     }
 
+    // start: checking if any segment is attached to this campaign.
     const hasSegmentsQuery = `
       SELECT 1 FROM campaign_customer_segments 
       WHERE campaign_id = ? 
@@ -674,6 +680,8 @@ export class CustomerService {
       }
     }
 
+    // end: checking if any segment is attached to this campaign.
+
     const ruleQuery = `
       SELECT r.*
       FROM campaign_rules cr
@@ -696,7 +704,7 @@ export class CustomerService {
         total_amount === null ||
         total_amount === "")
     ) {
-      throw new BadRequestException(`Amount is required`);
+      throw new BadRequestException(`Amount is required in order`);
     }
 
     if (total_amount) {

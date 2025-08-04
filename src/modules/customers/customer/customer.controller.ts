@@ -23,15 +23,16 @@ export class CustomerController {
   }
 
   @Post("earn")
+  // TODO: pleaes add dtos here.
   async earnPoints(@Req() req: Request, @Body() body: any) {
     // const tenant: string = req["tenant"];
     return this.service.earnPoints(body);
   }
 
-  @Post("burn")
-  async burnPoints(@Body() body: BurnPointsDto) {
-    return this.service.burnPoints(body);
-  }
+  // @Post("burn")
+  // async burnPoints(@Body() body: BurnPointsDto) {
+  //   return this.service.burnPoints(body);
+  // }
 
   @Post("/burn/with-campaign")
   async burnPointsWithCampaign(@Body() body: BurnWithCampaignDto) {
