@@ -27,8 +27,8 @@ import { APP_GUARD } from "@nestjs/core";
     ThrottlerModule.forRoot({
       throttlers: [
         {
-          ttl: 30000,
-          limit: 30,
+          ttl: 30000, // time to live in milliseconds. (30 seconds)
+          limit: 30, // Maximum 30 requests are allowed within the ttl (i.e., within 30 seconds).
         },
       ],
     }),
