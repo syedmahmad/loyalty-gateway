@@ -5,10 +5,10 @@ import { CampaignsService } from "./campaigns.service";
 export class CampaignsController {
   constructor(private readonly campaignService: CampaignsService) {}
   @Get()
-  async findAll(@Req() req: Request, @Query("name") name?: string) {
-    const tenantUuId = req.headers["x-tenant-id"] as string;
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-    return this.campaignService.findAll(tenantUuId, name ?? "");
+  async findAll(@Req() req: Request, @Query("uuid") uuid?: string) {
+    const tenantId = req["tenant_id"] as string;
+    const BUId = req["BU_id"] as string;
+    return this.campaignService.findAll(tenantId, BUId, uuid ?? "");
   }
 
   @Get("/:uuid")

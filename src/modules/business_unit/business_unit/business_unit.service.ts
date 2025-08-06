@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 /* eslint-disable prettier/prettier */
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
+ 
+ 
 import { Injectable } from "@nestjs/common";
 import { Cron, CronExpression } from "@nestjs/schedule";
 import { DataSource } from "typeorm";
@@ -16,12 +16,13 @@ export class BusinessUnitService {
       const query = `SELECT 
         bu.*,
         t.name AS tenant_name,
+        t.id AS tenant_id,
         t.uuid AS tenant_uuid
       FROM business_units bu
       JOIN tenant t ON t.id = bu.tenant_id
       WHERE bu.uuid = ?`;
       const result = await this.dataSource.query(query, [businessUnitUuId]);
-      console.log("Business Unit Result2:", result, businessUnitUuId);
+      console.log("Business Unit Result2:", result);
       return result[0];
     } catch (error: any) {
       console.error(

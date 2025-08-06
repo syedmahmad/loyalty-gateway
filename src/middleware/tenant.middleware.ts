@@ -31,6 +31,9 @@ export class TenantMiddleware implements NestMiddleware {
     }
 
     req["tenant"] = bu?.tenant_name;
+    // need to extract actual ids to use in the service layer.
+    req["tenant_id"] = bu?.tenant_id;
+    req["BU_id"] = bu?.id;
     next();
   }
 }
