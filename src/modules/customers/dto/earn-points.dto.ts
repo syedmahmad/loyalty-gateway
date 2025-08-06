@@ -1,103 +1,29 @@
-import { Type } from "class-transformer";
-import {
-  IsArray,
-  IsDateString,
-  IsEnum,
-  IsNumber,
-  IsOptional,
-  IsString,
-  IsUUID,
-  ValidateNested,
-} from "class-validator";
+// create-customer-activity-record.dto.ts
+import { IsEnum, IsObject, IsOptional, IsString } from "class-validator";
 
-enum OrderStatus {
-  COMPLETED = "completed",
-  PENDING = "pending",
-  CANCELLED = "cancelled",
-  REFUNDED = "refunded",
-}
-
-enum PaymentMethod {
-  CREDIT_CARD = "credit_card",
-  UPI = "upi",
-  CASH = "cash",
-}
-
-enum OrderCategory {
-  CATPER = "catper",
-  OIL_CHANGE = "oil_change",
-  ACCESSORIES = "accessories",
-}
-
-class OrderItemDto {
+export class EarnPointsDto {
   @IsString()
-  item_id?: string;
-
-  @IsString()
-  name?: string;
-
-  @IsNumber()
-  quantity?: number;
-
-  @IsNumber()
-  price?: number;
-}
-
-class OrderDto {
-  @IsString()
-  order_id: string;
-
-  @IsNumber()
-  amount: number;
-
-  @IsNumber()
-  subtotal?: number;
-
-  @IsNumber()
-  discount?: number;
-
-  @IsNumber()
-  final_amount?: number;
-
-  @IsEnum(OrderStatus)
-  status?: OrderStatus;
-
-  @IsEnum(PaymentMethod)
-  payment_method?: PaymentMethod;
-
-  @IsDateString()
-  order_date?: string;
-
-  @IsDateString()
-  delivery_date?: string;
-
-  @IsEnum(OrderCategory)
-  category?: OrderCategory;
-
-  @IsNumber()
-  items_count?: number;
-
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => OrderItemDto)
-  items?: OrderItemDto[];
+  customer_id: string;
 
   @IsOptional()
   @IsString()
-  customer_remarks?: string;
-}
+  campaign_id?: string;
 
-export class EarnPointsDto {
-  @IsUUID()
-  customer_id: string;
+  @IsOptional()
+  @IsEnum(["rule", "campaign", "coupon"], {
+    message: "campaign_type must be one of: rule, campaign, coupon",
+  })
+  campaign_type?: "rule" | "campaign" | "coupon";
 
-  @IsString()
-  event_name: string;
+  @IsOptional()
+  @IsObject()
+  coupon_info?: Record<string, any>;
 
-  @IsString()
-  campaign_type?: string;
+  @IsOptional()
+  @IsObject()
+  rule_info?: Record<string, any>;
 
-  @ValidateNested()
-  @Type(() => OrderDto)
-  order?: OrderDto;
+  @IsOptional()
+  @IsObject()
+  order?: Record<string, any>;
 }
