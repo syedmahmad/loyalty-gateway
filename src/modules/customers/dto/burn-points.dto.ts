@@ -5,28 +5,11 @@ import {
   IsNumber,
   IsObject,
   IsOptional,
-  IsPositive,
   IsString,
   IsUUID,
   ValidateNested,
 } from "class-validator";
 import { Type } from "class-transformer";
-
-export class BurnPointsDto {
-  @IsUUID()
-  customer_id: string;
-
-  @IsString()
-  rule_name: string;
-
-  @IsNumber()
-  @IsPositive()
-  total_amount: number;
-
-  @IsNumber()
-  @IsPositive()
-  points_to_burn: number;
-}
 
 class OrderDto {
   @IsOptional()
@@ -78,6 +61,20 @@ class OrderDto {
   order_date?: string;
 }
 
+export class BurnPointsDto {
+  @IsUUID()
+  customer_id: string;
+
+  @IsString()
+  event_name: string;
+
+  @IsNotEmpty()
+  @IsObject()
+  @ValidateNested()
+  @Type(() => OrderDto)
+  order: OrderDto;
+}
+
 export class BurnWithCampaignDto {
   @IsNotEmpty()
   @IsString()
@@ -85,7 +82,11 @@ export class BurnWithCampaignDto {
 
   @IsNotEmpty()
   @IsString()
-  campaign_name: string;
+  campaign_uuid: string;
+
+  @IsNotEmpty()
+  @IsString()
+  rule_uuid: string;
 
   @IsNotEmpty()
   @IsObject()

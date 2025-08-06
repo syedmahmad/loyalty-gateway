@@ -1,6 +1,4 @@
 /* eslint-disable @typescript-eslint/no-unsafe-call */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
 /* eslint-disable prettier/prettier */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
@@ -15,10 +13,14 @@ import axiosClient from "src/common/axios-client";
 import { DataSource } from "typeorm";
 import * as dayjs from "dayjs";
 import { BurnWithCampaignDto } from "../dto/burn-points.dto";
+import { TiersService } from "src/modules/tiers/tiers/tiers.service";
 
 @Injectable()
 export class CustomerService {
-  constructor(private readonly dataSource: DataSource) {}
+  constructor(
+    private readonly tierService: TiersService,
+    private readonly dataSource: DataSource
+  ) {}
 
   async scanQr(req: any, uuid: number) {
     try {
@@ -601,8 +603,10 @@ export class CustomerService {
   }
 
   async burnPoints(bodyPayload) {
-    const { customer_id, points_to_burn, event_name, total_amount } =
+    const { customer_id, event_name, order } =
       bodyPayload;
+
+    const total_amount = Number(order.amount);
 
     const customerQuery = `SELECT 
       cus.*, 
@@ -636,20 +640,14 @@ export class CustomerService {
       );
     }
 
-    if (points_to_burn > rule.max_redeemption_points_limit) {
-      throw new BadRequestException(
-        `You can burn at most ${rule.max_redeemption_points_limit} points in one transaction`
-      );
-    }
-
-    const discountAmount = points_to_burn * rule.points_conversion_factor;
-    const maxAllowedDiscount =
-      (total_amount * rule.max_burn_percent_on_invoice) / 100;
-
-    if (discountAmount > maxAllowedDiscount) {
-      throw new BadRequestException(
-        `You can only burn up to ${rule.max_burn_percent_on_invoice}% of the invoice`
-      );
+    let discountAmount = 0;
+    if (rule.burn_type === "FIXED") {
+      discountAmount = rule.max_redeemption_points_limit * rule.points_conversion_factor;
+    } else if (rule.burn_type === "PERCENTAGE") {
+      discountAmount =
+        (total_amount * rule.max_burn_percent_on_invoice) / 100;
+    } else {
+      throw new BadRequestException("Invalid burn type in rule");
     }
 
     // Wallet Transaction Payload
@@ -658,11 +656,11 @@ export class CustomerService {
       business_unit_id: customer.business_unit_id,
       wallet_id: customer.wallet_id,
       type: "burn",
-      amount: points_to_burn,
+      amount: rule.max_redeemption_points_limit,
       status: "active",
       source_type: rule.name,
       source_id: rule.id,
-      description: `Burned ${points_to_burn} points for a discount of ${discountAmount} on total amount of ${total_amount}`,
+      description: `Burned ${rule.max_redeemption_points_limit} points for a discount of ${discountAmount} on total amount of ${total_amount}`,
     };
 
     try {
@@ -674,10 +672,12 @@ export class CustomerService {
       const wallet = walletInfo[0];
       return {
         message: "Burn successful",
-        total_amount,
-        discount_amount: discountAmount,
-        payable_amount: total_amount - discountAmount,
         wallet: wallet,
+        order: {
+          ...order,
+          discount: discountAmount,
+          payable_amount: total_amount - discountAmount,
+        },
       };
     } catch (error: any) {
       const message =
@@ -724,9 +724,8 @@ export class CustomerService {
   }
 
   async burnPointsWithCampaign(bodyPayload: BurnWithCampaignDto) {
-    const { customer_id, campaign_name, order } = bodyPayload;
+    const { customer_id, campaign_uuid, order, rule_uuid } = bodyPayload;
 
-    const now = new Date();
     const total_amount = Number(order.amount);
 
     // Step 1: Fetch customer and wallet
@@ -736,32 +735,27 @@ export class CustomerService {
       JOIN wallet wlt ON wlt.customer_id = cus.id 
       WHERE cus.uuid = ?
     `;
-    const customerInfo = await this.dataSource.query(customerQuery, [
-      customer_id,
-    ]);
+    const customerInfo = await this.dataSource.query(customerQuery, [customer_id]);
     const customer = customerInfo[0];
     if (!customer) throw new NotFoundException("Customer not found");
 
+    const currentCustomerTier = await this.tierService.getCurrentCustomerTier(customer?.id);
+
     // Step 2: Fetch active campaign
-    const campaignQuery = `
-      SELECT * FROM campaigns
-      WHERE name = ? 
-        AND active = true 
-        AND status = 1 
-        AND start_date <= ? 
-        AND end_date >= ? 
-        AND business_unit_id = ?
-      LIMIT 1
-    `;
-    const campaigns = await this.dataSource.query(campaignQuery, [
-      campaign_name,
-      now,
-      now,
-      customer.business_unit_id,
-    ]);
-    const campaign = campaigns[0];
-    if (!campaign)
-      throw new NotFoundException("No active campaign found with this name");
+    let campaignInfo: any = {};
+    try {
+      campaignInfo = await axiosClient.get(`/campaigns/third-party/single/${campaign_uuid}`);
+    } catch (error: any) {
+      console.log("error fetching campaign details", error);
+    }
+
+    console.log("campaignInfo", campaignInfo);
+    
+    const campaign = campaignInfo;
+    if (!campaign || !campaign.data) {
+      throw new NotFoundException("No active campaign found with this UUID");
+    }
+    const campaignTiers = campaignInfo?.data?.tiers || [];
 
     // Step 3: Segment validation
     const hasSegments = await this.dataSource.query(
@@ -782,11 +776,12 @@ export class CustomerService {
         customer.customer_id,
       ]);
       if (match.length === 0) {
-        throw new ForbiddenException(
-          "Customer is not eligible for this campaign"
-        );
+        throw new ForbiddenException("Customer is not eligible for this campaign");
       }
     }
+
+    console.log("campaign.id", campaign.id);
+    
 
     // Step 4: Fetch burn rule
     const ruleQuery = `
@@ -799,36 +794,53 @@ export class CustomerService {
       LIMIT 1
     `;
     const rules = await this.dataSource.query(ruleQuery, [campaign.id]);
-    const rule = rules[0];
-    if (!rule)
-      throw new NotFoundException("Burn rule not found for this campaign");
+    console.log("rules", rules);
+    
+    const rule = rules.filter((r) => r.id === rule_uuid)[0] || rules[0];
+    if (!rule) throw new NotFoundException("Burn rule not found for this campaign");
 
-    // Step 5: Validate burn rule
+    // Step 5: Validate rule conditions
     if (total_amount < rule.min_amount_spent) {
       throw new BadRequestException(
         `Minimum amount to burn is ${rule.min_amount_spent}`
       );
     }
 
+    // Step 6: Determine applicable conversion rate
+    let conversionRate = rule.points_conversion_factor;
+
+    if (campaignTiers.length > 0) {
+      const matchedTier = campaignTiers.find((ct) => {
+        return (
+          ct.tier &&
+          currentCustomerTier?.tier &&
+          ct.tier.name === currentCustomerTier.tier.name &&
+          ct.tier.level === currentCustomerTier.tier.level
+        );
+      });
+
+      if (matchedTier) {
+        conversionRate = matchedTier.point_conversion_rate;
+      } else {
+        throw new ForbiddenException("Customer tier is not eligible for this campaign");
+      }
+    }
+
+    // Step 7: Calculate points and discount
     let discountAmount = 0;
     let pointsToBurn = 0;
 
     if (rule.burn_type === "FIXED") {
       pointsToBurn = rule.max_redeemption_points_limit;
-      discountAmount = pointsToBurn * rule.points_conversion_factor;
+      discountAmount = pointsToBurn * conversionRate;
     } else if (rule.burn_type === "PERCENTAGE") {
-      const maxDiscountAllowed =
-        (total_amount * rule.max_burn_percent_on_invoice) / 100;
-      discountAmount = Math.min(
-        rule.max_redeemption_points_limit * rule.points_conversion_factor,
-        maxDiscountAllowed
-      );
-      pointsToBurn = Math.floor(discountAmount / rule.points_conversion_factor);
+      discountAmount = (total_amount * rule.max_burn_percent_on_invoice) / 100;
+      pointsToBurn = rule.max_redeemption_points_limit;
     } else {
       throw new BadRequestException("Invalid burn type in rule");
     }
 
-    // Step 6: Create burn transaction
+    // Step 8: Create burn transaction
     const burnPayload = {
       customer_id: customer.customer_id,
       business_unit_id: customer.business_unit_id,

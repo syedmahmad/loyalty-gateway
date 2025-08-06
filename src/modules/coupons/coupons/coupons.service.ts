@@ -1,8 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-unsafe-call */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
+
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
 import { Injectable } from "@nestjs/common";
 import axiosClient from "src/common/axios-client";
@@ -14,7 +13,7 @@ import { DataSource } from "typeorm";
 export class CouponsService {
   constructor(
     private readonly tierService: TiersService,
-    private readonly dataSource: DataSource
+    private readonly dataSource: DataSource,
   ) {}
   async findAll(client_id: number) {
     try {
@@ -23,11 +22,11 @@ export class CouponsService {
     } catch (error: any) {
       console.error(
         "Error fetching coupons:",
-        error?.response?.data || error.message
+        error?.response?.data || error.message,
       );
 
       throw new Error(
-        error?.response?.data?.message || "Failed to fetch coupons"
+        error?.response?.data?.message || "Failed to fetch coupons",
       );
     }
   }
@@ -55,10 +54,10 @@ export class CouponsService {
     } catch (error: any) {
       console.error(
         "Error fetching Coupon:",
-        error?.response?.data || error.message
+        error?.response?.data || error.message,
       );
       throw new Error(
-        error?.response?.data?.message || "Failed to fetch Coupon"
+        error?.response?.data?.message || "Failed to fetch Coupon",
       );
     }
 
@@ -71,7 +70,7 @@ export class CouponsService {
       product,
       original_price,
       services,
-      userVehicle
+      userVehicle,
     );
 
     // Handle TIER_BASED coupon
@@ -113,7 +112,7 @@ export class CouponsService {
       if (couponInfo.coupon_type === COUPONTYPES.REFERRAL) {
         const conditions = JSON.parse(couponInfo.metadata);
         const condition = conditions.find(
-          (singleCondition) => singleCondition.type === "referrerReward"
+          (singleCondition) => singleCondition.type === "referrerReward",
         );
         redemeedObj["referrerReward"] = Number(condition.value);
       }
@@ -130,7 +129,7 @@ export class CouponsService {
     product,
     original_price = 0,
     services = [],
-    userVehicle = {}
+    userVehicle = {},
   ) {
     const { coupon_type, metadata } = payload;
     const conditions = JSON.parse(metadata || "{}");
@@ -172,7 +171,7 @@ export class CouponsService {
   async evaluateVehicleSpecific(
     userVehicle: any,
     customer_id: string,
-    metadata: any
+    metadata: any,
   ) {
     const customer = await this.getCustomerInfo(customer_id);
     if (!customer) return false;
@@ -197,7 +196,7 @@ export class CouponsService {
 
   async evaluateUserSpecific(
     customer_id: string,
-    metadata: any
+    metadata: any,
   ): Promise<boolean> {
     const customer = await this.getCustomerInfo(customer_id);
     if (!customer) return false;
@@ -245,7 +244,7 @@ export class CouponsService {
   evaluateString(
     customerEmail: string,
     operator: string,
-    expected: string
+    expected: string,
   ): boolean {
     switch (operator) {
       case "==": {
@@ -324,7 +323,7 @@ export class CouponsService {
   async evaluateServiceBased(
     customer_id: string,
     metadata: any,
-    services: string[]
+    services: string[],
   ) {
     const customer = await this.getCustomerInfo(customer_id);
     const customerActivity = await this.getCustomerActivityInfo(customer_id);
@@ -341,7 +340,7 @@ export class CouponsService {
       const isMatched = this.evaluateCondition(
         customerTotalServiceCount,
         operator,
-        value
+        value,
       );
 
       if (isMatched) {
@@ -367,7 +366,7 @@ export class CouponsService {
   async evaluateReferral(
     customer_id: string,
     metadata: any,
-    original_price = 0
+    original_price = 0,
   ) {
     const customer = await this.getCustomerInfo(customer_id);
     if (!customer) return false;
@@ -376,7 +375,7 @@ export class CouponsService {
 
     const condition = conditions.find(
       (singleCondition) =>
-        singleCondition.type === "referredUserFirstPurchaseMinAmount"
+        singleCondition.type === "referredUserFirstPurchaseMinAmount",
     );
 
     switch (condition.operator) {
@@ -402,14 +401,14 @@ export class CouponsService {
     if (!customer) return false;
 
     const currentCustomerTier = await this.tierService.getCurrentCustomerTier(
-      customer?.id
+      customer?.id,
     );
 
     const conditions = JSON.parse(metadata);
 
     // Check tier match first
     const matchedCondition = conditions.find(
-      (condition) => condition.tier === currentCustomerTier.tier.id
+      (condition) => condition.tier === currentCustomerTier.tier.id,
     );
 
     if (matchedCondition) {
@@ -464,10 +463,10 @@ export class CouponsService {
     } catch (error: any) {
       console.error(
         "Error fetching Customer:",
-        error?.response?.data || error.message
+        error?.response?.data || error.message,
       );
       throw new Error(
-        error?.response?.data?.message || "Failed to fetch Customer"
+        error?.response?.data?.message || "Failed to fetch Customer",
       );
     }
   }
@@ -483,10 +482,10 @@ export class CouponsService {
     } catch (error: any) {
       console.error(
         "Error fetching Customer Activity:",
-        error?.response?.data || error.message
+        error?.response?.data || error.message,
       );
       throw new Error(
-        error?.response?.data?.message || "Failed to fetch Customer Activity"
+        error?.response?.data?.message || "Failed to fetch Customer Activity",
       );
     }
   }

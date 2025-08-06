@@ -19,9 +19,19 @@ import { QrCodesService } from "./qr_codes/qr_codes/qr_codes.service";
 import { RulesModule } from "./modules/rules/rules.module";
 import { GatewayLoggerMiddleware } from "./middleware/gateway-logger.middleware";
 import { decrypt } from "./utils/decrypt";
+import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
+import { APP_GUARD } from "@nestjs/core";
 
 @Module({
   imports: [
+    ThrottlerModule.forRoot({
+      throttlers: [
+        {
+          ttl: 30000,
+          limit: 30,
+        },
+      ],
+    }),
     ScheduleModule.forRoot(),
     ConfigModule.forRoot({ isGlobal: true }),
     TypeOrmModule.forRootAsync({
@@ -59,6 +69,10 @@ import { decrypt } from "./utils/decrypt";
   ],
   controllers: [AppController, QrCodesController],
   providers: [
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
     AppService,
     BusinessUnitService,
     QrCodesService,
