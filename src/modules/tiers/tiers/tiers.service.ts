@@ -1,17 +1,16 @@
-/* eslint-disable @typescript-eslint/no-unsafe-argument */
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
+
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { Injectable } from "@nestjs/common";
 import axiosClient from "src/common/axios-client";
 
-type Tier = {
-  id: number;
-  tenant_id: number;
-  business_unit_id: number;
-  name: string;
-  level: number;
-};
+// type Tier = {
+//   id: number;
+//   tenant_id: number;
+//   business_unit_id: number;
+//   name: string;
+//   level: number;
+// };
 
 @Injectable()
 export class TiersService {
@@ -35,13 +34,14 @@ export class TiersService {
     }
   }
 
-  async findAll(business_unit_id: string) {
+  async findAll(tenantId: string, businessUnitId: string) {
     try {
       const response = await axiosClient.get(
-        `/tiers/business-unit/${business_unit_id}`,
+        `/tiers/${tenantId}/${businessUnitId}`,
       );
-      const tiers = response?.data ? (response?.data?.tiers as Tier[]) : [];
-      return tiers;
+
+      // Avoid returning the full axios response object to prevent circular structure errors
+      return response.data;
     } catch (error: any) {
       console.error(
         "Error fetching tiers:",
