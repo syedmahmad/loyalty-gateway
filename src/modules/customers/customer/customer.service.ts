@@ -74,34 +74,25 @@ export class CustomerService {
   }
 
   async earnPoints(bodyPayload) {
-    const { condition, order, event_name, campaign_type } = bodyPayload;
-    const { amount } = order ?? {};
-
-    // Step 1: Get Customer & Wallet Info
-    const customerQuery = `SELECT 
-      cus.*,
-      cus.business_unit_id as customer_business_unit_id,
-      wlt.id as wallet_id,
-      wlt.*
-      FROM customer cus
-      JOIN wallet wlt ON wlt.customer_id = cus.id
-      WHERE cus.uuid = ?`;
-    const customerInfo = await this.dataSource.query(customerQuery, [
-      bodyPayload.customer_id,
-    ]);
-    const customer = customerInfo[0];
-    if (!customer) throw new NotFoundException("Customer not found");
-
-    // Step 2: handling CampaignEarning and RuleBasedEarning
-    const payload = { condition, event_name, amount, customer, order };
-    return campaign_type
-      ? this.handleCampaignEarning({ ...payload, campaign_type })
-      : this.handleRuleBasedEarning(payload);
+    try {
+      const response = await axiosClient.post(`/customers/earn`, bodyPayload);
+      return response.data;
+    } catch (error: any) {
+      return error.response.data;
+    }
   }
 
   async handleCampaignEarning(payload) {
-    const { customer, event_name, amount, condition, order, campaign_type } =
-      payload;
+    const {
+      customer,
+      event_name,
+      amount,
+      condition,
+      order,
+      campaign_type,
+      campaign_id,
+      coupon_info,
+    } = payload;
     switch (campaign_type) {
       case "DISCOUNT_POINTS": {
         // Step 1: Resolve matching rule
@@ -133,6 +124,7 @@ export class CustomerService {
         });
       }
       case "DISCOUNT_COUPONS": {
+        console.log("DISCOUNT_COUPONS :::");
         return await this.handleCampaignCoupons({
           customer_id: customer.id,
           business_unit_id: customer.customer_business_unit_id,
@@ -141,6 +133,8 @@ export class CustomerService {
           wallet_id: customer?.wallet_id,
           order,
           customer_uuid: customer.uuid,
+          campaign_id,
+          coupon_info,
         });
       }
       default:
@@ -331,13 +325,14 @@ export class CustomerService {
       wallet_id,
       order,
       customer_uuid,
+      campaign_id,
+      coupon_info,
     } = bodyPayload;
 
     const now = new Date();
-
     const campaignQuery = `
       SELECT * FROM campaigns
-      WHERE name = ? 
+      WHERE uuid = ? 
         AND active = true 
         AND status = 1 
         AND start_date <= ? 
@@ -346,15 +341,14 @@ export class CustomerService {
       LIMIT 1
     `;
     const campaigns = await this.dataSource.query(campaignQuery, [
-      event_name,
+      campaign_id,
       now,
       now,
       business_unit_id,
     ]);
     const campaign = campaigns[0];
-
     if (!campaign) {
-      return false;
+      throw new BadRequestException("Campaign not found");
     }
 
     const hasSegmentsQuery = `
@@ -388,96 +382,110 @@ export class CustomerService {
     }
 
     const couponQuery = `
-      SELECT c.*
+      SELECT c.*,c_types.coupon_type
       FROM campaign_coupons c_coupos
       JOIN coupons c ON c.id = c_coupos.coupon_id
+      JOIN coupon_types c_types ON c_types.id = c.coupon_type_id
       WHERE c_coupos.campaign_id = ? 
         AND c.status = 1
+        AND c.uuid = ?
       LIMIT 1
     `;
-
-    const coupons = await this.dataSource.query(couponQuery, [campaign.id]);
+    const coupons = await this.dataSource.query(couponQuery, [
+      campaign.id,
+      coupon_info.uuid,
+    ]);
     const coupon = coupons[0];
+    if (!coupon) {
+      throw new BadRequestException("Coupon not found");
+    }
 
+    if (coupon?.complex_coupon) {
+      const conditions = JSON.parse(coupon?.complex_coupon);
+      const result = this.validateCouponConditions(coupon_info, conditions);
+      console.log("result ::::", result);
+      if (!result.valid) {
+        throw new BadRequestException(result.message);
+      }
+    } else if (coupon?.conditions) {
+      console.log("conditions :::", coupon?.conditions);
+      const conditions = JSON.parse(coupon?.conditions);
+      const result = this.validateSimpleCouponConditions(
+        coupon_info,
+        conditions
+      );
+      console.log("result :::", result);
+      if (!result.valid) {
+        throw new BadRequestException(result.message);
+      }
+    }
+
+    console.log("coupon :::", coupon);
+    return;
     await this.checkAlreadyRewaredCoupons(customer_uuid, coupon.id);
-
     if (
-      total_amount === undefined ||
+      (coupon.discount_type === "percentage_discount" &&
+        total_amount === undefined) ||
       total_amount === null ||
       total_amount === ""
     ) {
-      throw new BadRequestException(`Amount is required`);
+      throw new BadRequestException(`Amount is required11`);
     }
 
-    if (total_amount) {
-      const { operator, value } = JSON.parse(coupon.conditions)[0];
-      const result = this.evaluateDynamicCondition(
-        total_amount,
-        operator,
-        value
-      );
+    const earnPoints =
+      coupon.discount_type === "fixed_discount"
+        ? (coupon.discount_price ?? 0)
+        : (total_amount * coupon.discount_price) / 100;
 
-      if (!result) {
-        throw new BadRequestException("No rule or coupon found for this event");
+    const customerWalletPayload: any = {
+      customer_id: customer_id,
+      business_unit_id: business_unit_id,
+      wallet_id: wallet_id,
+      type: "earn",
+      amount: earnPoints,
+      status: "active",
+      source_type: "coupon",
+      source_id: coupon.id,
+      description: `Earned ${earnPoints} points (${coupon?.name})`,
+    };
+
+    try {
+      let orderResponse: any = null;
+      if (order) {
+        orderResponse = await axiosClient.post(`/wallets/create-order`, {
+          ...order,
+          wallet_id: wallet_id,
+          business_unit_id: business_unit_id,
+        });
+        orderResponse = orderResponse?.data?.id;
       }
 
-      const earnPoints =
-        coupon.discount_type === "fixed_discount"
-          ? (coupon.discount_price ?? 0)
-          : (total_amount * coupon.discount_price) / 100;
+      const response = await axiosClient.post(`/wallets/create-transaction`, {
+        ...customerWalletPayload,
+        wallet_order_id: orderResponse,
+      });
 
-      // Update points: earn - burn
-      const customerWalletPayload: any = {
-        customer_id: customer_id,
-        business_unit_id: business_unit_id,
-        wallet_id: wallet_id,
-        type: "earn",
+      const customerActivityPayload = {
+        customer_uuid: customer_uuid,
+        activity_type: "coupon",
+        campaign_id: campaign.id,
+        coupon_id: coupon.id,
         amount: earnPoints,
-        status: "active",
-        source_type: "coupon",
-        source_id: coupon.id,
-        description: `Earned ${earnPoints} points (${coupon?.name})`,
       };
 
-      try {
-        let orderResponse: any = null;
-        if (order) {
-          orderResponse = await axiosClient.post(`/wallets/create-order`, {
-            ...order,
-            wallet_id: wallet_id,
-            business_unit_id: business_unit_id,
-          });
-          orderResponse = orderResponse?.data?.id;
-        }
+      await axiosClient.post(`/customers/activity`, customerActivityPayload);
 
-        const response = await axiosClient.post(`/wallets/create-transaction`, {
-          ...customerWalletPayload,
-          wallet_order_id: orderResponse,
-        });
+      return response.data;
+    } catch (error: any) {
+      const message =
+        error?.response?.data?.message || "Failed to get customer wallet info";
+      const status = error?.response?.status || 500;
 
-        const customerActivityPayload = {
-          customer_uuid: customer_uuid,
-          activity_type: "coupon",
-          campaign_id: campaign.id,
-          coupon_id: coupon.id,
-          amount: earnPoints,
-        };
-
-        await axiosClient.post(`/customers/activity`, customerActivityPayload);
-
-        return response.data;
-      } catch (error: any) {
-        const message =
-          error?.response?.data?.message ||
-          "Failed to get customer wallet info";
-        const status = error?.response?.status || 500;
-
-        if (status >= 400 && status < 500) {
-          throw new BadRequestException(message);
-        }
-
-        throw new InternalServerErrorException(message);
+      if (status >= 400 && status < 500) {
+        throw new BadRequestException(message);
       }
+
+      throw new InternalServerErrorException(message);
     }
   }
 
@@ -972,5 +980,86 @@ export class CustomerService {
     if (previousRewards.length) {
       throw new BadRequestException("Already rewarded Coupon");
     }
+  }
+
+  validateCouponConditions(couponInfo, couponConditions) {
+    const failedConditions: any = [];
+
+    for (const conditionGroup of couponConditions) {
+      const { selectedCouponType, dynamicRows } = conditionGroup;
+
+      // Find matching condition group from coupon_info
+      const matchingCouponInfo = couponInfo.conditions.find(
+        (info) => info.type === selectedCouponType
+      );
+
+      if (!matchingCouponInfo) {
+        failedConditions.push(
+          `No matching condition type found for '${selectedCouponType}'`
+        );
+        continue;
+      }
+
+      console.log("matchingCouponInfo :::", matchingCouponInfo);
+      console.log("dynamicRows:::", dynamicRows);
+
+      for (const row of dynamicRows) {
+        const matchedRule = matchingCouponInfo.rules.find(
+          (rule) =>
+            rule.condition_type === row.type &&
+            (row.operator === "" && row.value === ""
+              ? true
+              : rule.operator === row.operator &&
+                String(rule.value) === String(row.value))
+        );
+
+        if (!matchedRule) {
+          failedConditions.push(
+            `Condition mismatch in '${selectedCouponType}': Expected condition "${row.type} ${row.operator} ${row.value}"`
+          );
+        }
+      }
+    }
+
+    if (failedConditions.length > 0) {
+      return {
+        valid: false,
+        message: `Coupon not applicable: \n${failedConditions.join("\n")}`,
+      };
+    }
+
+    return { valid: true, message: "Coupon is applicable." };
+  }
+
+  validateSimpleCouponConditions(couponInfo, couponConditions) {
+    const failedConditions: any = [];
+
+    for (const conditionGroup of couponInfo.conditions) {
+      for (const rule of conditionGroup.rules) {
+        const matched = couponConditions.find(
+          (cond) =>
+            cond.type === rule.condition_type &&
+            (cond.operator === "" && cond.value === ""
+              ? true
+              : cond.operator === rule.operator &&
+                String(cond.value) === String(rule.value))
+        );
+
+        if (!matched) {
+          failedConditions.push(
+            `Missing condition: "${rule.condition_type} ${rule.operator} ${rule.value}"`
+          );
+        }
+      }
+    }
+
+    if (failedConditions.length > 0) {
+      return {
+        valid: false,
+        message: `Coupon not applicable:\n${failedConditions.join("\n")}`,
+      };
+    }
+
+    return { valid: true, message: "Coupon is applicable." };
   }
 }
