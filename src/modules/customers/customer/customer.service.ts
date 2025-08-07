@@ -8,7 +8,6 @@ import {
   HttpException,
   Injectable,
   InternalServerErrorException,
-  NotFoundException,
 } from "@nestjs/common";
 import axiosClient from "src/common/axios-client";
 import { DataSource } from "typeorm";
@@ -612,92 +611,17 @@ export class CustomerService {
   }
 
   async burnPoints(bodyPayload) {
-    const { customer_id, event_name, order } =
-      bodyPayload;
-
-    const total_amount = Number(order.amount);
-
-    const customerQuery = `SELECT 
-      cus.*, 
-      wlt.id as wallet_id, 
-      wlt.* 
-      FROM customer cus 
-      JOIN wallet wlt ON wlt.customer_id = cus.id 
-      WHERE cus.uuid = ?`;
-
-    const customerInfo = await this.dataSource.query(customerQuery, [
-      customer_id,
-    ]);
-    const customer = customerInfo[0];
-
-    if (!customer) {
-      throw new NotFoundException("Customer not found");
-    }
-
-    const ruleQuery = `SELECT * FROM rules WHERE status = 1 AND name = ? AND rule_type = 'burn'`;
-    const rules = await this.dataSource.query(ruleQuery, [event_name]);
-    const rule = rules[0];
-
-    if (!rule) {
-      throw new NotFoundException("Burn rule not found");
-    }
-
-    // Rule Validations
-    if (total_amount < rule.min_amount_spent) {
-      throw new BadRequestException(
-        `Minimum amount to burn points is ${rule.min_amount_spent}`
-      );
-    }
-
-    let discountAmount = 0;
-    if (rule.burn_type === "FIXED") {
-      discountAmount = rule.max_redeemption_points_limit * rule.points_conversion_factor;
-    } else if (rule.burn_type === "PERCENTAGE") {
-      discountAmount =
-        (total_amount * rule.max_burn_percent_on_invoice) / 100;
-    } else {
-      throw new BadRequestException("Invalid burn type in rule");
-    }
-
-    // Wallet Transaction Payload
-    const burnPayload: any = {
-      customer_id: customer.id,
-      business_unit_id: customer.business_unit_id,
-      wallet_id: customer.wallet_id,
-      type: "burn",
-      amount: rule.max_redeemption_points_limit,
-      status: "active",
-      source_type: rule.name,
-      source_id: rule.id,
-      description: `Burned ${rule.max_redeemption_points_limit} points for a discount of ${discountAmount} on total amount of ${total_amount}`,
-    };
-
     try {
-      await axiosClient.post(`/wallets/create-transaction`, burnPayload);
-      const walletQuery = `SELECT * FROM wallet WHERE id = ?`;
-      const walletInfo = await this.dataSource.query(walletQuery, [
-        customer.wallet_id,
-      ]);
-      const wallet = walletInfo[0];
-      return {
-        message: "Burn successful",
-        wallet: wallet,
-        order: {
-          ...order,
-          discount: discountAmount,
-          payable_amount: total_amount - discountAmount,
-        },
-      };
-    } catch (error: any) {
-      const message =
-        error?.response?.data?.message || "Failed to create burn transaction";
-      const status = error?.response?.status || 500;
+      const response = await axiosClient.post('/campaigns/burn/points', bodyPayload, {
+        headers: { 'Content-Type': 'application/json' },
+      });
 
-      if (status >= 400 && status < 500) {
-        throw new BadRequestException(message);
-      }
+      return response.data;
+    } catch (error) {
+      const status = error.response?.status || 500;
+      const message = error.response?.data || 'Unexpected error from burn API';
 
-      throw new InternalServerErrorException(message);
+      throw new HttpException(message, status);
     }
   }
 

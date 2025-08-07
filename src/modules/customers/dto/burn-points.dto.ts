@@ -66,7 +66,8 @@ export class BurnPointsDto {
   customer_id: string;
 
   @IsString()
-  event_name: string;
+  @IsUUID()
+  rule_uuid: string;
 
   @IsNotEmpty()
   @IsObject()
