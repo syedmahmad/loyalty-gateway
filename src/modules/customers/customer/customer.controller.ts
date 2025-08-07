@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
-/* eslint-disable @typescript-eslint/no-unsafe-return */
+
 import { Body, Controller, Get, Param, Post, Req } from "@nestjs/common";
 import { CustomerService } from "./customer.service";
 import { BulkCreateCustomerDto } from "../dto/create-customer.dto";
@@ -25,7 +25,6 @@ export class CustomerController {
 
   @Post("earn")
   async earnPoints(@Req() req: Request, @Body() body: EarnPointsDto) {
-    // const tenant: string = req["tenant"];
     return this.service.earnPoints(body);
   }
 
