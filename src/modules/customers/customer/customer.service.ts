@@ -5,6 +5,7 @@
 import {
   BadRequestException,
   ForbiddenException,
+  HttpException,
   Injectable,
   InternalServerErrorException,
   NotFoundException,
@@ -732,175 +733,17 @@ export class CustomerService {
   }
 
   async burnPointsWithCampaign(bodyPayload: BurnWithCampaignDto) {
-    const { customer_id, campaign_uuid, order, rule_uuid } = bodyPayload;
-
-    const total_amount = Number(order.amount);
-
-    // Step 1: Fetch customer and wallet
-    const customerQuery = `
-      SELECT cus.*, wlt.id as wallet_id, wlt.*, cus.id as customer_id
-      FROM customer cus 
-      JOIN wallet wlt ON wlt.customer_id = cus.id 
-      WHERE cus.uuid = ?
-    `;
-    const customerInfo = await this.dataSource.query(customerQuery, [customer_id]);
-    const customer = customerInfo[0];
-    if (!customer) throw new NotFoundException("Customer not found");
-
-    const currentCustomerTier = await this.tierService.getCurrentCustomerTier(customer?.id);
-
-    // Step 2: Fetch active campaign
-    let campaignInfo: any = {};
     try {
-      campaignInfo = await axiosClient.get(`/campaigns/third-party/single/${campaign_uuid}`);
-    } catch (error: any) {
-      console.log("error fetching campaign details", error);
-    }
-
-    console.log("campaignInfo", campaignInfo);
-    
-    const campaign = campaignInfo;
-    if (!campaign || !campaign.data) {
-      throw new NotFoundException("No active campaign found with this UUID");
-    }
-    const campaignTiers = campaignInfo?.data?.tiers || [];
-
-    // Step 3: Segment validation
-    const hasSegments = await this.dataSource.query(
-      `SELECT 1 FROM campaign_customer_segments WHERE campaign_id = ? LIMIT 1`,
-      [campaign.id]
-    );
-
-    if (hasSegments.length > 0) {
-      const matchQuery = `
-        SELECT 1
-        FROM campaign_customer_segments ccs
-        JOIN customer_segment_members csm ON csm.segment_id = ccs.segment_id
-        WHERE ccs.campaign_id = ? AND csm.customer_id = ?
-        LIMIT 1
-      `;
-      const match = await this.dataSource.query(matchQuery, [
-        campaign.id,
-        customer.customer_id,
-      ]);
-      if (match.length === 0) {
-        throw new ForbiddenException("Customer is not eligible for this campaign");
-      }
-    }
-
-    console.log("campaign.id", campaign.id);
-    
-
-    // Step 4: Fetch burn rule
-    const ruleQuery = `
-      SELECT r.*
-      FROM campaign_rules cr
-      JOIN rules r ON r.id = cr.rule_id
-      WHERE cr.campaign_id = ? 
-        AND r.rule_type = 'burn' 
-        AND r.status = 1
-      LIMIT 1
-    `;
-    const rules = await this.dataSource.query(ruleQuery, [campaign.id]);
-    console.log("rules", rules);
-    
-    const rule = rules.filter((r) => r.id === rule_uuid)[0] || rules[0];
-    if (!rule) throw new NotFoundException("Burn rule not found for this campaign");
-
-    // Step 5: Validate rule conditions
-    if (total_amount < rule.min_amount_spent) {
-      throw new BadRequestException(
-        `Minimum amount to burn is ${rule.min_amount_spent}`
-      );
-    }
-
-    // Step 6: Determine applicable conversion rate
-    let conversionRate = rule.points_conversion_factor;
-
-    if (campaignTiers.length > 0) {
-      const matchedTier = campaignTiers.find((ct) => {
-        return (
-          ct.tier &&
-          currentCustomerTier?.tier &&
-          ct.tier.name === currentCustomerTier.tier.name &&
-          ct.tier.level === currentCustomerTier.tier.level
-        );
+      const response = await axiosClient.post('/campaigns/burn', bodyPayload, {
+        headers: { 'Content-Type': 'application/json' },
       });
 
-      if (matchedTier) {
-        conversionRate = matchedTier.point_conversion_rate;
-      } else {
-        throw new ForbiddenException("Customer tier is not eligible for this campaign");
-      }
-    }
+      return response.data;
+    } catch (error) {
+      const status = error.response?.status || 500;
+      const message = error.response?.data || 'Unexpected error from burn API';
 
-    // Step 7: Calculate points and discount
-    let discountAmount = 0;
-    let pointsToBurn = 0;
-
-    if (rule.burn_type === "FIXED") {
-      pointsToBurn = rule.max_redeemption_points_limit;
-      discountAmount = pointsToBurn * conversionRate;
-    } else if (rule.burn_type === "PERCENTAGE") {
-      discountAmount = (total_amount * rule.max_burn_percent_on_invoice) / 100;
-      pointsToBurn = rule.max_redeemption_points_limit;
-    } else {
-      throw new BadRequestException("Invalid burn type in rule");
-    }
-
-    // Step 8: Create burn transaction
-    const burnPayload = {
-      customer_id: customer.customer_id,
-      business_unit_id: customer.business_unit_id,
-      wallet_id: customer.wallet_id,
-      type: "burn",
-      amount: pointsToBurn,
-      status: "active",
-      source_type: rule.name,
-      source_id: rule.id,
-      description: `Burned ${pointsToBurn} points for discount of ${discountAmount} on amount ${total_amount}`,
-    };
-
-    try {
-      let orderResponse: any = null;
-      if (order) {
-        orderResponse = await axiosClient.post(`/wallets/create-order`, {
-          ...order,
-          subtotal: total_amount - discountAmount,
-          discount: discountAmount,
-          wallet_id: customer?.wallet_id,
-          business_unit_id: customer?.business_unit_id,
-        });
-        orderResponse = orderResponse?.data;
-      }
-
-      await axiosClient.post(`/wallets/create-transaction`, burnPayload);
-
-      const walletQuery = `SELECT * FROM wallet WHERE id = ?`;
-      const walletInfo = await this.dataSource.query(walletQuery, [
-        customer.wallet_id,
-      ]);
-      const wallet = walletInfo[0];
-      console.log("orderResponse", orderResponse);
-
-      const updatedOrder = {
-        ...orderResponse,
-        discount: discountAmount,
-        payable_amount: total_amount - discountAmount,
-      };
-
-      return {
-        message: "Burn successful",
-        wallet,
-        order: updatedOrder,
-      };
-    } catch (error: any) {
-      const message =
-        error?.response?.data?.message || "Failed to create burn transaction";
-      const status = error?.response?.status || 500;
-
-      if (status >= 400 && status < 500) throw new BadRequestException(message);
-      throw new InternalServerErrorException(message);
+      throw new HttpException(message, status);
     }
   }
 
