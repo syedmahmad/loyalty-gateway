@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Req } from "@nestjs/common";
+import { Body, Controller, Get, Req } from "@nestjs/common";
 import { CouponsService } from "./coupons.service";
 import { Request } from "express";
 
@@ -9,14 +9,16 @@ export class CouponsController {
   @Get("/redeem")
   async redeemCoupon(@Req() req: Request, @Body() body: any) {
     //const tenant: string = req['tenant'];
-    //eslint-disable-next-line @typescript-eslint/no-unsafe-return
+
     return await this.service.redeemCoupon(body);
   }
 
-  @Get("/:client_id")
-  async findAll(@Req() req: Request, @Param("client_id") client_id: number) {
-    // const tenant: string = req['tenant'];
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-    return await this.service.findAll(client_id);
+  @Get("")
+  async findAll(@Req() req: Request) {
+    const { ["x-tenant-id"]: tenantId } = req.headers;
+
+    return await this.service.findAll(
+      Array.isArray(tenantId) ? tenantId[0] : tenantId,
+    );
   }
 }

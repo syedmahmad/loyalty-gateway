@@ -15,9 +15,11 @@ export class CouponsService {
     private readonly tierService: TiersService,
     private readonly dataSource: DataSource,
   ) {}
-  async findAll(client_id: number) {
+  async findAll(client_id: string) {
     try {
-      const response = await axiosClient.get(`/coupons/${client_id}`);
+      const response = await axiosClient.get(
+        `/coupons/third-party/${client_id}`,
+      );
       return response.data;
     } catch (error: any) {
       console.error(
