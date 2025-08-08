@@ -15,10 +15,10 @@ export class CouponsService {
     private readonly tierService: TiersService,
     private readonly dataSource: DataSource,
   ) {}
-  async findAll(client_id: string) {
+  async findAll(tenant_id: string) {
     try {
       const response = await axiosClient.get(
-        `/coupons/third-party/${client_id}`,
+        `/coupons/third-party/${tenant_id}`,
       );
       return response.data;
     } catch (error: any) {

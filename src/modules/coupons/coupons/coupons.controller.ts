@@ -15,10 +15,9 @@ export class CouponsController {
 
   @Get("")
   async findAll(@Req() req: Request) {
-    const { ["x-tenant-id"]: tenantId } = req.headers;
+    // const { ["x-tenant-id"]: tenantId } = req.headers;
+    const tenantId = req["tenant_id"] as string;
 
-    return await this.service.findAll(
-      Array.isArray(tenantId) ? tenantId[0] : tenantId,
-    );
+    return await this.service.findAll(tenantId);
   }
 }
