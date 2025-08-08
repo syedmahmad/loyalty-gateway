@@ -21,6 +21,8 @@ import { GatewayLoggerMiddleware } from "./middleware/gateway-logger.middleware"
 import { decrypt } from "./utils/decrypt";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { APP_GUARD } from "@nestjs/core";
+import { AxiosLoggerInterceptor } from "src/modules/integrations/axios-request-log.interceptor";
+import { HttpModule } from "@nestjs/axios";
 
 @Module({
   imports: [
@@ -57,6 +59,7 @@ import { APP_GUARD } from "@nestjs/core";
     }),
 
     CouponsModule,
+    HttpModule,
     CustomersModule,
     CampaignsModule,
     RulesModule,
@@ -75,6 +78,7 @@ import { APP_GUARD } from "@nestjs/core";
     },
     AppService,
     BusinessUnitService,
+    AxiosLoggerInterceptor,
     QrCodesService,
     GatewayLoggerMiddleware,
   ],
