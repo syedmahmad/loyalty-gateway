@@ -19,7 +19,6 @@ export class AxiosLoggerInterceptor implements OnModuleInit {
    * Configures both request and response interceptors to capture the full HTTP lifecycle
    */
   onModuleInit() {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
     const axios = this.httpService.axiosRef;
 
     /**
@@ -27,8 +26,11 @@ export class AxiosLoggerInterceptor implements OnModuleInit {
      * Creates an initial log entry with request information
      * Attaches log ID to the request config for later correlation
      */
-    axios.interceptors.request.use(async (config) => {
+    axios.interceptors.request.use((config) => {
       try {
+        console.log("//////////////////////////");
+        console.log("//////////////////////////");
+        console.log("//////////////////////////");
         if (config.headers && typeof config.headers.set === "function") {
           config.headers.set(
             "referer",
