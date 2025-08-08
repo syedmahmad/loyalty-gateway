@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Req } from "@nestjs/common";
+import { Body, Controller, Get, Post, Req } from "@nestjs/common";
 import { CouponsService } from "./coupons.service";
 import { Request } from "express";
 
@@ -6,10 +6,9 @@ import { Request } from "express";
 export class CouponsController {
   constructor(private readonly service: CouponsService) {}
 
-  @Get("/redeem")
+  @Post("/redeem")
   async redeemCoupon(@Req() req: Request, @Body() body: any) {
     //const tenant: string = req['tenant'];
-
     return await this.service.redeemCoupon(body);
   }
 
