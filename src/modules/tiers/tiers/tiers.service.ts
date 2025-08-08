@@ -2,7 +2,7 @@
 
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { Injectable } from "@nestjs/common";
-import axiosClient from "src/common/axios-client";
+import axios from "axios";
 
 // type Tier = {
 //   id: number;
@@ -16,7 +16,7 @@ import axiosClient from "src/common/axios-client";
 export class TiersService {
   async createTier(payload, token) {
     try {
-      const response = await axiosClient.post(`/tiers`, payload, {
+      const response = await axios.post(`/tiers`, payload, {
         headers: {
           Authorization: `Bearer ${token}`,
           "user-secret": token,
@@ -36,7 +36,7 @@ export class TiersService {
 
   async findAll(tenantId: string, businessUnitId: string) {
     try {
-      const response = await axiosClient.get(
+      const response = await axios.get(
         `/tiers/${tenantId}/${businessUnitId}`,
       );
 
@@ -55,7 +55,7 @@ export class TiersService {
 
   async getAllTierBenefits(client_id: string) {
     try {
-      const response = await axiosClient.get(`/tiers/${client_id}/benefits`);
+      const response = await axios.get(`/tiers/${client_id}/benefits`);
       return response.data; // or return response.data.benefits if you wrap it
     } catch (error: any) {
       console.error(
@@ -70,7 +70,7 @@ export class TiersService {
 
   async getCurrentCustomerTier(customerId: number) {
     try {
-      const response = await axiosClient.get(
+      const response = await axios.get(
         `/tiers/customer/${customerId}/tier`,
       );
       return response.data;

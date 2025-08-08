@@ -1,13 +1,14 @@
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
 
 import { Injectable } from "@nestjs/common";
-import axiosClient from "src/common/axios-client";
+import axios from "axios";
+// import axios from "axios";
 
 @Injectable()
 export class RulesService {
   async findAll(tenant_id: string, name: string) {
     try {
-      const response = await axiosClient.get(
+      const response = await axios.get(
         `/rules/${tenant_id}/third-party?name=${name}`,
       );
       return response.data;

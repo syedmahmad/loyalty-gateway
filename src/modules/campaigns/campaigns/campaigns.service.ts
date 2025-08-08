@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
 
 import { Injectable } from "@nestjs/common";
-import axiosClient from "src/common/axios-client";
+import axios from "axios";
 
 interface CampaignResponse {
   description: string;
@@ -11,7 +11,7 @@ interface CampaignResponse {
 export class CampaignsService {
   async findAll(tenantId: string, BUId: string, uuid: string) {
     try {
-      const response = await axiosClient.get(
+      const response = await axios.get(
         `/campaigns/third-party/${tenantId}/${BUId}?uuid=${uuid}`,
       );
       return response.data;
@@ -28,7 +28,7 @@ export class CampaignsService {
 
   async getSingleCampaign(campaignUuid) {
     try {
-      const response = await axiosClient.get<CampaignResponse>(
+      const response = await axios.get<CampaignResponse>(
         `/campaigns/third-party/single/${campaignUuid}`,
       );
       return {

@@ -4,7 +4,7 @@
 
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
 import { Injectable } from "@nestjs/common";
-import axiosClient from "src/common/axios-client";
+import axios from "axios";
 import { COUPONTYPES } from "src/config/constants";
 import { TiersService } from "src/modules/tiers/tiers/tiers.service";
 import { DataSource } from "typeorm";
@@ -17,9 +17,7 @@ export class CouponsService {
   ) {}
   async findAll(tenantId: string) {
     try {
-      const response = await axiosClient.get(
-        `/coupons/third-party/${tenantId}`,
-      );
+      const response = await axios.get(`/coupons/third-party/${tenantId}`);
       return response.data;
     } catch (error: any) {
       console.error(

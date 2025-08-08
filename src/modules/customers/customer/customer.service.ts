@@ -9,7 +9,7 @@ import {
   Injectable,
   InternalServerErrorException,
 } from "@nestjs/common";
-import axiosClient from "src/common/axios-client";
+import axios from "axios";
 import { DataSource } from "typeorm";
 import * as dayjs from "dayjs";
 import { BurnWithCampaignDto } from "../dto/burn-points.dto";
@@ -24,7 +24,7 @@ export class CustomerService {
 
   async scanQr(req: any, uuid: number) {
     try {
-      const response = await axiosClient.get(`/customers/single/${uuid}`, {
+      const response = await axios.get(`/customers/single/${uuid}`, {
         headers: {
           "x-business-unit-id": req.headers["x-business-unit-id"],
           "x-tenant-id": req.headers["x-tenant-id"],
@@ -46,7 +46,7 @@ export class CustomerService {
 
   async syncCustomer(req, mappedPayload) {
     try {
-      const response = await axiosClient.post(`/customers`, mappedPayload, {
+      const response = await axios.post(`/customers`, mappedPayload, {
         headers: {
           "x-business-unit-id": req.headers["x-business-unit-id"],
           "x-tenant-id": req.headers["x-tenant-id"],
@@ -75,7 +75,7 @@ export class CustomerService {
 
   async earnPoints(bodyPayload) {
     try {
-      const response = await axiosClient.post(`/customers/earn`, bodyPayload);
+      const response = await axios.post(`/customers/earn`, bodyPayload);
       return response.data;
     } catch (error: any) {
       return error.response.data;
@@ -504,7 +504,7 @@ export class CustomerService {
       let wallet_order_id: string | null = null;
 
       if (order) {
-        const orderRes = await axiosClient.post(`/wallets/create-order`, {
+        const orderRes = await axios.post(`/wallets/create-order`, {
           ...order,
           wallet_id: customer.wallet_id,
           business_unit_id: customer.business_unit_id,
@@ -512,7 +512,7 @@ export class CustomerService {
         wallet_order_id = orderRes?.data?.id || null;
       }
 
-      const transactionRes = await axiosClient.post(
+      const transactionRes = await axios.post(
         `/wallets/create-transaction`,
         {
           ...payload,
@@ -529,7 +529,7 @@ export class CustomerService {
         amount: earnPoints,
       };
 
-      await axiosClient.post(`/customers/activity`, customerActivityPayload);
+      await axios.post(`/customers/activity`, customerActivityPayload);
 
       return transactionRes.data;
     } catch (error: any) {
@@ -547,7 +547,7 @@ export class CustomerService {
 
   async burnPoints(bodyPayload) {
     try {
-      const response = await axiosClient.post('/campaigns/burn/points', bodyPayload, {
+      const response = await axios.post('/campaigns/burn/points', bodyPayload, {
         headers: { 'Content-Type': 'application/json' },
       });
 
@@ -593,7 +593,7 @@ export class CustomerService {
 
   async burnPointsWithCampaign(bodyPayload: BurnWithCampaignDto) {
     try {
-      const response = await axiosClient.post('/campaigns/burn', bodyPayload, {
+      const response = await axios.post('/campaigns/burn', bodyPayload, {
         headers: { 'Content-Type': 'application/json' },
       });
 
