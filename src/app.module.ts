@@ -23,6 +23,7 @@ import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { APP_GUARD } from "@nestjs/core";
 import { AxiosLoggerInterceptor } from "src/interceptors/axios-request-log.interceptor";
 import { HttpModule } from "@nestjs/axios";
+import { LoyaltyModule } from "./modules/loyalty/loyalty.module";
 
 @Module({
   imports: [
@@ -68,6 +69,7 @@ import { HttpModule } from "@nestjs/axios";
     TiersModule,
     BusinessUnitModule,
     QrCodesModule,
+    LoyaltyModule,
     // WalletCronModule,
   ],
   controllers: [AppController, QrCodesController],
