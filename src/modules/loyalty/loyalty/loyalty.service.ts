@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+import axios from "axios";
 import { Injectable } from "@nestjs/common";
 import { EarnLoyaltyDto } from "../dto/earn-loyalty.dto";
 import { BurnLoyaltyDto } from "src/modules/loyalty/dto/burn-loyalty.dto";
@@ -5,12 +7,42 @@ import { BurnLoyaltyDto } from "src/modules/loyalty/dto/burn-loyalty.dto";
 @Injectable()
 export class LoyaltyService {
   async earn(earnLoyaltyDto: EarnLoyaltyDto) {
-    // TODO: Implement API call logic as in other modules
-    return { message: "Earn logic to be implemented", data: earnLoyaltyDto };
+    try {
+      const response = await axios.post(
+        "/customers/earn_with_event",
+        earnLoyaltyDto,
+        {
+          headers: { "Content-Type": "application/json" },
+        },
+      );
+      return response.data;
+    } catch (error: any) {
+      // eslint-disable-next-line
+      const status: any = error.response?.status || 500;
+      // eslint-disable-next-line
+      const message = error?.response?.data || "Unexpected error from Earn API";
+      // Make sure HttpException is imported from @nestjs/common
+      throw new (await import("@nestjs/common")).HttpException(message, status);
+    }
   }
 
   async burn(burnLoyaltyDto: BurnLoyaltyDto) {
-    // TODO: Implement API call logic as in other modules
-    return { message: "Burn logic to be implemented", data: burnLoyaltyDto };
+    try {
+      const response = await axios.post(
+        "/customers/burn_with_event",
+        burnLoyaltyDto,
+        {
+          headers: { "Content-Type": "application/json" },
+        },
+      );
+      return response.data;
+    } catch (error: any) {
+      // eslint-disable-next-line
+      const status: any = error.response?.status || 500;
+      // eslint-disable-next-line
+      const message = error?.response?.data || "Unexpected error from Earn API";
+      // Make sure HttpException is imported from @nestjs/common
+      throw new (await import("@nestjs/common")).HttpException(message, status);
+    }
   }
 }
