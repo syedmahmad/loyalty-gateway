@@ -20,7 +20,7 @@ export class TenantMapper {
           mailId: payload.email,
         };
       default:
-        throw new Error(`Unknown tenant: ${this.tenant}`);
+        return { ...payload };
     }
   }
 
@@ -37,7 +37,8 @@ export class TenantMapper {
           mailId: payload.email,
         };
       default:
-        throw new Error(`Unknown tenant: ${this.tenant}`);
+        return { ...payload };
+      // throw new Error(`Unknown tenant: ${this.tenant}`);
     }
   }
 
@@ -51,7 +52,8 @@ export class TenantMapper {
           updatedFields: payload.changes,
         };
       default:
-        throw new Error(`Unknown tenant: ${this.tenant}`);
+        return { ...payload };
+      // throw new Error(`Unknown tenant: ${this.tenant}`);
     }
   }
 
@@ -78,7 +80,7 @@ export class TenantMapper {
           updated_by: payload.updated_by,
         };
       default:
-        throw new Error(`Unknown tenant: ${this.tenant}`);
+        return { ...payload };
     }
   }
 
@@ -92,7 +94,8 @@ export class TenantMapper {
       case TENANT.NATC:
         return { ...payload };
       default:
-        throw new Error(`Unknown tenant: ${this.tenant}`);
+        return { ...payload };
+      // throw new Error(`Unknown tenant: ${this.tenant}`);
     }
   }
 }

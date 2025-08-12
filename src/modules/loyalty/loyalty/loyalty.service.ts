@@ -6,11 +6,11 @@ import { BurnLoyaltyDto } from "src/modules/loyalty/dto/burn-loyalty.dto";
 
 @Injectable()
 export class LoyaltyService {
-  async earn(earnLoyaltyDto: EarnLoyaltyDto) {
+  async earn(earnLoyaltyDto: EarnLoyaltyDto, tenantId: string, BUId: string) {
     try {
       const response = await axios.post(
         "/customers/earn_with_event",
-        earnLoyaltyDto,
+        { ...earnLoyaltyDto, tenantId, BUId },
         {
           headers: { "Content-Type": "application/json" },
         },
@@ -26,11 +26,11 @@ export class LoyaltyService {
     }
   }
 
-  async burn(burnLoyaltyDto: BurnLoyaltyDto) {
+  async burn(burnLoyaltyDto: BurnLoyaltyDto, tenantId: string, BUId: string) {
     try {
       const response = await axios.post(
         "/customers/burn_with_event",
-        burnLoyaltyDto,
+        { ...burnLoyaltyDto, tenantId, BUId },
         {
           headers: { "Content-Type": "application/json" },
         },
