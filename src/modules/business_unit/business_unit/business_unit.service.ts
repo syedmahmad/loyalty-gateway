@@ -1,11 +1,11 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 /* eslint-disable prettier/prettier */
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
- 
- 
+
 import { Injectable } from "@nestjs/common";
 import { Cron, CronExpression } from "@nestjs/schedule";
 import { DataSource } from "typeorm";
+import axios from "axios";
 
 @Injectable()
 export class BusinessUnitService {
@@ -31,6 +31,23 @@ export class BusinessUnitService {
       );
       throw new Error(
         error?.response?.data?.message || "Failed to fetch business unit"
+      );
+    }
+  }
+
+  async validateCustomerTenant(customerId, tenantId): Promise<boolean> {
+    try {
+      const response = await axios.get(
+        `/customers/validate-customer-tenant/${customerId}/${tenantId}`
+      );
+      return response.data;
+    } catch (error: any) {
+      console.error(
+        "Error validating customer tenant:",
+        error?.response?.data || error.message
+      );
+      throw new Error(
+        error?.response?.data?.message || "Failed to validating customer tenant"
       );
     }
   }

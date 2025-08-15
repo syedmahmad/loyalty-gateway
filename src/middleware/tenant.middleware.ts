@@ -17,7 +17,7 @@ export class TenantMiddleware implements NestMiddleware {
     const tenantUuId = req.headers["x-tenant-id"];
     const businessUnitUuId = req.headers["x-business-unit-id"];
     console.log("tenantUuId", tenantUuId, "businessUnitUuId", businessUnitUuId);
-    
+
     if (!tenantUuId && !businessUnitUuId) {
       throw new UnauthorizedException("header is missing");
     }
@@ -28,6 +28,20 @@ export class TenantMiddleware implements NestMiddleware {
     }
     if (bu.tenant_uuid !== tenantUuId) {
       throw new UnauthorizedException("Invalid tenant id");
+    }
+
+    if (req?.body?.customer_id && tenantUuId) {
+      const isValidateCustomerTenant =
+        await this.service.validateCustomerTenant(
+          req?.body?.customer_id,
+          bu?.tenant_id
+        );
+
+      if (!isValidateCustomerTenant) {
+        throw new UnauthorizedException(
+          "Customer does not belong to the specified tenant."
+        );
+      }
     }
 
     req["tenant"] = bu?.tenant_name;
