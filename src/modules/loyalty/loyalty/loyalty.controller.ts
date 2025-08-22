@@ -3,7 +3,7 @@ import { LoyaltyService } from "./loyalty.service";
 import { EarnLoyaltyDto } from "../dto/earn-loyalty.dto";
 import { BurnLoyaltyDto } from "src/modules/loyalty/dto/burn-loyalty.dto";
 
-@Controller(["loyalty", "gvr"])
+@Controller(["loyalty"])
 export class LoyaltyController {
   constructor(private readonly loyaltyService: LoyaltyService) {}
 
