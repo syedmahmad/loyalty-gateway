@@ -26,29 +26,27 @@ export class TiersService {
     } catch (error: any) {
       console.error(
         "Error while creating tier:",
-        error?.response?.data || error.message,
+        error?.response?.data || error.message
       );
       throw new Error(
-        error?.response?.data?.message || "Failed to create tier",
+        error?.response?.data?.message || "Failed to create tier"
       );
     }
   }
 
   async findAll(tenantId: string, businessUnitId: string) {
     try {
-      const response = await axios.get(
-        `/tiers/${tenantId}/${businessUnitId}`,
-      );
+      const response = await axios.get(`/tiers/${tenantId}/${businessUnitId}`);
 
       // Avoid returning the full axios response object to prevent circular structure errors
       return response.data;
     } catch (error: any) {
       console.error(
         "Error fetching tiers:",
-        error?.response?.data || error.message,
+        error?.response?.data || error.message
       );
       throw new Error(
-        error?.response?.data?.message || "Failed to fetch tiers",
+        error?.response?.data?.message || "Failed to fetch tiers"
       );
     }
   }
@@ -60,27 +58,25 @@ export class TiersService {
     } catch (error: any) {
       console.error(
         "Error fetching tier benefits:",
-        error?.response?.data || error.message,
+        error?.response?.data || error.message
       );
       throw new Error(
-        error?.response?.data?.message || "Failed to fetch tier benefits",
+        error?.response?.data?.message || "Failed to fetch tier benefits"
       );
     }
   }
 
   async getCurrentCustomerTier(customerId: number) {
     try {
-      const response = await axios.get(
-        `/tiers/customer/${customerId}/tier`,
-      );
+      const response = await axios.get(`/tiers/customer/${customerId}/tier`);
       return response.data;
     } catch (error: any) {
       console.error(
         "Error fetching current customer tier:",
-        error?.response?.data || error.message,
+        error?.response?.data || error.message
       );
       throw new Error(
-        error?.response?.data?.message || "Failed to fetch customer tier",
+        error?.response?.data?.message || "Failed to fetch customer tier"
       );
     }
   }

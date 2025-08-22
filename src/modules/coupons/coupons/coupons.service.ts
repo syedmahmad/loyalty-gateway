@@ -27,10 +27,11 @@ export class CouponsService {
 
   async redeemCoupon(payload) {
     try {
-      const response = await axios.post(`/coupons/redeemCoupon`, payload);
+      const response = await axios.post(`/coupons/redeem`, payload);
       return response.data;
     } catch (error: any) {
-      return error.response.data;
+      // return error.response.data;
+      throw error.response?.data || error;
     }
   }
 }

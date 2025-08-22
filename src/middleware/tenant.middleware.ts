@@ -27,7 +27,9 @@ export class TenantMiddleware implements NestMiddleware {
       throw new UnauthorizedException("Business unit not found");
     }
     if (bu.tenant_uuid !== tenantUuId) {
-      throw new UnauthorizedException("Invalid tenant id");
+      throw new UnauthorizedException(
+        "Business unit is not linked to this tenant."
+      );
     }
 
     if (req?.body?.customer_id && tenantUuId) {
