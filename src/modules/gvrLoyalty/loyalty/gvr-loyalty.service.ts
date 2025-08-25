@@ -29,7 +29,7 @@ export class GvrLoyaltyService {
   async burn(burnLoyaltyDto: BurnLoyaltyDto, tenantId: string, BUId: string) {
     try {
       const response = await axios.post(
-        "/customers/burn_with_event",
+        "/customers/gvr_burn_with_event",
         { ...burnLoyaltyDto, tenantId, BUId },
         {
           headers: { "Content-Type": "application/json" },
