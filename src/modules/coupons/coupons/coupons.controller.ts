@@ -18,4 +18,11 @@ export class CouponsController {
     const tenantId = req["tenant_id"] as string;
     return await this.service.findAll(tenantId);
   }
+
+  @Post("/earn")
+  async logCustomerTransactions(@Req() req: Request, @Body() body: any) {
+    const tenantId = req["tenant_id"] as string;
+    const BUId = req["BU_id"] as string;
+    return await this.service.earnCoupon(body, tenantId, BUId);
+  }
 }

@@ -34,4 +34,25 @@ export class CouponsService {
       throw error.response?.data || error;
     }
   }
+
+  async earnCoupon(
+    customerTransactionLogs: any,
+    tenantId: string,
+    BUId: string
+  ) {
+    try {
+      const response = await axios.post(
+        "/coupons/earn",
+        { ...customerTransactionLogs, tenantId, BUId },
+        {
+          headers: { "Content-Type": "application/json" },
+        }
+      );
+      return response.data;
+    } catch (error: any) {
+      const status: any = error.response?.status || 500;
+      const message = error?.response?.data || "Unexpected error from Earn API";
+      throw new (await import("@nestjs/common")).HttpException(message, status);
+    }
+  }
 }

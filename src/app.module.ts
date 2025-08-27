@@ -24,6 +24,7 @@ import { APP_GUARD } from "@nestjs/core";
 import { AxiosLoggerInterceptor } from "src/interceptors/axios-request-log.interceptor";
 import { HttpModule } from "@nestjs/axios";
 import { LoyaltyModule } from "./modules/loyalty/loyalty.module";
+import { GvrLoyaltyModule } from "./modules/gvrLoyalty/gvr-loyalty.module";
 
 @Module({
   imports: [
@@ -71,6 +72,7 @@ import { LoyaltyModule } from "./modules/loyalty/loyalty.module";
     QrCodesModule,
     LoyaltyModule,
     // WalletCronModule,
+    GvrLoyaltyModule,
   ],
   controllers: [AppController, QrCodesController],
   providers: [
