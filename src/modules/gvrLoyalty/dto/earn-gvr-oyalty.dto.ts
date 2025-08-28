@@ -10,20 +10,18 @@ export class EarnLoyaltyDto {
   @IsOptional()
   @IsObject()
   metadata?: {
-    Productitems: {
+    productitems: {
       totalamount?: string;
-      products: [
-        {
-          store_id?: string;
-          product_type?: string;
-          productcode?: string;
-          quantity?: string;
-          amount?: number;
-          unitprice?: string;
-          unit?: string;
-          [key: string]: any;
-        },
-      ];
+      products: Array<{
+        store_id?: string;
+        name?: string;
+        productcode?: string;
+        quantity?: string;
+        amount?: number;
+        unitprice?: string;
+        unit?: string;
+        [key: string]: any;
+      }>;
     };
   };
 }
