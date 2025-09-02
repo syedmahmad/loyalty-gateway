@@ -25,6 +25,7 @@ import { AxiosLoggerInterceptor } from "src/interceptors/axios-request-log.inter
 import { HttpModule } from "@nestjs/axios";
 import { LoyaltyModule } from "./modules/loyalty/loyalty.module";
 import { GvrLoyaltyModule } from "./modules/gvrLoyalty/gvr-loyalty.module";
+import { AuthModule } from "src/modules/petromin_it/auth/auth.module";
 
 @Module({
   imports: [
@@ -63,6 +64,7 @@ import { GvrLoyaltyModule } from "./modules/gvrLoyalty/gvr-loyalty.module";
     CouponsModule,
     HttpModule,
     CustomersModule,
+    AuthModule,
     CampaignsModule,
     RulesModule,
     PointsModule,
