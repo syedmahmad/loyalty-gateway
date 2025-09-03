@@ -3,30 +3,30 @@
 /* eslint-disable @typescript-eslint/no-unsafe-argument */
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
 /* eslint-disable @typescript-eslint/no-unsafe-return */
-import { Injectable } from "@nestjs/common";
+import { BadRequestException, Injectable } from "@nestjs/common";
 import { DataSource } from "typeorm";
+import axios from "axios";
 
 @Injectable()
 export class QrCodesService {
   constructor(private readonly dataSource: DataSource) {}
   async showQr(shortId: string, res: any) {
     try {
-      const query = `SELECT * FROM qr_codes WHERE short_id  = ?`;
-      const result = await this.dataSource.query(query, [shortId]);
-
-      const base64 = result[0].qr_code_base64.replace(
-        /^data:image\/png;base64,/,
-        ""
-      );
-      const buffer = Buffer.from(base64, "base64");
+      const response = await axios.get(`/qrcodes/qr/${shortId}`);
+      const qrUrl = response.data.qr_code_url;
+      const bufferInfo = await axios.get(qrUrl, {
+        responseType: "arraybuffer",
+      });
       res.setHeader("Content-Type", "image/png");
-      res.send(buffer);
+      res.send(Buffer.from(bufferInfo.data, "binary"));
     } catch (error: any) {
-      console.error(
-        "Error fetching while QR",
-        error?.response?.data || error.message
-      );
-      throw new Error(error?.response?.data?.message || "Failed to fetch QR");
+      const message =
+        error?.response?.data?.message || "Failed to get QR code info";
+      const status = error?.response?.status || 500;
+
+      if (status >= 400 && status < 500) {
+        throw new BadRequestException(message);
+      }
     }
   }
 }
