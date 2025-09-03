@@ -111,4 +111,22 @@ export class CustomerService {
       throw new HttpException(message, status);
     }
   }
+
+  async myRewards(customerId, tenantId, BUId) {
+    try {
+      const response = await axios.post(
+        `/customers/rewards`,
+        { customerId, tenantId, BUId },
+        {
+          headers: { "Content-Type": "application/json" },
+        }
+      );
+      return response.data;
+    } catch (error) {
+      const status = error.response?.status || 500;
+      const message =
+        error.response?.data || "Unexpected error from my rewards API";
+      throw new HttpException(message, status);
+    }
+  }
 }

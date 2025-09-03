@@ -37,4 +37,14 @@ export class CustomerController {
   async burnPointsWithCampaign(@Body() body: BurnWithCampaignDto) {
     return await this.service.burnPointsWithCampaign(body);
   }
+
+  @Get("/rewards/:customerId")
+  async myRewards(
+    @Req() req: Request,
+    @Param("customerId") customerId: string
+  ) {
+    const tenantId = req["tenant_id"] as string;
+    const BUId = req["BU_id"] as string;
+    return await this.service.myRewards(customerId, tenantId, BUId);
+  }
 }
