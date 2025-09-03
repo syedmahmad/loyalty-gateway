@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { Controller, Get, Param, Req } from "@nestjs/common";
 import { Request } from "express";
 import { TiersService } from "./tiers.service";
@@ -15,7 +14,7 @@ export class TiersController {
     return await this.tiersService.tierBenefits(
       params.customerId,
       tenantId,
-      BUId
+      BUId,
     );
   }
 }
