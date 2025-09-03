@@ -4,16 +4,14 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import {
   BadRequestException,
-  ForbiddenException,
   HttpException,
   Injectable,
-  InternalServerErrorException,
+  InternalServerErrorException
 } from "@nestjs/common";
 import axios from "axios";
-import { DataSource } from "typeorm";
-import * as dayjs from "dayjs";
-import { BurnWithCampaignDto } from "../dto/burn-points.dto";
 import { TiersService } from "src/modules/tiers/tiers/tiers.service";
+import { DataSource } from "typeorm";
+import { BurnWithCampaignDto } from "../dto/burn-points.dto";
 
 @Injectable()
 export class CustomerService {
@@ -111,21 +109,5 @@ export class CustomerService {
       throw new HttpException(message, status);
     }
   }
-  async myRewards(customerId, tenantId, BUId) {
-    try {
-      const response = await axios.post(
-        `/customers/rewards`,
-        { customerId, tenantId, BUId },
-        {
-          headers: { "Content-Type": "application/json" },
-        }
-      );
-      return response.data;
-    } catch (error) {
-      const status = error.response?.status || 500;
-      const message =
-        error.response?.data || "Unexpected error from my rewards API";
-      throw new HttpException(message, status);
-    }
-  }
+
 }

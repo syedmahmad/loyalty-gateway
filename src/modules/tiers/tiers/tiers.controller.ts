@@ -33,7 +33,7 @@ export class TiersController {
     // To fix, ensure you pass a string (not string[]). For example:
     return this.tiersService.findAll(
       Array.isArray(tenantId) ? tenantId[0] : tenantId,
-      Array.isArray(businessUnitId) ? businessUnitId[0] : businessUnitId,
+      Array.isArray(businessUnitId) ? businessUnitId[0] : businessUnitId
     );
   }
 
@@ -46,5 +46,15 @@ export class TiersController {
   @Get("/customer/:customer_id/tier")
   async getCurrentCustomerTier(@Param("customer_id") customerId: number) {
     return await this.tiersService.getCurrentCustomerTier(customerId);
+  }
+
+  @Get("/benefits/:customerId")
+  async myRewards(
+    @Req() req: Request,
+    @Param("customerId") customerId: string
+  ) {
+    const tenantId = req["tenant_id"] as string;
+    const BUId = req["BU_id"] as string;
+    return await this.tiersService.tierBenefits(customerId, tenantId, BUId);
   }
 }
