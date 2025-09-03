@@ -14,7 +14,7 @@ export class AuthController {
     return this.authService.getOtp(body);
   }
 
-  @Post("verify-opt")
+  @Post("verify-otp")
   async verifyOtp(@Body() body: VerifyOtpDto) {
     return this.authService.verifyOtp(body);
   }
