@@ -7,7 +7,7 @@ import { CustomersModule } from "./modules/customers/customers.module";
 import { CampaignsModule } from "./modules/campaigns/campaigns.module";
 import { PointsModule } from "./modules/points/points.module";
 import { IntegrationsModule } from "./modules/integrations/integrations.module";
-import { TiersModule } from "./modules/tiers/tiers.module";
+import { TiersModule } from "./modules/petromin_it/tiers/tiers.module";
 import { TenantMiddleware } from "./middleware/tenant.middleware";
 import { BusinessUnitService } from "src/modules/business_unit/business_unit/business_unit.service";
 import { BusinessUnitModule } from "./modules/business_unit/business_unit.module";

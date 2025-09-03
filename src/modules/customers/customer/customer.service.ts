@@ -9,7 +9,7 @@ import {
   InternalServerErrorException
 } from "@nestjs/common";
 import axios from "axios";
-import { TiersService } from "src/modules/tiers/tiers/tiers.service";
+import { TiersService } from "src/modules/petromin_it/tiers/tiers/tiers.service";
 import { DataSource } from "typeorm";
 import { BurnWithCampaignDto } from "../dto/burn-points.dto";
 
