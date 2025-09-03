@@ -111,8 +111,7 @@ export class CustomerService {
       throw new HttpException(message, status);
     }
   }
-
-  async myRewards(customerId, tenantId, BUId) {
+    async myRewards(customerId, tenantId, BUId) {
     try {
       const response = await axios.post(
         `/customers/rewards`,

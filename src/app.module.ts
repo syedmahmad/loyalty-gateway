@@ -93,10 +93,16 @@ export class AppModule {
   configure(consumer: MiddlewareConsumer) {
     consumer
       .apply(TenantMiddleware)
-      .exclude({
-        path: "qrcodes/qr/:shortid",
-        method: RequestMethod.ALL,
-      })
+      .exclude(
+        {
+          path: "qrcodes/qr/:shortid",
+          method: RequestMethod.ALL,
+        },
+        {
+          path: "auth/(.*)", // 👈 exclude all auth routes (send-otp, verify, refresh, etc.)
+          method: RequestMethod.ALL,
+        },
+      )
       .forRoutes("*");
 
     consumer.apply(GatewayLoggerMiddleware).forRoutes("*");
