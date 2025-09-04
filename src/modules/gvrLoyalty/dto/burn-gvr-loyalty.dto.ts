@@ -5,7 +5,8 @@ export class BurnLoyaltyDto {
   customer_id: string;
 
   @IsString()
-  event: string;
+  @IsOptional()
+  event?: string;
 
   @IsOptional()
   @IsObject()
