@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Req } from "@nestjs/common";
+import { Body, Controller, Get, Param, Post, Req } from "@nestjs/common";
 import { CouponsService } from "./coupons.service";
 import { Request } from "express";
 
@@ -24,5 +24,15 @@ export class CouponsController {
     const tenantId = req["tenant_id"] as string;
     const BUId = req["BU_id"] as string;
     return await this.service.earnCoupon(body, tenantId, BUId);
+  }
+
+  @Get("/:customerId")
+  async getCustomerCoupons(
+    @Req() req: Request,
+    @Param("customerId") customerId: string,
+  ) {
+    const tenantId = req["tenant_id"] as string;
+    const bUId = req["BU_id"] as string;
+    return await this.service.getCustomerCoupons(customerId, tenantId, bUId);
   }
 }

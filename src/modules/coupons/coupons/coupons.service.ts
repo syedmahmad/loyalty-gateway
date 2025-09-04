@@ -55,4 +55,23 @@ export class CouponsService {
       throw new (await import("@nestjs/common")).HttpException(message, status);
     }
   }
+
+  async getCustomerCoupons(customerId, tenantId, bUId) {
+    try {
+      const response = await axios.post(`/coupons/customer`, {
+        customerId,
+        tenantId,
+        bUId,
+      });
+      return response.data;
+    } catch (error: any) {
+      console.error(
+        "Error fetching coupons:",
+        error?.response?.data || error.message
+      );
+      throw new Error(
+        error?.response?.data?.message || "Failed to fetch coupons"
+      );
+    }
+  }
 }
