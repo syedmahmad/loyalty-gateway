@@ -1,7 +1,8 @@
 import { Body, Controller, Post, Req } from "@nestjs/common";
 import { LoyaltyService } from "./loyalty.service";
 import { EarnLoyaltyDto } from "../dto/earn-loyalty.dto";
-import { BurnLoyaltyDto } from "src/modules/loyalty/dto/burn-loyalty.dto";
+import { BurnLoyaltyDto } from "src/modules/petromin_it/loyalty/dto/burn-loyalty.dto";
+import { BurnTransactionDto } from "../dto/burn-transaction.dto";
 
 @Controller(["loyalty"])
 export class LoyaltyController {
@@ -19,5 +20,19 @@ export class LoyaltyController {
     const tenantId = req["tenant_id"] as string;
     const BUId = req["BU_id"] as string;
     return this.loyaltyService.burn(burnLoyaltyDto, tenantId, BUId);
+  }
+
+  @Post("/transaction/burn")
+  async burnTransaction(
+    @Req() req: Request,
+    @Body() burnTransactionDto: BurnTransactionDto
+  ) {
+    const tenantId = req["tenant_id"] as string;
+    const BUId = req["BU_id"] as string;
+    return this.loyaltyService.burnTransaction(
+      burnTransactionDto,
+      tenantId,
+      BUId
+    );
   }
 }

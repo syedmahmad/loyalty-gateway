@@ -1,7 +1,7 @@
 import { Body, Controller, Post, Req } from "@nestjs/common";
 import { GvrLoyaltyService } from "./gvr-loyalty.service";
 import { EarnLoyaltyDto } from "../dto/earn-gvr-oyalty.dto";
-import { BurnLoyaltyDto } from "src/modules/loyalty/dto/burn-loyalty.dto";
+import { BurnLoyaltyDto } from "src/modules/petromin_it/loyalty/dto/burn-loyalty.dto";
 
 @Controller(["gvr"])
 export class GvrLoyaltyController {

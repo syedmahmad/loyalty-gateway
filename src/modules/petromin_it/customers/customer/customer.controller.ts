@@ -6,12 +6,13 @@ import { BulkCreateCustomerDto } from "../dto/create-customer.dto";
 import { TenantMapper } from "src/mappers/tenantMapper";
 import { BurnPointsDto, BurnWithCampaignDto } from "../dto/burn-points.dto";
 import { EarnPointsDto } from "../dto/earn-points.dto";
+import { CustomerDto } from "../dto/customer.dto";
 
 @Controller("customer")
 export class CustomerController {
   constructor(private readonly service: CustomerService) {}
   @Get("/scan-qr/:uuid")
-  async scanQr(@Req() req: Request, @Param("uuid") uuid: number) {
+  async scanQr(@Req() req: Request, @Param("uuid") uuid: string) {
     return await this.service.scanQr(req, uuid);
   }
 
@@ -36,5 +37,10 @@ export class CustomerController {
   @Post("/burn/with-campaign")
   async burnPointsWithCampaign(@Body() body: BurnWithCampaignDto) {
     return await this.service.burnPointsWithCampaign(body);
+  }
+
+  @Post("")
+  async customerInfo(@Req() req: Request, @Body() body: CustomerDto) {
+    return await this.service.customerInfo(req, body);
   }
 }

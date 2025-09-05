@@ -3,7 +3,7 @@ import { ConfigModule } from "@nestjs/config";
 import { AppController } from "./app.controller";
 import { AppService } from "./app.service";
 import { CouponsModule } from "./modules/coupons/coupons.module";
-import { CustomersModule } from "./modules/customers/customers.module";
+import { CustomersModule } from "./modules/petromin_it/customers/customers.module";
 import { CampaignsModule } from "./modules/campaigns/campaigns.module";
 import { PointsModule } from "./modules/points/points.module";
 import { IntegrationsModule } from "./modules/integrations/integrations.module";
@@ -23,7 +23,7 @@ import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { APP_GUARD } from "@nestjs/core";
 import { AxiosLoggerInterceptor } from "src/interceptors/axios-request-log.interceptor";
 import { HttpModule } from "@nestjs/axios";
-import { LoyaltyModule } from "./modules/loyalty/loyalty.module";
+import { LoyaltyModule } from "./modules/petromin_it/loyalty/loyalty.module";
 import { GvrLoyaltyModule } from "./modules/gvrLoyalty/gvr-loyalty.module";
 import { AuthModule } from "src/modules/petromin_it/auth/auth.module";
 

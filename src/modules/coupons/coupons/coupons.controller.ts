@@ -29,7 +29,7 @@ export class CouponsController {
   @Get("/:customerId")
   async getCustomerCoupons(
     @Req() req: Request,
-    @Param("customerId") customerId: string,
+    @Param("customerId") customerId: string
   ) {
     const tenantId = req["tenant_id"] as string;
     const bUId = req["BU_id"] as string;

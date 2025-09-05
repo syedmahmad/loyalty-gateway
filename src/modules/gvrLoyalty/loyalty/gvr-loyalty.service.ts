@@ -2,7 +2,7 @@
 import axios from "axios";
 import { Injectable } from "@nestjs/common";
 import { EarnLoyaltyDto } from "../dto/earn-gvr-oyalty.dto";
-import { BurnLoyaltyDto } from "src/modules/loyalty/dto/burn-loyalty.dto";
+import { BurnLoyaltyDto } from "src/modules/petromin_it/loyalty/dto/burn-loyalty.dto";
 
 @Injectable()
 export class GvrLoyaltyService {

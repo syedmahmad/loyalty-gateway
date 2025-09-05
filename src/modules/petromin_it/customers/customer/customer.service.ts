@@ -6,12 +6,13 @@ import {
   BadRequestException,
   HttpException,
   Injectable,
-  InternalServerErrorException
+  InternalServerErrorException,
 } from "@nestjs/common";
 import axios from "axios";
 import { TiersService } from "src/modules/petromin_it/tiers/tiers/tiers.service";
 import { DataSource } from "typeorm";
 import { BurnWithCampaignDto } from "../dto/burn-points.dto";
+import { CustomerDto } from "../dto/customer.dto";
 
 @Injectable()
 export class CustomerService {
@@ -20,7 +21,7 @@ export class CustomerService {
     private readonly dataSource: DataSource
   ) {}
 
-  async scanQr(req: any, uuid: number) {
+  async scanQr(req: any, uuid: string) {
     try {
       const response = await axios.get(`/customers/single/${uuid}`, {
         headers: {
@@ -110,4 +111,24 @@ export class CustomerService {
     }
   }
 
+  async customerInfo(req: any, bodyPayload: CustomerDto) {
+    try {
+      const response = await axios.post(
+        `/customers/info`,
+        { ...bodyPayload },
+        {
+          headers: {
+            "x-business-unit-id": req.headers["x-business-unit-id"],
+            "x-tenant-id": req.headers["x-tenant-id"],
+          },
+        }
+      );
+      return response.data;
+    } catch (error: any) {
+      const message =
+        error?.response?.data?.message || "Failed to get customer info";
+
+      throw new BadRequestException(error?.response?.data || message);
+    }
+  }
 }
