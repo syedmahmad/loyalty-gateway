@@ -1,0 +1,54 @@
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+// profile.service.ts
+import { Injectable, HttpException } from "@nestjs/common";
+import axios from "axios";
+
+@Injectable()
+export class CustomerProfileService {
+  private readonly baseUrl = `${process.env.API_BASE_URL}/customers`;
+  // ⬆️ adjust base URL according to your setup
+
+  constructor() {}
+
+  async getProfile(customerUuid: string) {
+    try {
+      const res = await axios.get(`${this.baseUrl}/${customerUuid}/profile`);
+      return res.data;
+    } catch (error) {
+      throw new HttpException(
+        error.response?.data || "Profile fetch failed",
+        error.response?.status || 500,
+      );
+    }
+  }
+
+  async updateProfile(customerUuid: string, body: any) {
+    try {
+      const res = await axios.put(
+        `${this.baseUrl}/${customerUuid}/profile`,
+        body,
+      );
+      return res.data;
+    } catch (error) {
+      throw new HttpException(
+        error.response?.data || "Profile update failed",
+        error.response?.status || 500,
+      );
+    }
+  }
+
+  async deleteProfile(customerUuid: string, body: any) {
+    try {
+      const res = await axios.post(
+        `${this.baseUrl}/${customerUuid}/profile/delete-request`,
+        body,
+      );
+      return res.data;
+    } catch (error) {
+      throw new HttpException(
+        error.response?.data || "Profile delete failed",
+        error.response?.status || 500,
+      );
+    }
+  }
+}

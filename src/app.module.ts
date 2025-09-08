@@ -26,6 +26,7 @@ import { HttpModule } from "@nestjs/axios";
 import { LoyaltyModule } from "./modules/loyalty/loyalty.module";
 import { GvrLoyaltyModule } from "./modules/gvrLoyalty/gvr-loyalty.module";
 import { AuthModule } from "src/modules/petromin_it/auth/auth.module";
+import { CustomerProfileModule } from "./modules/petromin_it/profile/profile.module";
 
 @Module({
   imports: [
@@ -73,6 +74,7 @@ import { AuthModule } from "src/modules/petromin_it/auth/auth.module";
     BusinessUnitModule,
     QrCodesModule,
     LoyaltyModule,
+    CustomerProfileModule,
     // WalletCronModule,
     GvrLoyaltyModule,
   ],
