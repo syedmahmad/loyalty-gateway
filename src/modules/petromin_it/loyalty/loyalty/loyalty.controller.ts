@@ -1,4 +1,4 @@
-import { Body, Controller, Post, Req } from "@nestjs/common";
+import { Body, Controller, Get, Param, Post, Query, Req } from "@nestjs/common";
 import { LoyaltyService } from "./loyalty.service";
 import { EarnLoyaltyDto } from "../dto/earn-loyalty.dto";
 import { BurnLoyaltyDto } from "src/modules/petromin_it/loyalty/dto/burn-loyalty.dto";
@@ -33,6 +33,42 @@ export class LoyaltyController {
       burnTransactionDto,
       tenantId,
       BUId
+    );
+  }
+
+  @Get("earn-history/:customerId")
+  async earnHistory(
+    @Req() req: Request,
+    @Param("customerId") customerId: string,
+    @Query("page") page: number,
+    @Query("pageSize") pageSize: number
+  ) {
+    const tenantId = req["tenant_id"] as string;
+    const BUId = req["BU_id"] as string;
+    return this.loyaltyService.earnHistory(
+      customerId,
+      tenantId,
+      BUId,
+      page,
+      pageSize
+    );
+  }
+
+  @Get("burn-history/:customerId")
+  async burnHistory(
+    @Req() req: Request,
+    @Param("customerId") customerId: string,
+    @Query("page") page: number,
+    @Query("pageSize") pageSize: number
+  ) {
+    const tenantId = req["tenant_id"] as string;
+    const BUId = req["BU_id"] as string;
+    return this.loyaltyService.burnHistory(
+      customerId,
+      tenantId,
+      BUId,
+      page,
+      pageSize
     );
   }
 }

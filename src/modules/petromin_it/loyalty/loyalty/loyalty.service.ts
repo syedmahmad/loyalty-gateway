@@ -65,7 +65,63 @@ export class LoyaltyService {
     } catch (error) {
       console.log("error::::", error);
       const message =
-        error?.response?.data?.message || "Failed to get customer info";
+        error?.response?.data?.message || "Failed to get burn info";
+
+      throw new BadRequestException(error?.response?.data || message);
+    }
+  }
+
+  async earnHistory(
+    customerId: string,
+    tenantId: string,
+    BUId: string,
+    page: number,
+    pageSize: number
+  ) {
+    try {
+      const response = await axios.post(
+        `/customers/earn-history?page=${page}&pageSize=${pageSize}`,
+        {
+          customer_id: customerId,
+          tenant_id: tenantId,
+          business_unit_id: BUId,
+        },
+        {
+          headers: { "Content-Type": "application/json" },
+        }
+      );
+      return response.data;
+    } catch (error) {
+      const message =
+        error?.response?.data?.message || "Failed to get earn history";
+
+      throw new BadRequestException(error?.response?.data || message);
+    }
+  }
+
+  async burnHistory(
+    customerId: string,
+    tenantId: string,
+    BUId: string,
+    page: number,
+    pageSize: number
+  ) {
+    try {
+      const response = await axios.post(
+        `/customers/burn-history?page=${page}&pageSize=${pageSize}`,
+        {
+          customer_id: customerId,
+          tenant_id: tenantId,
+          business_unit_id: BUId,
+        },
+        {
+          headers: { "Content-Type": "application/json" },
+        }
+      );
+      return response.data;
+    } catch (error) {
+      const message =
+        error?.response?.data?.message || "Failed to get burn history";
 
       throw new BadRequestException(error?.response?.data || message);
     }
