@@ -51,4 +51,17 @@ export class CustomerProfileService {
       );
     }
   }
+
+  async getReferralHistory(customerId: string) {
+    const url = `${this.baseUrl}/referral/${customerId}`;
+    try {
+      const response = await axios.get(url);
+      return response.data;
+    } catch (error) {
+      throw new HttpException(
+        error.response?.data || "Profile delete failed",
+        error.response?.status || 500,
+      );
+    }
+  }
 }

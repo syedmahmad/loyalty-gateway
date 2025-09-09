@@ -29,4 +29,9 @@ export class CustomerProfileController {
   deleteProfile(@Param("uuid") uuid: string, @Body() body: RequestDeletionDto) {
     return this.customerProfileService.deleteProfile(uuid, body);
   }
+
+  @Get("referral/:id")
+  async getReferralHistory(@Param("id") id: string) {
+    return await this.customerProfileService.getReferralHistory(id);
+  }
 }
