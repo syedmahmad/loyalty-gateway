@@ -126,4 +126,32 @@ export class LoyaltyService {
       throw new BadRequestException(error?.response?.data || message);
     }
   }
+
+  async transactionHistory(
+    customerId: string,
+    tenantId: string,
+    BUId: string,
+    page: number,
+    pageSize: number
+  ) {
+    try {
+      const response = await axios.post(
+        `/customers/transaction-history?page=${page}&pageSize=${pageSize}`,
+        {
+          customer_id: customerId,
+          tenant_id: tenantId,
+          business_unit_id: BUId,
+        },
+        {
+          headers: { "Content-Type": "application/json" },
+        }
+      );
+      return response.data;
+    } catch (error) {
+      const message =
+        error?.response?.data?.message || "Failed to get transaction history";
+
+      throw new BadRequestException(error?.response?.data || message);
+    }
+  }
 }

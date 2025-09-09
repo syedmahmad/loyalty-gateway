@@ -71,4 +71,22 @@ export class LoyaltyController {
       pageSize
     );
   }
+
+  @Get("transaction-history/:customerId")
+  async transactionHistory(
+    @Req() req: Request,
+    @Param("customerId") customerId: string,
+    @Query("page") page: number,
+    @Query("pageSize") pageSize: number
+  ) {
+    const tenantId = req["tenant_id"] as string;
+    const BUId = req["BU_id"] as string;
+    return this.loyaltyService.transactionHistory(
+      customerId,
+      tenantId,
+      BUId,
+      page,
+      pageSize
+    );
+  }
 }
