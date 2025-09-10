@@ -40,7 +40,7 @@ export class CustomerProfileService {
   async deleteProfile(customerUuid: string, body: any) {
     try {
       const res = await axios.post(
-        `${this.baseUrl}/${customerUuid}/profile/delete-request`,
+        `${this.baseUrl}/${customerUuid}/profile`,
         body,
       );
       return res.data;
