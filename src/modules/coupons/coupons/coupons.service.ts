@@ -3,7 +3,7 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
-import { Injectable } from "@nestjs/common";
+import { HttpException, Injectable } from "@nestjs/common";
 import axios from "axios";
 
 @Injectable()
@@ -69,8 +69,16 @@ export class CouponsService {
         "Error fetching coupons:",
         error?.response?.data || error.message
       );
-      throw new Error(
-        error?.response?.data?.message || "Failed to fetch coupons"
+
+      const errResponse = error?.response?.data;
+      throw new HttpException(
+        {
+          success: false,
+          message: errResponse?.message || "Failed to fetch coupons",
+          error: errResponse?.error || "Request Error",
+          statusCode: errResponse?.statusCode || 500,
+        },
+        errResponse?.statusCode || 500
       );
     }
   }
