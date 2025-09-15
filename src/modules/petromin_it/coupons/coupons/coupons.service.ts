@@ -3,8 +3,9 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
-import { Injectable } from "@nestjs/common";
+import { HttpException, Injectable } from "@nestjs/common";
 import axios from "axios";
+import { CouponSyncDto } from "../dto/coupon-sync.dto";
 
 @Injectable()
 export class CouponsService {
@@ -69,9 +70,39 @@ export class CouponsService {
         "Error fetching coupons:",
         error?.response?.data || error.message
       );
-      throw new Error(
-        error?.response?.data?.message || "Failed to fetch coupons"
+
+      const errResponse = error?.response?.data;
+      throw new HttpException(
+        {
+          success: false,
+          message: errResponse?.message || "Failed to fetch coupons",
+          error: errResponse?.error || "Request Error",
+          statusCode: errResponse?.statusCode || 500,
+        },
+        errResponse?.statusCode || 500
       );
+    }
+  }
+
+  async syncCoupons(
+    bodyPayload: CouponSyncDto,
+    tenantId: string,
+    BUId: string
+  ) {
+    try {
+      const response = await axios.post(
+        "/coupons/sync",
+        { ...bodyPayload, tenantId, BUId },
+        {
+          headers: { "Content-Type": "application/json" },
+        }
+      );
+      return response.data;
+    } catch (error: any) {
+      const status: any = error.response?.status || 500;
+      const message =
+        error?.response?.data || "Unexpected error from Sync Coupon API";
+      throw new (await import("@nestjs/common")).HttpException(message, status);
     }
   }
 }

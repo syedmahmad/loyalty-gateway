@@ -154,4 +154,22 @@ export class LoyaltyService {
       throw new BadRequestException(error?.response?.data || message);
     }
   }
+
+  async syncTransactions(syncTransactionsDto, tenantId: string, BUId: string) {
+    try {
+      const response = await axios.post(
+        "/customers/sync-transactions",
+        { ...syncTransactionsDto, tenantId, BUId },
+        {
+          headers: { "Content-Type": "application/json" },
+        }
+      );
+      return response.data;
+    } catch (error: any) {
+      const status: any = error.response?.status || 500;
+      const message =
+        error?.response?.data || "Unexpected error from sync transactions API";
+      throw new (await import("@nestjs/common")).HttpException(message, status);
+    }
+  }
 }

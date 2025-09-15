@@ -2,7 +2,7 @@ import { MiddlewareConsumer, Module, RequestMethod } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { AppController } from "./app.controller";
 import { AppService } from "./app.service";
-import { CouponsModule } from "./modules/coupons/coupons.module";
+import { CouponsModule } from "./modules/petromin_it/coupons/coupons.module";
 import { CustomersModule } from "./modules/petromin_it/customers/customers.module";
 import { CampaignsModule } from "./modules/campaigns/campaigns.module";
 import { PointsModule } from "./modules/points/points.module";

@@ -3,6 +3,7 @@ import { LoyaltyService } from "./loyalty.service";
 import { EarnLoyaltyDto } from "../dto/earn-loyalty.dto";
 import { BurnLoyaltyDto } from "src/modules/petromin_it/loyalty/dto/burn-loyalty.dto";
 import { BurnTransactionDto } from "../dto/burn-transaction.dto";
+import { SyncTransactionsDto } from "../dto/sync-transactions.dto";
 
 @Controller(["loyalty"])
 export class LoyaltyController {
@@ -87,6 +88,20 @@ export class LoyaltyController {
       BUId,
       page,
       pageSize
+    );
+  }
+
+  @Post("sync/transactions")
+  async syncTransactions(
+    @Req() req: Request,
+    @Body() syncTransactionsDto: any
+  ) {
+    const tenantId = req["tenant_id"] as string;
+    const BUId = req["BU_id"] as string;
+    return this.loyaltyService.syncTransactions(
+      syncTransactionsDto,
+      tenantId,
+      BUId
     );
   }
 }
