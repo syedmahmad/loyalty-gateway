@@ -28,6 +28,7 @@ import { GvrLoyaltyModule } from "./modules/gvrLoyalty/gvr-loyalty.module";
 import { AuthModule } from "src/modules/petromin_it/auth/auth.module";
 import { CustomerProfileModule } from "./modules/petromin_it/profile/profile.module";
 import { BannerModule } from "./modules/petromin_it/banner/banner.module";
+import { RuleModule } from "./modules/petromin_it/rule/rule.module";
 
 @Module({
   imports: [
@@ -79,6 +80,7 @@ import { BannerModule } from "./modules/petromin_it/banner/banner.module";
     // WalletCronModule,
     GvrLoyaltyModule,
     BannerModule,
+    RuleModule,
   ],
   controllers: [AppController, QrCodesController],
   providers: [
