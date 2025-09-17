@@ -80,6 +80,9 @@ export class MetadataDto {
   @IsString()
   coupon_code: string;
 
+  @IsString()
+  invoice_no: string;
+
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => ProductDto)

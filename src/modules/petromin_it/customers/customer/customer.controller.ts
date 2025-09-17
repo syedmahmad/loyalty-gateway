@@ -1,12 +1,22 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 
-import { Body, Controller, Get, Param, Post, Req } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Req,
+  UploadedFile,
+  UseInterceptors,
+} from "@nestjs/common";
 import { CustomerService } from "./customer.service";
 import { BulkCreateCustomerDto } from "../dto/create-customer.dto";
 import { TenantMapper } from "src/mappers/tenantMapper";
 import { BurnPointsDto, BurnWithCampaignDto } from "../dto/burn-points.dto";
 import { EarnPointsDto } from "../dto/earn-points.dto";
 import { CustomerDto } from "../dto/customer.dto";
+import { FileInterceptor } from "@nestjs/platform-express";
 
 @Controller("customer")
 export class CustomerController {
@@ -42,5 +52,15 @@ export class CustomerController {
   @Post("")
   async customerInfo(@Req() req: Request, @Body() body: CustomerDto) {
     return await this.service.customerInfo(req, body);
+  }
+
+  @Post("/upload-profile-image/:customerId")
+  @UseInterceptors(FileInterceptor("file"))
+  async uploadProfileImage(
+    @Req() req: Request,
+    @Param("customerId") customerId: string,
+    @UploadedFile() file: Express.Multer.File
+  ) {
+    return await this.service.uploadProfileImage(req, customerId, file);
   }
 }

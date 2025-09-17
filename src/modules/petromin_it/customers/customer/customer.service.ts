@@ -9,6 +9,8 @@ import {
   InternalServerErrorException,
 } from "@nestjs/common";
 import axios from "axios";
+import * as fs from "fs";
+import * as FormData from "form-data";
 import { TiersService } from "src/modules/petromin_it/tiers/tiers/tiers.service";
 import { DataSource } from "typeorm";
 import { BurnWithCampaignDto } from "../dto/burn-points.dto";
@@ -127,6 +129,30 @@ export class CustomerService {
     } catch (error: any) {
       const message =
         error?.response?.data?.message || "Failed to get customer info";
+
+      throw new BadRequestException(error?.response?.data || message);
+    }
+  }
+
+  async uploadProfileImage(req: any, customerId, file: any) {
+    try {
+      const formData = new FormData();
+      formData.append("file", file.buffer, file.originalname);
+
+      const response = await axios.post(
+        `/customers/upload-profile-image/${customerId}`,
+        formData,
+        {
+          headers: {
+            ...formData.getHeaders(),
+          },
+        }
+      );
+      return response.data;
+    } catch (error: any) {
+      const message =
+        error?.response?.data?.message ||
+        "Failed to upload customer profile image";
 
       throw new BadRequestException(error?.response?.data || message);
     }
