@@ -29,6 +29,11 @@ export class CustomerProfileController {
     });
   }
 
+  @Post("refer-by")
+  async referBy(@Body() dto: ReferByDto) {
+    return await this.customerProfileService.UpdateReferralInfo(dto);
+  }
+
   @Post(":uuid")
   deleteProfile(@Param("uuid") uuid: string, @Body() body: RequestDeletionDto) {
     return this.customerProfileService.deleteProfile(uuid, body);
@@ -37,10 +42,5 @@ export class CustomerProfileController {
   @Get("referral/:id")
   async getReferralHistory(@Param("id") id: string) {
     return await this.customerProfileService.getReferralHistory(id);
-  }
-
-  @Post("refer-by")
-  async referBy(@Body() dto: ReferByDto) {
-    return await this.customerProfileService.UpdateReferralInfo(dto);
   }
 }
