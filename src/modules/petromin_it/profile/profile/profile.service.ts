@@ -68,7 +68,10 @@ export class CustomerProfileService {
 
   async UpdateReferralInfo(body: ReferByDto) {
     try {
-      const res = await axios.post(`${this.baseUrl}/profile/refer-by`, body);
+      const res = await axios.post(
+        `${this.baseUrl}/${body.customer_id}/profile/refer-by`,
+        body,
+      );
       return res.data;
     } catch (error) {
       throw new HttpException(
