@@ -1,7 +1,11 @@
 // profile.controller.ts
 import { Body, Controller, Get, Param, Put, Post } from "@nestjs/common";
 import { CustomerProfileService } from "./profile.service";
-import { RequestDeletionDto, UpdateProfileDto } from "../dto/profile.dto";
+import {
+  ReferByDto,
+  RequestDeletionDto,
+  UpdateProfileDto,
+} from "../dto/profile.dto";
 
 @Controller("customer/profile")
 export class CustomerProfileController {
@@ -33,5 +37,10 @@ export class CustomerProfileController {
   @Get("referral/:id")
   async getReferralHistory(@Param("id") id: string) {
     return await this.customerProfileService.getReferralHistory(id);
+  }
+
+  @Post("refer-by")
+  async referBy(@Body() dto: ReferByDto) {
+    return await this.customerProfileService.UpdateReferralInfo(dto);
   }
 }

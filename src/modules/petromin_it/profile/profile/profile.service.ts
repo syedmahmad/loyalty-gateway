@@ -2,6 +2,7 @@
 // profile.service.ts
 import { Injectable, HttpException } from "@nestjs/common";
 import axios from "axios";
+import { ReferByDto } from "src/modules/petromin_it/profile/dto/profile.dto";
 
 @Injectable()
 export class CustomerProfileService {
@@ -60,6 +61,18 @@ export class CustomerProfileService {
     } catch (error) {
       throw new HttpException(
         error.response?.data || "Profile delete failed",
+        error.response?.status || 500,
+      );
+    }
+  }
+
+  async UpdateReferralInfo(body: ReferByDto) {
+    try {
+      const res = await axios.post(`${this.baseUrl}/profile/refer-by`, body);
+      return res.data;
+    } catch (error) {
+      throw new HttpException(
+        error.response?.data || "Error updating referral code",
         error.response?.status || 500,
       );
     }
