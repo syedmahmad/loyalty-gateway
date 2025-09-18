@@ -59,7 +59,7 @@ export class CustomerController {
   async uploadProfileImage(
     @Req() req: Request,
     @Param("customerId") customerId: string,
-    @UploadedFile() file: Express.Multer.File
+    @UploadedFile() file: Express.Multer.File,
   ) {
     return await this.service.uploadProfileImage(req, customerId, file);
   }
