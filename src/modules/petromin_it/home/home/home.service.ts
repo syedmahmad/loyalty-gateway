@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { Injectable } from "@nestjs/common";
 import { HomePageResponseDto } from "../dto/home.dto";
 import { BannerService } from "../../banner/banner/banner.service";
@@ -26,17 +27,18 @@ export class HomeService {
 
     let totalPoints = 0;
     // Fetch customer data for the header
-    let headerItem: any[] = [];
+    let headerItem: any = [];
     if (isLoggedIn) {
       try {
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
         const bannerResponse = await this.customerService.customerInfo(req, {
           custom_customer_unique_id: uuid,
           customer_phone_number: "", // Pass empty string or actual phone if available
         });
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
         headerItem = bannerResponse.result || [];
-        totalPoints = headerItem?.result?.custom_customer_loyalty_points || 0;
+
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+        totalPoints = headerItem?.custom_customer_loyalty_points || 0;
       } catch (error) {
         console.error("Error fetching cutomer:", error);
         // Continue with empty banner items if API call fails
@@ -47,7 +49,7 @@ export class HomeService {
     let bannerItems: any[] = [];
     try {
       const bannerResponse = await this.bannerService.getBanners();
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
+
       bannerItems = bannerResponse.result || [];
     } catch (error) {
       console.error("Error fetching banners:", error);
