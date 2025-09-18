@@ -6,6 +6,7 @@ import { BannerService } from "../../banner/banner/banner.service";
 import { CustomerService } from "src/modules/petromin_it/customers/customer/customer.service";
 import { CustomerProfileService } from "../../profile/profile/profile.service";
 import { CouponsService } from "../../coupons/coupons/coupons.service";
+import axios from "axios";
 
 @Injectable()
 export class HomeService {
@@ -71,7 +72,31 @@ export class HomeService {
         console.error("Error fetching cutomer:", error);
       }
     }
-    // TODO: need to fetch workshops and return data according to desgins.
+
+    // Fetch workshops from external API
+    let workshopItems: any[] = [];
+    try {
+      const response = await axios.get(
+        "https://dragonapidev.petromin.digital/api/v1/garage/nearest",
+        {
+          params: {
+            latitude: 12.9716,
+            longitude: 77.5946,
+            nearestCount: 5,
+          },
+          headers: {
+            Authorization: `Bearer ${process.env.DRAGON_API_TOKEN}`,
+          },
+        },
+      );
+
+      workshopItems = response.data?.garages || [];
+    } catch (error) {
+      console.error(
+        "Error fetching workshops:",
+        error?.response?.data || error,
+      );
+    }
 
     return {
       sections: [
@@ -98,9 +123,42 @@ export class HomeService {
         },
         {
           id: "workshops",
-          items: [],
+          items: workshopItems,
         },
       ],
+    };
+  }
+
+  async getWorkShops() {
+    let workshopItems: any[] = [];
+    try {
+      const response = await axios.get(
+        "https://dragonapidev.petromin.digital/api/v1/garage/nearest",
+        {
+          params: {
+            latitude: 12.9716,
+            longitude: 77.5946,
+            nearestCount: 5,
+          },
+          headers: {
+            Authorization: `Bearer ${process.env.DRAGON_API_TOKEN}`,
+          },
+        },
+      );
+
+      workshopItems = response.data?.garages || [];
+    } catch (error) {
+      console.error(
+        "Error fetching workshops:",
+        error?.response?.data || error,
+      );
+    }
+
+    return {
+      success: true,
+      message: "This is the requested profile workshop information",
+      result: workshopItems,
+      errors: [],
     };
   }
 }

@@ -28,4 +28,10 @@ export class HomeController {
     // Continue with the original service call
     return await this.homeService.getHomePageData(req, isLoggedIn, uuid);
   }
+
+  @Get("workshops")
+  async getStaticHomePageData() {
+    // Return static home page data for non-logged-in users
+    return await this.homeService.getWorkShops();
+  }
 }
