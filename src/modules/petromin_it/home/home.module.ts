@@ -2,10 +2,12 @@ import { Module } from "@nestjs/common";
 import { HomeController } from "./home/home.controller";
 import { HomeService } from "./home/home.service";
 import { BannerService } from "../banner/banner/banner.service";
+import { CustomerService } from "src/modules/petromin_it/customers/customer/customer.service";
+import { TiersService } from "src/modules/petromin_it/tiers/tiers/tiers.service";
 
 @Module({
   controllers: [HomeController],
-  providers: [HomeService, BannerService],
+  providers: [HomeService, BannerService, CustomerService, TiersService],
   exports: [HomeService],
 })
 export class HomeModule {}

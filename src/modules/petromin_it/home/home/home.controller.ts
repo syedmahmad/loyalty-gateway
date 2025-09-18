@@ -1,4 +1,4 @@
-import { Controller, Get, Req } from "@nestjs/common";
+import { Controller, Get, Param, Req } from "@nestjs/common";
 import { HomeService } from "./home.service";
 import { HomePageResponseDto } from "../dto/home.dto";
 
@@ -10,19 +10,22 @@ export class HomeController {
    * GET /home
    * Returns home page data without requiring headers info
    */
-  @Get()
-  async getHomePageData(@Req() req): Promise<HomePageResponseDto> {
+  @Get(":uuid")
+  async getHomePageData(
+    @Req() req,
+    @Param("uuid") uuid: string,
+  ): Promise<HomePageResponseDto> {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
     const tenantUuId = req.headers["x-tenant-id"];
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
     const businessUnitUuId = req.headers["x-business-unit-id"];
 
     let isLoggedIn = false;
-    if (tenantUuId && businessUnitUuId) {
+    if (tenantUuId && businessUnitUuId && uuid) {
       isLoggedIn = true;
     }
 
     // Continue with the original service call
-    return await this.homeService.getHomePageData(isLoggedIn);
+    return await this.homeService.getHomePageData(req, isLoggedIn, uuid);
   }
 }
