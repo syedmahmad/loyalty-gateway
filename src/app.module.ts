@@ -30,6 +30,7 @@ import { CustomerProfileModule } from "./modules/petromin_it/profile/profile.mod
 import { BannerModule } from "./modules/petromin_it/banner/banner.module";
 import { RuleModule } from "./modules/petromin_it/rule/rule.module";
 import { BurningModule } from "./modules/petromin_it/burning/burning.module";
+import { HomeModule } from "./modules/petromin_it/home/home.module";
 
 @Module({
   imports: [
@@ -83,6 +84,7 @@ import { BurningModule } from "./modules/petromin_it/burning/burning.module";
     BurningModule,
     BannerModule,
     RuleModule,
+    HomeModule,
   ],
   controllers: [AppController, QrCodesController],
   providers: [
@@ -110,6 +112,14 @@ export class AppModule {
           path: "auth/(.*)", // 👈 exclude all auth routes (send-otp, verify, refresh, etc.)
           method: RequestMethod.ALL,
         },
+        {
+          path: "home",
+          method: RequestMethod.ALL,
+        },
+        // {
+        //   path: "home/(.*)",
+        //   method: RequestMethod.ALL,
+        // },
       )
       .forRoutes("*");
 
