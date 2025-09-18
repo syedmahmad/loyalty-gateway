@@ -1,4 +1,6 @@
-import { Controller, Get, Param, Req } from "@nestjs/common";
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+import { Controller, Get, Param, Req, Query } from "@nestjs/common";
 import { HomeService } from "./home.service";
 import { HomePageResponseDto } from "../dto/home.dto";
 
@@ -7,17 +9,17 @@ export class HomeController {
   constructor(private readonly homeService: HomeService) {}
 
   /**
-   * GET /home
-   * Returns home page data without requiring headers info
+   * GET /home/:uuid?latitude=..&longitude=..
+   * Returns home page data
    */
   @Get(":uuid")
   async getHomePageData(
     @Req() req,
     @Param("uuid") uuid: string,
+    @Query("latitude") latitude: string,
+    @Query("longitude") longitude: string,
   ): Promise<HomePageResponseDto> {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
     const tenantUuId = req.headers["x-tenant-id"];
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
     const businessUnitUuId = req.headers["x-business-unit-id"];
 
     let isLoggedIn = false;
@@ -25,13 +27,24 @@ export class HomeController {
       isLoggedIn = true;
     }
 
-    // Continue with the original service call
-    return await this.homeService.getHomePageData(req, isLoggedIn, uuid);
+    return await this.homeService.getHomePageData(
+      req,
+      isLoggedIn,
+      uuid,
+      latitude,
+      longitude,
+    );
   }
 
+  /**
+   * GET /home/workshops?latitude=..&longitude=..
+   * Returns workshops only
+   */
   @Get("workshops")
-  async getStaticHomePageData() {
-    // Return static home page data for non-logged-in users
-    return await this.homeService.getWorkShops();
+  async getWorkshops(
+    @Query("latitude") latitude: string,
+    @Query("longitude") longitude: string,
+  ) {
+    return await this.homeService.getWorkShops(latitude, longitude);
   }
 }

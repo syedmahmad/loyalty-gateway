@@ -19,45 +19,39 @@ export class HomeService {
 
   /**
    * Get home page data
-   * This method returns static home page data as per the requirements
-   * It works without headers info and returns the specified object structure
    */
   async getHomePageData(
     req: any,
     isLoggedIn: boolean,
     uuid: string,
+    latitude: string,
+    longitude: string,
   ): Promise<HomePageResponseDto> {
-    // Return the static home page data as specified in the requirements
-
     console.log(isLoggedIn, uuid);
 
     let totalPoints = 0;
-    // Fetch customer data for the header
     let headerItem: any = [];
+
     if (isLoggedIn) {
       try {
         const bannerResponse = await this.profileService.getProfile(uuid);
-
         headerItem = bannerResponse.result || [];
-
         totalPoints = headerItem?.custom_customer_loyalty_points || 0;
       } catch (error) {
-        console.error("Error fetching cutomer:", error);
-        // Continue with empty banner items if API call fails
+        console.error("Error fetching customer profile:", error);
       }
     }
 
-    // Fetch banners data from the banner service
+    // Fetch banners
     let bannerItems: any[] = [];
     try {
       const bannerResponse = await this.bannerService.getBanners();
-
       bannerItems = bannerResponse.result || [];
     } catch (error) {
       console.error("Error fetching banners:", error);
-      // Continue with empty banner items if API call fails
     }
 
+    // Fetch coupons
     let couponsResponse: any[] = [];
     if (isLoggedIn) {
       try {
@@ -66,22 +60,21 @@ export class HomeService {
           req["tenant_id"],
           req["BU_id"],
         );
-
         couponsResponse = coupons.result || [];
       } catch (error) {
-        console.error("Error fetching cutomer:", error);
+        console.error("Error fetching coupons:", error);
       }
     }
 
-    // Fetch workshops from external API
+    // Fetch workshops with dynamic lat/lng
     let workshopItems: any[] = [];
     try {
       const response = await axios.get(
         "https://dragonapidev.petromin.digital/api/v1/garage/nearest",
         {
           params: {
-            latitude: 12.9716,
-            longitude: 77.5946,
+            latitude,
+            longitude,
             nearestCount: 5,
           },
           headers: {
@@ -89,7 +82,6 @@ export class HomeService {
           },
         },
       );
-
       workshopItems = response.data?.garages || [];
     } catch (error) {
       console.error(
@@ -129,15 +121,18 @@ export class HomeService {
     };
   }
 
-  async getWorkShops() {
+  /**
+   * Get workshops only (static call)
+   */
+  async getWorkShops(latitude: string, longitude: string) {
     let workshopItems: any[] = [];
     try {
       const response = await axios.get(
         "https://dragonapidev.petromin.digital/api/v1/garage/nearest",
         {
           params: {
-            latitude: 12.9716,
-            longitude: 77.5946,
+            latitude,
+            longitude,
             nearestCount: 5,
           },
           headers: {
