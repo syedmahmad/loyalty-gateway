@@ -30,6 +30,8 @@ export class HomeService {
     let headerItem: any = [];
     if (isLoggedIn) {
       try {
+        //TODO: need to update profile API to add total coupons, and total points, user have earned so far.
+        // and integrate this API here instead of using this customerInfo API.
         const bannerResponse = await this.customerService.customerInfo(req, {
           custom_customer_unique_id: uuid,
           customer_phone_number: "", // Pass empty string or actual phone if available
@@ -55,6 +57,10 @@ export class HomeService {
       console.error("Error fetching banners:", error);
       // Continue with empty banner items if API call fails
     }
+
+    // TODO: need to fetch coupons and return data according to desgins.
+
+    // TODO: need to fetch workshops and return data according to desgins.
 
     return {
       sections: [
