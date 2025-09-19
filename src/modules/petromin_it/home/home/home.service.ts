@@ -48,6 +48,8 @@ export class HomeService {
       console.error("Error fetching banners:", error);
     }
 
+    console.log("/////////////", customer_id, req["tenant_id"], req["BU_id"]);
+
     // Fetch coupons
     let couponsResponse: any[] = [];
     if (isLoggedIn) {
@@ -58,6 +60,7 @@ export class HomeService {
           req["BU_id"],
         );
         couponsResponse = coupons.result || [];
+        console.log("/////////////", couponsResponse);
       } catch (error) {
         console.error("Error fetching coupons:", error);
       }
@@ -66,7 +69,7 @@ export class HomeService {
     // Fetch workshops with dynamic lat/lng
     let workshopItems: any[] = [];
     try {
-      const response = await axios.get(process.env.PETROMIN_GARAGE_URL, {
+      const response = await axios.get(process.env.DRAGON_WORKSHOPS_URL, {
         params: {
           latitude,
           longitude,
@@ -121,7 +124,7 @@ export class HomeService {
   async getWorkShops(latitude: string, longitude: string, count: number = 5) {
     let workshopItems: any[] = [];
     try {
-      const response = await axios.get(process.env.PETROMIN_GARAGE_URL, {
+      const response = await axios.get(process.env.DRAGON_WORKSHOPS_URL, {
         params: {
           latitude,
           longitude,
