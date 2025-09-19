@@ -1,0 +1,39 @@
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unused-vars */
+/* eslint-disable @typescript-eslint/no-unsafe-call */
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+import { HttpException, Injectable } from "@nestjs/common";
+import axios from "axios";
+
+@Injectable()
+export class VehiclesService {
+  constructor() {}
+
+  async getCustomerVehicle(customerId, tenantId, bUId) {
+    try {
+      const response = await axios.get(`/vehicles/${customerId}`, {
+        headers: {
+          "x-tenant-id": tenantId,
+          "x-business-unit-id": bUId,
+        },
+      });
+      return response.data;
+    } catch (error: any) {
+      console.error(
+        "Error while fetching customers vehicles:",
+        error?.response?.data || error.message
+      );
+
+      const errResponse = error?.response?.data;
+      throw new HttpException(
+        {
+          success: false,
+          message: errResponse?.message || "Failed to fetch customers vehicle",
+          error: errResponse?.error || "Request Error",
+          statusCode: errResponse?.statusCode || 500,
+        },
+        errResponse?.statusCode || 500
+      );
+    }
+  }
+}

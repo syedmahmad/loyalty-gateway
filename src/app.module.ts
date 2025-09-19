@@ -31,6 +31,7 @@ import { BannerModule } from "./modules/petromin_it/banner/banner.module";
 import { RuleModule } from "./modules/petromin_it/rule/rule.module";
 import { BurningModule } from "./modules/petromin_it/burning/burning.module";
 import { HomeModule } from "./modules/petromin_it/home/home.module";
+import { VehicleModule } from "src/modules/petromin_it/vehicles/vehicles.module";
 
 @Module({
   imports: [
@@ -85,6 +86,7 @@ import { HomeModule } from "./modules/petromin_it/home/home.module";
     BannerModule,
     RuleModule,
     HomeModule,
+    VehicleModule,
   ],
   controllers: [AppController, QrCodesController],
   providers: [
@@ -115,7 +117,7 @@ export class AppModule {
         {
           path: "home",
           method: RequestMethod.ALL,
-        },
+        }
         // {
         //   path: "home/(.*)",
         //   method: RequestMethod.ALL,
