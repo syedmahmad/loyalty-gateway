@@ -68,9 +68,6 @@ export class HomeService {
         error?.response?.data || error,
       );
     }
-    console.log("////////////////", workshopItems);
-
-    console.log("/////////////", customer_id, req["tenant_id"], req["BU_id"]);
 
     // Fetch coupons
     let couponsResponse: any[] = [];
@@ -78,11 +75,10 @@ export class HomeService {
       try {
         const coupons = await this.couponsService.getCustomerCoupons(
           customer_id,
-          req["tenant_id"],
-          req["BU_id"],
+          req.headers["x-tenant-id"],
+          req.headers["x-business-unit-id"],
         );
         couponsResponse = coupons.result || [];
-        console.log("/////////////", couponsResponse);
       } catch (error) {
         console.error("Error fetching coupons:", error);
       }

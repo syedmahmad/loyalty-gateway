@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { Controller, Get, Req, Query } from "@nestjs/common";
 import { HomeService } from "./home.service";
@@ -14,7 +13,7 @@ export class HomeController {
    */
   @Get()
   async getHomePageData(
-    @Req() req,
+    @Req() req: Request,
     @Query("latitude") latitude: string,
     @Query("longitude") longitude: string,
     @Query("count") count: number,
