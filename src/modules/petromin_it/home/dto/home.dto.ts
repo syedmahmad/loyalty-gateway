@@ -1,4 +1,4 @@
-import { IsString, IsNumber, IsArray } from "class-validator";
+import { IsString, IsNumber, IsArray, IsObject } from "class-validator";
 
 /**
  * DTO for refer and earn section data
@@ -12,8 +12,8 @@ export class HeaderSectionDto {
   @IsString()
   id: string;
 
-  @IsNumber()
-  points: number | string;
+  @IsObject()
+  customer: object;
 
   @IsArray()
   notifications: any[];

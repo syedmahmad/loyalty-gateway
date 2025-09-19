@@ -28,15 +28,12 @@ export class HomeService {
     longitude: string,
     count: number = 5,
   ): Promise<HomePageResponseDto> {
-    let totalPoints = 0;
-    let headerItem: any = [];
+    let customerData: any = {};
 
     if (isLoggedIn) {
       try {
-        const bannerResponse =
-          await this.profileService.getProfile(customer_id);
-        headerItem = bannerResponse.result || [];
-        totalPoints = headerItem?.custom_customer_loyalty_points || 0;
+        customerData = await this.profileService.getProfile(customer_id);
+        customerData = customerData?.result || {};
       } catch (error) {
         console.error("Error fetching customer profile:", error);
       }
@@ -91,8 +88,8 @@ export class HomeService {
       sections: [
         {
           id: "header",
-          points: totalPoints,
-          notifications: headerItem,
+          customer: customerData,
+          notifications: [],
         },
         {
           id: "banner",
