@@ -18,6 +18,7 @@ export class HomeController {
     @Param("uuid") uuid: string,
     @Query("latitude") latitude: string,
     @Query("longitude") longitude: string,
+    @Query("count") count: number,
   ): Promise<HomePageResponseDto> {
     const tenantUuId = req.headers["x-tenant-id"];
     const businessUnitUuId = req.headers["x-business-unit-id"];
@@ -33,6 +34,7 @@ export class HomeController {
       uuid,
       latitude,
       longitude,
+      count,
     );
   }
 
@@ -44,7 +46,8 @@ export class HomeController {
   async getWorkshops(
     @Query("latitude") latitude: string,
     @Query("longitude") longitude: string,
+    @Query("count") count: number,
   ) {
-    return await this.homeService.getWorkShops(latitude, longitude);
+    return await this.homeService.getWorkShops(latitude, longitude, count);
   }
 }

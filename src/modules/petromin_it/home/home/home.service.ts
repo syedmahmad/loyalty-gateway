@@ -26,9 +26,8 @@ export class HomeService {
     uuid: string,
     latitude: string,
     longitude: string,
+    count: number = 5,
   ): Promise<HomePageResponseDto> {
-    console.log(isLoggedIn, uuid);
-
     let totalPoints = 0;
     let headerItem: any = [];
 
@@ -69,19 +68,16 @@ export class HomeService {
     // Fetch workshops with dynamic lat/lng
     let workshopItems: any[] = [];
     try {
-      const response = await axios.get(
-        "https://dragonapidev.petromin.digital/api/v1/garage/nearest",
-        {
-          params: {
-            latitude,
-            longitude,
-            nearestCount: 5,
-          },
-          headers: {
-            Authorization: `Bearer ${process.env.DRAGON_API_TOKEN}`,
-          },
+      const response = await axios.get(process.env.PETROMIN_GARAGE_URL, {
+        params: {
+          latitude,
+          longitude,
+          nearestCount: count,
         },
-      );
+        headers: {
+          Authorization: `Bearer ${process.env.DRAGON_API_TOKEN}`,
+        },
+      });
       workshopItems = response.data?.garages || [];
     } catch (error) {
       console.error(
@@ -124,22 +120,19 @@ export class HomeService {
   /**
    * Get workshops only (static call)
    */
-  async getWorkShops(latitude: string, longitude: string) {
+  async getWorkShops(latitude: string, longitude: string, count: number = 5) {
     let workshopItems: any[] = [];
     try {
-      const response = await axios.get(
-        "https://dragonapidev.petromin.digital/api/v1/garage/nearest",
-        {
-          params: {
-            latitude,
-            longitude,
-            nearestCount: 5,
-          },
-          headers: {
-            Authorization: `Bearer ${process.env.DRAGON_API_TOKEN}`,
-          },
+      const response = await axios.get(process.env.PETROMIN_GARAGE_URL, {
+        params: {
+          latitude,
+          longitude,
+          nearestCount: count,
         },
-      );
+        headers: {
+          Authorization: `Bearer ${process.env.DRAGON_API_TOKEN}`,
+        },
+      });
 
       workshopItems = response.data?.garages || [];
     } catch (error) {
