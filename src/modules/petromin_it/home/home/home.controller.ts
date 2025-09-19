@@ -28,7 +28,8 @@ export class HomeController {
     }
 
     return await this.homeService.getHomePageData(
-      req,
+      tenantUuId,
+      businessUnitUuId,
       isLoggedIn,
       customer_id,
       latitude,

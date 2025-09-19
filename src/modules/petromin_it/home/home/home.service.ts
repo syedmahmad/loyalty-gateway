@@ -21,7 +21,8 @@ export class HomeService {
    * Get home page data
    */
   async getHomePageData(
-    req: any,
+    tenantUuId,
+    businessUnitUuId,
     isLoggedIn: boolean,
     customer_id: string,
     latitude: string,
@@ -75,8 +76,8 @@ export class HomeService {
       try {
         const coupons = await this.couponsService.getCustomerCoupons(
           customer_id,
-          req.headers["x-tenant-id"],
-          req.headers["x-business-unit-id"],
+          tenantUuId,
+          businessUnitUuId,
         );
         couponsResponse = coupons.result || [];
       } catch (error) {
