@@ -22,17 +22,6 @@ export class HomeController {
     const tenantUuId = req.headers["x-tenant-id"];
     const businessUnitUuId = req.headers["x-business-unit-id"];
 
-    const tenantId = req["tenant_id"] as string;
-    const BUId = req["BU_id"] as string;
-    console.log(
-      "///////////////////",
-      tenantUuId,
-      businessUnitUuId,
-      tenantId,
-      BUId,
-      req["tenant_id"],
-      req["BU_id"],
-    );
     let isLoggedIn = false;
     if (tenantUuId && businessUnitUuId && customer_id) {
       isLoggedIn = true;
