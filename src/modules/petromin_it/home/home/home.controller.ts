@@ -2,10 +2,14 @@
 import { Controller, Get, Req, Query } from "@nestjs/common";
 import { HomeService } from "./home.service";
 import { HomePageResponseDto } from "../dto/home.dto";
+import { BusinessUnitService } from "src/modules/business_unit/business_unit/business_unit.service";
 
 @Controller("home")
 export class HomeController {
-  constructor(private readonly homeService: HomeService) {}
+  constructor(
+    private readonly homeService: HomeService,
+    private readonly service: BusinessUnitService,
+  ) {}
 
   /**
    * GET /home/:uuid?latitude=..&longitude=..
@@ -19,15 +23,19 @@ export class HomeController {
     @Query("count") count: number,
     @Query("customer_id") customer_id?: string,
   ): Promise<HomePageResponseDto> {
-    const tenantUuId = req.headers["x-tenant-id"];
-    const businessUnitUuId = req.headers["x-business-unit-id"];
+    let tenantUuId = req.headers["x-tenant-id"];
+    let businessUnitUuId = req.headers["x-business-unit-id"];
 
-    console.log(customer_id, tenantUuId, businessUnitUuId);
     let isLoggedIn = false;
+    let bu: any = undefined;
     if (tenantUuId && businessUnitUuId && customer_id) {
+      bu = await this.service.getSingleBusinessUnit(businessUnitUuId);
       isLoggedIn = true;
     }
-
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+    tenantUuId = bu?.tenant_id;
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+    businessUnitUuId = bu?.id;
     return await this.homeService.getHomePageData(
       tenantUuId,
       businessUnitUuId,

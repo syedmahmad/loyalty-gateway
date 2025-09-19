@@ -6,6 +6,7 @@ import { CustomerService } from "src/modules/petromin_it/customers/customer/cust
 import { TiersService } from "src/modules/petromin_it/tiers/tiers/tiers.service";
 import { CustomerProfileService } from "../profile/profile/profile.service";
 import { CouponsModule } from "../coupons/coupons.module";
+import { BusinessUnitService } from "src/modules/business_unit/business_unit/business_unit.service";
 
 @Module({
   imports: [CouponsModule],
@@ -16,6 +17,7 @@ import { CouponsModule } from "../coupons/coupons.module";
     CustomerService,
     TiersService,
     CustomerProfileService,
+    BusinessUnitService,
   ],
   exports: [HomeService],
 })

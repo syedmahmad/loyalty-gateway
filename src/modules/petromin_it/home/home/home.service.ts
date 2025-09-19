@@ -69,7 +69,7 @@ export class HomeService {
         error?.response?.data || error,
       );
     }
-    console.log(customer_id, tenantUuId, businessUnitUuId);
+
     // Fetch coupons
     let couponsResponse: any[] = [];
     if (isLoggedIn) {
