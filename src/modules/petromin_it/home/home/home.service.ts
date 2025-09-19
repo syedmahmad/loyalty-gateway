@@ -23,7 +23,7 @@ export class HomeService {
   async getHomePageData(
     req: any,
     isLoggedIn: boolean,
-    uuid: string,
+    customer_id: string,
     latitude: string,
     longitude: string,
     count: number = 5,
@@ -33,7 +33,8 @@ export class HomeService {
 
     if (isLoggedIn) {
       try {
-        const bannerResponse = await this.profileService.getProfile(uuid);
+        const bannerResponse =
+          await this.profileService.getProfile(customer_id);
         headerItem = bannerResponse.result || [];
         totalPoints = headerItem?.custom_customer_loyalty_points || 0;
       } catch (error) {
@@ -55,7 +56,7 @@ export class HomeService {
     if (isLoggedIn) {
       try {
         const coupons = await this.couponsService.getCustomerCoupons(
-          uuid,
+          customer_id,
           req["tenant_id"],
           req["BU_id"],
         );
