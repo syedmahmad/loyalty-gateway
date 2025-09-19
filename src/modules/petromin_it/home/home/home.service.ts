@@ -48,24 +48,6 @@ export class HomeService {
       console.error("Error fetching banners:", error);
     }
 
-    console.log("/////////////", customer_id, req["tenant_id"], req["BU_id"]);
-
-    // Fetch coupons
-    let couponsResponse: any[] = [];
-    if (isLoggedIn) {
-      try {
-        const coupons = await this.couponsService.getCustomerCoupons(
-          customer_id,
-          req["tenant_id"],
-          req["BU_id"],
-        );
-        couponsResponse = coupons.result || [];
-        console.log("/////////////", couponsResponse);
-      } catch (error) {
-        console.error("Error fetching coupons:", error);
-      }
-    }
-
     // Fetch workshops with dynamic lat/lng
     let workshopItems: any[] = [];
     try {
@@ -85,6 +67,25 @@ export class HomeService {
         "Error fetching workshops:",
         error?.response?.data || error,
       );
+    }
+    console.log("////////////////", workshopItems);
+
+    console.log("/////////////", customer_id, req["tenant_id"], req["BU_id"]);
+
+    // Fetch coupons
+    let couponsResponse: any[] = [];
+    if (isLoggedIn) {
+      try {
+        const coupons = await this.couponsService.getCustomerCoupons(
+          customer_id,
+          req["tenant_id"],
+          req["BU_id"],
+        );
+        couponsResponse = coupons.result || [];
+        console.log("/////////////", couponsResponse);
+      } catch (error) {
+        console.error("Error fetching coupons:", error);
+      }
     }
 
     return {
