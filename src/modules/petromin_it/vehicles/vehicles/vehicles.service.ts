@@ -63,4 +63,33 @@ export class VehiclesService {
       );
     }
   }
+
+  async getServiceList(tenantId, bUId, customerId) {
+    try {
+      const response = await axios.get(`/vehicles/service-list/${customerId}`, {
+        headers: {
+          "x-tenant-id": tenantId,
+          "x-business-unit-id": bUId,
+        },
+      });
+      return response.data;
+    } catch (error: any) {
+      console.error(
+        "Error while fetching vehicle service list:",
+        error?.response?.data || error.message
+      );
+
+      const errResponse = error?.response?.data;
+      throw new HttpException(
+        {
+          success: false,
+          message:
+            errResponse?.message || "Failed to fetch vehicle service list",
+          error: errResponse?.error || "Request Error",
+          statusCode: errResponse?.statusCode || 500,
+        },
+        errResponse?.statusCode || 500
+      );
+    }
+  }
 }

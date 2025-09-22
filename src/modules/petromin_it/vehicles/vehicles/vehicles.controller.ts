@@ -25,4 +25,18 @@ export class VehiclesController {
     const bUId = req["BU_id"] as string;
     return await this.service.addCustomerVehicle(tenantId, bUId, body);
   }
+
+  @Get("/service-list/:customerId")
+  async getServiceList(
+    @Req() req: Request,
+    @Param("customerId") customerId: string,
+  ) {
+    const tenantId = req["tenant_id"] as string;
+    const bUId = req["BU_id"] as string;
+    return await this.service.getServiceList(
+      tenantId,
+      bUId,
+      customerId,
+    );
+  }
 }
