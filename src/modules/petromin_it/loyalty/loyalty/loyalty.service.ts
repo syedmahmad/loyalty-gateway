@@ -15,13 +15,12 @@ export class LoyaltyService {
         { ...earnLoyaltyDto, tenantId, BUId },
         {
           headers: { "Content-Type": "application/json" },
-        }
+        },
       );
       return response.data;
     } catch (error: any) {
-      // eslint-disable-next-line
       const status: any = error.response?.status || 500;
-      // eslint-disable-next-line
+
       const message = error?.response?.data || "Unexpected error from Earn API";
       // Make sure HttpException is imported from @nestjs/common
       throw new (await import("@nestjs/common")).HttpException(message, status);
@@ -35,13 +34,12 @@ export class LoyaltyService {
         { ...burnLoyaltyDto, tenantId, BUId },
         {
           headers: { "Content-Type": "application/json" },
-        }
+        },
       );
       return response.data;
     } catch (error: any) {
-      // eslint-disable-next-line
       const status: any = error.response?.status || 500;
-      // eslint-disable-next-line
+
       const message = error?.response?.data || "Unexpected error from Earn API";
       // Make sure HttpException is imported from @nestjs/common
       throw new (await import("@nestjs/common")).HttpException(message, status);
@@ -51,7 +49,7 @@ export class LoyaltyService {
   async burnTransaction(
     burnTransactionDto: BurnTransactionDto,
     tenantId: string,
-    BUId: string
+    BUId: string,
   ) {
     try {
       const response = await axios.post(
@@ -59,7 +57,7 @@ export class LoyaltyService {
         { ...burnTransactionDto, tenantId, BUId },
         {
           headers: { "Content-Type": "application/json" },
-        }
+        },
       );
       return response.data;
     } catch (error) {
@@ -76,7 +74,7 @@ export class LoyaltyService {
     tenantId: string,
     BUId: string,
     page: number,
-    pageSize: number
+    pageSize: number,
   ) {
     try {
       const response = await axios.post(
@@ -88,7 +86,7 @@ export class LoyaltyService {
         },
         {
           headers: { "Content-Type": "application/json" },
-        }
+        },
       );
       return response.data;
     } catch (error) {
@@ -104,7 +102,7 @@ export class LoyaltyService {
     tenantId: string,
     BUId: string,
     page: number,
-    pageSize: number
+    pageSize: number,
   ) {
     try {
       const response = await axios.post(
@@ -116,7 +114,7 @@ export class LoyaltyService {
         },
         {
           headers: { "Content-Type": "application/json" },
-        }
+        },
       );
       return response.data;
     } catch (error) {
@@ -132,7 +130,7 @@ export class LoyaltyService {
     tenantId: string,
     BUId: string,
     page: number,
-    pageSize: number
+    pageSize: number,
   ) {
     try {
       const response = await axios.post(
@@ -144,7 +142,7 @@ export class LoyaltyService {
         },
         {
           headers: { "Content-Type": "application/json" },
-        }
+        },
       );
       return response.data;
     } catch (error) {
@@ -162,7 +160,7 @@ export class LoyaltyService {
         { ...syncTransactionsDto, tenantId, BUId },
         {
           headers: { "Content-Type": "application/json" },
-        }
+        },
       );
       return response.data;
     } catch (error: any) {
