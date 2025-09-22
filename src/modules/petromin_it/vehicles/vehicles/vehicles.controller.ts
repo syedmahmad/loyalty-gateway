@@ -1,5 +1,6 @@
-import { Controller, Get, Param, Req } from "@nestjs/common";
+import { Body, Controller, Get, Param, Post, Req } from "@nestjs/common";
 import { VehiclesService } from "./vehicles.service";
+import { CreateVehicleDto } from "../dto/create-vehicle.dto";
 
 @Controller("vehicles")
 export class VehiclesController {
@@ -13,5 +14,15 @@ export class VehiclesController {
     const tenantId = req["tenant_id"] as string;
     const bUId = req["BU_id"] as string;
     return await this.service.getCustomerVehicle(customerId, tenantId, bUId);
+  }
+
+  @Post("add")
+  async addCustomerVehicle(
+    @Req() req: Request,
+    @Body() body: CreateVehicleDto
+  ) {
+    const tenantId = req["tenant_id"] as string;
+    const bUId = req["BU_id"] as string;
+    return await this.service.addCustomerVehicle(tenantId, bUId, body);
   }
 }

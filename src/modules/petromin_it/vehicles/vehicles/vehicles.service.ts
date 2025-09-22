@@ -36,4 +36,31 @@ export class VehiclesService {
       );
     }
   }
+
+  async addCustomerVehicle(tenantId, bUId, body) {
+    try {
+      const response = await axios.post(`/vehicles/add`, {
+        ...body,
+        tenantId,
+        bUId,
+      });
+      return response.data;
+    } catch (error: any) {
+      console.error(
+        "Error while adding customers vehicles:",
+        error?.response?.data || error.message
+      );
+
+      const errResponse = error?.response?.data;
+      throw new HttpException(
+        {
+          success: false,
+          message: errResponse?.message || "Failed to add customers vehicle",
+          error: errResponse?.error || "Request Error",
+          statusCode: errResponse?.statusCode || 500,
+        },
+        errResponse?.statusCode || 500
+      );
+    }
+  }
 }
