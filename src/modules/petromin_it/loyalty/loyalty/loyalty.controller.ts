@@ -1,4 +1,17 @@
-import { Body, Controller, Get, Param, Post, Query, Req } from "@nestjs/common";
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+/* eslint-disable @typescript-eslint/no-unsafe-call */
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Query,
+  Req,
+  UnauthorizedException,
+} from "@nestjs/common";
+import * as jwt from "jsonwebtoken";
 import { LoyaltyService } from "./loyalty.service";
 import { EarnLoyaltyDto } from "../dto/earn-loyalty.dto";
 import { BurnLoyaltyDto } from "src/modules/petromin_it/loyalty/dto/burn-loyalty.dto";
@@ -26,14 +39,14 @@ export class LoyaltyController {
   @Post("/transaction/burn")
   async burnTransaction(
     @Req() req: Request,
-    @Body() burnTransactionDto: BurnTransactionDto
+    @Body() burnTransactionDto: BurnTransactionDto,
   ) {
     const tenantId = req["tenant_id"] as string;
     const BUId = req["BU_id"] as string;
     return this.loyaltyService.burnTransaction(
       burnTransactionDto,
       tenantId,
-      BUId
+      BUId,
     );
   }
 
@@ -42,7 +55,7 @@ export class LoyaltyController {
     @Req() req: Request,
     @Param("customerId") customerId: string,
     @Query("page") page: number,
-    @Query("pageSize") pageSize: number
+    @Query("pageSize") pageSize: number,
   ) {
     const tenantId = req["tenant_id"] as string;
     const BUId = req["BU_id"] as string;
@@ -51,7 +64,7 @@ export class LoyaltyController {
       tenantId,
       BUId,
       page,
-      pageSize
+      pageSize,
     );
   }
 
@@ -60,7 +73,7 @@ export class LoyaltyController {
     @Req() req: Request,
     @Param("customerId") customerId: string,
     @Query("page") page: number,
-    @Query("pageSize") pageSize: number
+    @Query("pageSize") pageSize: number,
   ) {
     const tenantId = req["tenant_id"] as string;
     const BUId = req["BU_id"] as string;
@@ -69,7 +82,7 @@ export class LoyaltyController {
       tenantId,
       BUId,
       page,
-      pageSize
+      pageSize,
     );
   }
 
@@ -78,7 +91,7 @@ export class LoyaltyController {
     @Req() req: Request,
     @Param("customerId") customerId: string,
     @Query("page") page: number,
-    @Query("pageSize") pageSize: number
+    @Query("pageSize") pageSize: number,
   ) {
     const tenantId = req["tenant_id"] as string;
     const BUId = req["BU_id"] as string;
@@ -87,21 +100,37 @@ export class LoyaltyController {
       tenantId,
       BUId,
       page,
-      pageSize
+      pageSize,
     );
   }
 
   @Post("sync/transactions")
   async syncTransactions(
     @Req() req: Request,
-    @Body() syncTransactionsDto: any
+    @Body() syncTransactionsDto: SyncTransactionsDto,
   ) {
-    const tenantId = req["tenant_id"] as string;
-    const BUId = req["BU_id"] as string;
-    return this.loyaltyService.syncTransactions(
-      syncTransactionsDto,
-      tenantId,
-      BUId
-    );
+    const authHeader = req.headers["authorization"];
+
+    if (!authHeader) {
+      throw new UnauthorizedException("Missing Authorization header");
+    }
+
+    const token = authHeader.split(" ")[1];
+    try {
+      const decoded: any = jwt.decode(token);
+      if (!decoded || !decoded.name || decoded.name !== "Rusty") {
+        throw new UnauthorizedException("Invalid token in payload");
+      }
+      const tenantId = decoded.tenant_id;
+      const BUId = decoded.BU_id;
+
+      return this.loyaltyService.syncTransactions(
+        syncTransactionsDto,
+        tenantId,
+        BUId,
+      );
+    } catch {
+      throw new UnauthorizedException("Invalid or expired token");
+    }
   }
 }
