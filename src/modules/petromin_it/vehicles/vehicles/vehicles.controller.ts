@@ -9,7 +9,7 @@ export class VehiclesController {
   @Get("/:customerId")
   async getCustomerVehicle(
     @Req() req: Request,
-    @Param("customerId") customerId: string
+    @Param("customerId") customerId: string,
   ) {
     const tenantId = req["tenant_id"] as string;
     const bUId = req["BU_id"] as string;
@@ -19,7 +19,7 @@ export class VehiclesController {
   @Post("add")
   async addCustomerVehicle(
     @Req() req: Request,
-    @Body() body: CreateVehicleDto
+    @Body() body: CreateVehicleDto,
   ) {
     const tenantId = req["tenant_id"] as string;
     const bUId = req["BU_id"] as string;
@@ -33,10 +33,6 @@ export class VehiclesController {
   ) {
     const tenantId = req["tenant_id"] as string;
     const bUId = req["BU_id"] as string;
-    return await this.service.getServiceList(
-      tenantId,
-      bUId,
-      customerId,
-    );
+    return await this.service.getServiceList(tenantId, bUId, customerId);
   }
 }

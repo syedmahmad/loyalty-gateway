@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
-/* eslint-disable @typescript-eslint/no-unused-vars */
-/* eslint-disable @typescript-eslint/no-unsafe-call */
+
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { HttpException, Injectable } from "@nestjs/common";
 import axios from "axios";
@@ -21,7 +20,7 @@ export class VehiclesService {
     } catch (error: any) {
       console.error(
         "Error while fetching customers vehicles:",
-        error?.response?.data || error.message
+        error?.response?.data || error.message,
       );
 
       const errResponse = error?.response?.data;
@@ -32,7 +31,7 @@ export class VehiclesService {
           error: errResponse?.error || "Request Error",
           statusCode: errResponse?.statusCode || 500,
         },
-        errResponse?.statusCode || 500
+        errResponse?.statusCode || 500,
       );
     }
   }
@@ -48,7 +47,7 @@ export class VehiclesService {
     } catch (error: any) {
       console.error(
         "Error while adding customers vehicles:",
-        error?.response?.data || error.message
+        error?.response?.data || error.message,
       );
 
       const errResponse = error?.response?.data;
@@ -59,7 +58,7 @@ export class VehiclesService {
           error: errResponse?.error || "Request Error",
           statusCode: errResponse?.statusCode || 500,
         },
-        errResponse?.statusCode || 500
+        errResponse?.statusCode || 500,
       );
     }
   }
@@ -76,7 +75,7 @@ export class VehiclesService {
     } catch (error: any) {
       console.error(
         "Error while fetching vehicle service list:",
-        error?.response?.data || error.message
+        error?.response?.data || error.message,
       );
 
       const errResponse = error?.response?.data;
@@ -88,7 +87,7 @@ export class VehiclesService {
           error: errResponse?.error || "Request Error",
           statusCode: errResponse?.statusCode || 500,
         },
-        errResponse?.statusCode || 500
+        errResponse?.statusCode || 500,
       );
     }
   }
