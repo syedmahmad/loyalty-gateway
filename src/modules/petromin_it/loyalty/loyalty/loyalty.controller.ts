@@ -106,15 +106,7 @@ export class LoyaltyController {
   @Post("sync/transactions")
   async syncTransactions(
     @Req() req: Request,
-<<<<<<< Updated upstream
-    @Body() syncTransactionsDto: SyncTransactionsDto,
-=======
-<<<<<<< Updated upstream
-    @Body() syncTransactionsDto: any
-=======
     @Body() syncTransactionsDto: any,
->>>>>>> Stashed changes
->>>>>>> Stashed changes
   ) {
     const authHeader = req.headers["authorization"];
 
