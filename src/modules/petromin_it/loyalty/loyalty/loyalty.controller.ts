@@ -120,14 +120,8 @@ export class LoyaltyController {
       if (!decoded || !decoded.name || decoded.name !== "Rusty") {
         throw new UnauthorizedException("Invalid token in payload");
       }
-      const tenantId = decoded.tenant_id;
-      const BUId = decoded.BU_id;
 
-      return this.loyaltyService.syncTransactions(
-        syncTransactionsDto,
-        tenantId,
-        BUId,
-      );
+      return this.loyaltyService.syncTransactions(syncTransactionsDto, token);
     } catch {
       throw new UnauthorizedException("Invalid or expired token");
     }
