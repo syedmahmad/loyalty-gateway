@@ -173,4 +173,21 @@ export class LoyaltyService {
       throw new (await import("@nestjs/common")).HttpException(message, status);
     }
   }
+
+  async getLatestTimeStamp(token: string) {
+    try {
+      const response = await axios.get("/datamart/timestamp", {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      return response.data;
+    } catch (error: any) {
+      const status: any = error.response?.status || 500;
+      const message =
+        error?.response?.data || "Unexpected error from sync transactions API";
+      throw new (await import("@nestjs/common")).HttpException(message, status);
+    }
+  }
 }
