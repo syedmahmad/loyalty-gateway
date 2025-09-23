@@ -126,4 +126,25 @@ export class LoyaltyController {
       throw new UnauthorizedException("Invalid or expired token");
     }
   }
+
+  @Get("sync/timestamp")
+  async getLatestTimeStamp(@Req() req: Request) {
+    const authHeader = req.headers["authorization"];
+
+    if (!authHeader) {
+      throw new UnauthorizedException("Missing Authorization header");
+    }
+
+    const token = authHeader.split(" ")[1];
+    try {
+      const decoded: any = jwt.decode(token);
+      if (!decoded || !decoded.name || decoded.name !== "Rusty") {
+        throw new UnauthorizedException("Invalid token in payload");
+      }
+
+      return this.loyaltyService.getLatestTimeStamp(token);
+    } catch {
+      throw new UnauthorizedException("Invalid or expired token");
+    }
+  }
 }
