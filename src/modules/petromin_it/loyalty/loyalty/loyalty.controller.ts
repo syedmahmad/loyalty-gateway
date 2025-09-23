@@ -16,7 +16,6 @@ import { LoyaltyService } from "./loyalty.service";
 import { EarnLoyaltyDto } from "../dto/earn-loyalty.dto";
 import { BurnLoyaltyDto } from "src/modules/petromin_it/loyalty/dto/burn-loyalty.dto";
 import { BurnTransactionDto } from "../dto/burn-transaction.dto";
-import { SyncTransactionsDto } from "../dto/sync-transactions.dto";
 
 @Controller(["loyalty"])
 export class LoyaltyController {
@@ -107,7 +106,15 @@ export class LoyaltyController {
   @Post("sync/transactions")
   async syncTransactions(
     @Req() req: Request,
+<<<<<<< Updated upstream
     @Body() syncTransactionsDto: SyncTransactionsDto,
+=======
+<<<<<<< Updated upstream
+    @Body() syncTransactionsDto: any
+=======
+    @Body() syncTransactionsDto: any,
+>>>>>>> Stashed changes
+>>>>>>> Stashed changes
   ) {
     const authHeader = req.headers["authorization"];
 
