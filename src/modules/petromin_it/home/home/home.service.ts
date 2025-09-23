@@ -59,7 +59,7 @@ export class HomeService {
           nearestCount: count,
         },
         headers: {
-          Authorization: `Bearer ${process.env.DRAGON_WORKSHOPS_API_TOKEN}`,
+          "x-auth-key": process.env.DRAGON_WORKSHOPS_AUTH_KEY,
         },
       });
       workshopItems = response.data?.garages || [];
