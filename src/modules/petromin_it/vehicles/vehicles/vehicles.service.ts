@@ -91,4 +91,29 @@ export class VehiclesService {
       );
     }
   }
+
+  async deleteCustomerVehicle(vehicleId, customerId) {
+    try {
+      const response = await axios.delete(
+        `/vehicles/${vehicleId}/${customerId}`,
+      );
+      return response.data;
+    } catch (error: any) {
+      console.error(
+        "Error while deleting customers vehicle:",
+        error?.response?.data || error.message,
+      );
+
+      const errResponse = error?.response?.data;
+      throw new HttpException(
+        {
+          success: false,
+          message: errResponse?.message || "Failed to delete customers vehicle",
+          error: errResponse?.error || "Request Error",
+          statusCode: errResponse?.statusCode || 500,
+        },
+        errResponse?.statusCode || 500,
+      );
+    }
+  }
 }
