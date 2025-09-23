@@ -153,13 +153,16 @@ export class LoyaltyService {
     }
   }
 
-  async syncTransactions(syncTransactionsDto, tenantId: string, BUId: string) {
+  async syncTransactions(syncTransactionsDto, token: string) {
     try {
       const response = await axios.post(
-        "/customers/sync-transactions",
-        { ...syncTransactionsDto, tenantId, BUId },
+        "/datamart/bulk-create",
+        { ...syncTransactionsDto },
         {
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
         },
       );
       return response.data;
