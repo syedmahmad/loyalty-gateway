@@ -70,6 +70,8 @@ export class HomeService {
       );
     }
 
+    console.log("workshops///////////", workshopItems);
+
     // Fetch coupons
     let couponsResponse: any[] = [];
     if (isLoggedIn) {
@@ -129,7 +131,7 @@ export class HomeService {
           nearestCount: count,
         },
         headers: {
-          Authorization: `Bearer ${process.env.DRAGON_API_TOKEN}`,
+          "x-auth-key": process.env.DRAGON_WORKSHOPS_AUTH_KEY,
         },
       });
 
