@@ -16,7 +16,7 @@ export class HeaderSectionDto {
   customer: object;
 
   @IsArray()
-  notifications: any[];
+  notifications: any;
 }
 
 /**
