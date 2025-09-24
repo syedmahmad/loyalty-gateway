@@ -92,7 +92,10 @@ export class HomeService {
         {
           id: "header",
           customer: customerData,
-          notifications: [],
+          notifications: {
+            count: 0,
+            items: [],
+          },
         },
         {
           id: "banner",
