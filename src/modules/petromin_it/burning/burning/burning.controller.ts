@@ -1,6 +1,16 @@
 // burning.controller.ts
-import { Body, Controller, Post } from "@nestjs/common";
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+/* eslint-disable @typescript-eslint/no-unsafe-call */
+import {
+  Body,
+  Controller,
+  Post,
+  Req,
+  UnauthorizedException,
+} from "@nestjs/common";
 import { BurningService } from "./burning.service";
+import * as jwt from "jsonwebtoken";
 import {
   BurnTransactionDto,
   ConfirmBurnDto,
@@ -15,7 +25,19 @@ export class BurningController {
    * POST /burning/getCustomerData
    */
   @Post("getCustomerData")
-  async getCustomerData(@Body() body: GetCustomerDataDto) {
+  async getCustomerData(@Req() req: Request, @Body() body: GetCustomerDataDto) {
+    const authHeader = req.headers["authorization"];
+
+    if (!authHeader) {
+      throw new UnauthorizedException("Missing Authorization header");
+    }
+
+    const token = authHeader.split(" ")[1];
+
+    const decoded: any = jwt.decode(token);
+    if (!decoded || !decoded.name || decoded.name !== "Rusty") {
+      throw new UnauthorizedException("Invalid token in payload");
+    }
     return await this.burningService.getCustomerData(body);
   }
 
@@ -23,7 +45,19 @@ export class BurningController {
    * POST /burning/request-transaction
    */
   @Post("request-transaction")
-  async burnTransaction(@Body() body: BurnTransactionDto) {
+  async burnTransaction(@Req() req: Request, @Body() body: BurnTransactionDto) {
+    const authHeader = req.headers["authorization"];
+
+    if (!authHeader) {
+      throw new UnauthorizedException("Missing Authorization header");
+    }
+
+    const token = authHeader.split(" ")[1];
+
+    const decoded: any = jwt.decode(token);
+    if (!decoded || !decoded.name || decoded.name !== "Rusty") {
+      throw new UnauthorizedException("Invalid token in payload");
+    }
     return await this.burningService.burnTransaction(body);
   }
 
@@ -31,7 +65,19 @@ export class BurningController {
    * POST /burning/confirm-transaction
    */
   @Post("confirm-transaction")
-  async confirmBurn(@Body() body: ConfirmBurnDto) {
+  async confirmBurn(@Req() req: Request, @Body() body: ConfirmBurnDto) {
+    const authHeader = req.headers["authorization"];
+
+    if (!authHeader) {
+      throw new UnauthorizedException("Missing Authorization header");
+    }
+
+    const token = authHeader.split(" ")[1];
+
+    const decoded: any = jwt.decode(token);
+    if (!decoded || !decoded.name || decoded.name !== "Rusty") {
+      throw new UnauthorizedException("Invalid token in payload");
+    }
     return await this.burningService.confirmBurnTransaction(body);
   }
 }

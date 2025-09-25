@@ -33,6 +33,7 @@ import { BurningModule } from "./modules/petromin_it/burning/burning.module";
 import { HomeModule } from "./modules/petromin_it/home/home.module";
 import { VehicleModule } from "src/modules/petromin_it/vehicles/vehicles.module";
 import { PreferencesModule } from "./modules/petromin_it/preferences/preferences.module";
+import { NotificationsModule } from "./modules/petromin_it/notifications/notifications.module";
 
 @Module({
   imports: [
@@ -89,6 +90,7 @@ import { PreferencesModule } from "./modules/petromin_it/preferences/preferences
     HomeModule,
     VehicleModule,
     PreferencesModule,
+    NotificationsModule,
   ],
   controllers: [AppController, QrCodesController],
   providers: [
