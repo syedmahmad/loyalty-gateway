@@ -176,7 +176,7 @@ export class LoyaltyService {
 
   async getLatestTimeStamp(token: string) {
     try {
-      const response = await axios.get("/datamart/timestamp", {
+      const response = await axios.get("/resty-invoices/latest-timestamp", {
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
