@@ -156,7 +156,7 @@ export class LoyaltyService {
   async syncTransactions(syncTransactionsDto, token: string) {
     try {
       const response = await axios.post(
-        "/datamart/bulk-create",
+        "resty-invoices/datamart/bulk-create",
         { ...syncTransactionsDto },
         {
           headers: {
