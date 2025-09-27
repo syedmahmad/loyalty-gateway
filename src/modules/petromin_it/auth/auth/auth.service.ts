@@ -59,4 +59,28 @@ export class AuthService {
       );
     }
   }
+
+  async selectProfile(selected_customer: string, phone_number: string) {
+    try {
+      const response = await axios.post("/auth/select-profile", {
+        selected_customer,
+        phone_number,
+      });
+
+      return response.data;
+    } catch (error: unknown) {
+      if (error instanceof AxiosError) {
+        const data = error.response?.data as { message?: string };
+        console.error(
+          "Error selecting profile:",
+          data?.message ?? error.message,
+        );
+        // Instead of throwing a generic Error, throw a NestJS HttpException to propagate the actual error message and status code to the client (e.g., Postman)
+        throw new HttpException(
+          data?.message || "Failed to select profile",
+          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR,
+        );
+      }
+    }
+  }
 }

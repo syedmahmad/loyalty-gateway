@@ -18,4 +18,14 @@ export class AuthController {
   async verifyOtp(@Body() body: VerifyOtpDto) {
     return this.authService.verifyOtp(body);
   }
+
+  @Post("select-profile")
+  async selectProfile(
+    @Body() body: { selected_customer: string; phone_number: string },
+  ) {
+    return await this.authService.selectProfile(
+      body.selected_customer,
+      body.phone_number,
+    );
+  }
 }
