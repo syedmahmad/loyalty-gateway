@@ -21,11 +21,11 @@ export class AuthController {
 
   @Post("select-profile")
   async selectProfile(
-    @Body() body: { selected_customer: string; phone_number: string },
+    @Body() body: { selected_customer: string; mobileNumber: string },
   ) {
     return await this.authService.selectProfile(
       body.selected_customer,
-      body.phone_number,
+      body.mobileNumber,
     );
   }
 }

@@ -38,10 +38,11 @@ export class VehiclesService {
 
   async addCustomerVehicle(tenantId, bUId, body) {
     try {
-      const response = await axios.post(`/vehicles/add`, {
-        ...body,
-        tenantId,
-        bUId,
+      const response = await axios.post(`/vehicles/manage`, body, {
+        headers: {
+          "x-tenant-id": tenantId,
+          "x-business-unit-id": bUId,
+        },
       });
       return response.data;
     } catch (error: any) {

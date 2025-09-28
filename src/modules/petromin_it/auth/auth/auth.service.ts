@@ -60,11 +60,11 @@ export class AuthService {
     }
   }
 
-  async selectProfile(selected_customer: string, phone_number: string) {
+  async selectProfile(selected_customer: string, mobileNumber: string) {
     try {
       const response = await axios.post("/auth/select-profile", {
         selected_customer,
-        phone_number,
+        mobileNumber,
       });
 
       return response.data;
