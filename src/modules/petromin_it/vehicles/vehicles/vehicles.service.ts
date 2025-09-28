@@ -93,10 +93,18 @@ export class VehiclesService {
     }
   }
 
-  async deleteCustomerVehicle(vehicleId, customerId) {
+  async deleteCustomerVehicle(tenantId, bUId, body: any) {
+    const { customer_id, plate_no } = body;
     try {
-      const response = await axios.delete(
-        `/vehicles/${vehicleId}/${customerId}`,
+      const response = await axios.post(
+        `/vehicles/${plate_no}/${customer_id}`,
+        body,
+        {
+          headers: {
+            "x-tenant-id": tenantId,
+            "x-business-unit-id": bUId,
+          },
+        },
       );
       return response.data;
     } catch (error: any) {
