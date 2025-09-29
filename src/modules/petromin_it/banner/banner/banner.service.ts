@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unsafe-call */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 // The imports themselves are correct:
 import { Injectable, HttpException, HttpStatus } from "@nestjs/common";
@@ -5,31 +7,24 @@ import axios, { AxiosError } from "axios";
 
 @Injectable()
 export class BannerService {
-  async getBanners() {
-    const cmsUrl = process.env.CMS_BASE_URL;
+  async getBanners(languageCode: string) {
+    const cmsUrl = `${process.env.CMS_BASE_URL}&langcode=${languageCode}`;
     const assetBase = process.env.CMS_ASSETS_URL;
     try {
       const response = await axios.get(cmsUrl);
+
       const data = response?.data?.data ?? [];
-
-      const imageKeys = [
-        "DesktopImage",
-        "DesktopImageAr",
-        "MobileImage",
-        "MobileImageAr",
-      ];
-
+      // Map the API's image keys to the output keys and append assetBase
       const transformed = data.map((item: any) => {
-        imageKeys.forEach((key) => {
-          if (
-            item[key] &&
-            typeof item[key] === "string" &&
-            !/^https?:\/\//i.test(item[key])
-          ) {
-            item[key] = `${assetBase}/${item[key]}`;
-          }
-        });
-        return item;
+        return {
+          ...item,
+          desktop_image: item.desktop_image
+            ? `${assetBase}/${item.desktop_image}`
+            : null,
+          mobile_image: item.mobile_image
+            ? `${assetBase}/${item.mobile_image}`
+            : null,
+        };
       });
 
       return {

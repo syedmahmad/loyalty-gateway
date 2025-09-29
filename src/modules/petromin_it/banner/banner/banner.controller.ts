@@ -1,4 +1,4 @@
-import { Controller, Get, Query } from "@nestjs/common";
+import { Controller, Get, Param } from "@nestjs/common";
 import { BannerService } from "./banner.service";
 
 @Controller("banner")
@@ -7,7 +7,7 @@ export class BannerController {
 
   // GET /banner?filter=Dragon&page=Homepage
   @Get("")
-  async getBanners() {
-    return this.bannerService.getBanners();
+  async getBanners(@Param("language_code") languageCode: string) {
+    return this.bannerService.getBanners(languageCode);
   }
 }

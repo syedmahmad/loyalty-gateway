@@ -45,7 +45,7 @@ export class HomeService {
     // Fetch banners
     let bannerItems: any[] = [];
     try {
-      const bannerResponse = await this.bannerService.getBanners();
+      const bannerResponse = await this.bannerService.getBanners("en");
       bannerItems = bannerResponse.result || [];
     } catch (error) {
       console.error("Error fetching banners:", error);
@@ -126,6 +126,10 @@ export class HomeService {
         },
         {
           id: "protect_car",
+          items: [],
+        },
+        {
+          id: "services",
           items: [],
         },
         {
