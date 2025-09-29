@@ -7,7 +7,7 @@ import axios, { AxiosError } from "axios";
 
 @Injectable()
 export class BannerService {
-  async getBanners(languageCode: string) {
+  async getBanners(languageCode: string = "en") {
     const cmsUrl = `${process.env.CMS_BASE_URL}&langcode=${languageCode}`;
     const assetBase = process.env.CMS_ASSETS_URL;
     try {
