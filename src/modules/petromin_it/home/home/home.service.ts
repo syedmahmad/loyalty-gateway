@@ -8,6 +8,7 @@ import { CustomerProfileService } from "../../profile/profile/profile.service";
 import { CouponsService } from "../../coupons/coupons/coupons.service";
 import axios from "axios";
 import { NotificationService } from "../../notifications/notifications/notification.service";
+import { VehiclesService } from "../../vehicles/vehicles/vehicles.service";
 
 @Injectable()
 export class HomeService {
@@ -17,6 +18,7 @@ export class HomeService {
     private readonly profileService: CustomerProfileService,
     private readonly couponsService: CouponsService,
     private readonly notificationService: NotificationService,
+    private readonly vehicleService: VehiclesService,
   ) {}
 
   /**
@@ -106,6 +108,20 @@ export class HomeService {
       }
     }
 
+    // Fetch Vehicles Data
+    let vehiclesItems: any[] = [];
+    if (isLoggedIn) {
+      try {
+        const vehicleRes = await this.vehicleService.getCustomerVehicle(
+          customer_id,
+          tenantUuId,
+          businessUnitUuId,
+        );
+        vehiclesItems = vehicleRes?.result?.vehicles || [];
+      } catch (error) {
+        console.error("Error fetching vehicles:", error);
+      }
+    }
     return {
       sections: [
         {
@@ -122,7 +138,7 @@ export class HomeService {
         },
         {
           id: "vehicle_info",
-          items: [],
+          items: vehiclesItems,
         },
         {
           id: "protect_car",
