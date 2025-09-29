@@ -7,6 +7,7 @@ import { CustomerService } from "src/modules/petromin_it/customers/customer/cust
 import { CustomerProfileService } from "../../profile/profile/profile.service";
 import { CouponsService } from "../../coupons/coupons/coupons.service";
 import axios from "axios";
+import { NotificationService } from "../../notifications/notifications/notification.service";
 
 @Injectable()
 export class HomeService {
@@ -15,6 +16,7 @@ export class HomeService {
     private readonly customerService: CustomerService,
     private readonly profileService: CustomerProfileService,
     private readonly couponsService: CouponsService,
+    private readonly notificationService: NotificationService,
   ) {}
 
   /**
@@ -70,8 +72,6 @@ export class HomeService {
       );
     }
 
-    console.log("workshops///////////", workshopItems);
-
     // Fetch coupons
     let couponsResponse: any[] = [];
     if (isLoggedIn) {
@@ -87,14 +87,33 @@ export class HomeService {
       }
     }
 
+    // ✅ Fetch notifications
+    let notificationCount = 0;
+    let notificationItems: any[] = [];
+    if (isLoggedIn) {
+      try {
+        const notificationsRes =
+          await this.notificationService.getUserNotifications(
+            customer_id,
+            1, // default page
+            10, // default offset
+            "en", // default language_code, or pass from request
+          );
+        notificationCount = notificationsRes?.data?.unread_count || 0;
+        notificationItems = notificationsRes?.data?.notifications || [];
+      } catch (error) {
+        console.error("Error fetching notifications:", error);
+      }
+    }
+
     return {
       sections: [
         {
           id: "header",
           customer: customerData,
           notifications: {
-            count: 0,
-            items: [],
+            count: notificationCount,
+            items: notificationItems,
           },
         },
         {

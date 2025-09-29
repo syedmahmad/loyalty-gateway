@@ -61,4 +61,60 @@ export class NotificationService {
       );
     }
   }
+
+  /**
+   * ✅ Fetch user notifications with pagination and unread count
+   */
+  async getUserNotifications(
+    customer_id: string,
+    page = 1,
+    offset = 10,
+    language_code?: string,
+  ) {
+    try {
+      const response = await axios.get(`/notifications`, {
+        params: { customer_id, page, offset, language_code },
+      });
+      return response.data;
+    } catch (error: unknown) {
+      if (error instanceof AxiosError) {
+        const data = error.response?.data as { message?: string };
+        console.error(
+          "Error fetching notifications:",
+          data?.message ?? error.message,
+        );
+        throw new HttpException(
+          data?.message || "Failed to fetch notifications",
+          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR,
+        );
+      }
+      throw new Error("Unknown error occurred while fetching notifications");
+    }
+  }
+
+  /**
+   * ✅ Mark a notification as read
+   */
+  async markNotificationAsRead(customer_id: string, notification_id: string) {
+    try {
+      const response = await axios.patch(`/notifications/mark-read`, {
+        customer_id,
+        notification_id,
+      });
+      return response.data;
+    } catch (error: unknown) {
+      if (error instanceof AxiosError) {
+        const data = error.response?.data as { message?: string };
+        console.error(
+          "Error marking notification as read:",
+          data?.message ?? error.message,
+        );
+        throw new HttpException(
+          data?.message || "Failed to mark notification as read",
+          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR,
+        );
+      }
+      throw new Error("Unknown error occurred while marking notification read");
+    }
+  }
 }
