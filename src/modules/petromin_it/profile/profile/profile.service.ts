@@ -11,9 +11,11 @@ export class CustomerProfileService {
 
   constructor() {}
 
-  async getProfile(customerUuid: string) {
+  async getProfile(customerUuid: string, language_code: string = "en") {
     try {
-      const res = await axios.get(`${this.baseUrl}/${customerUuid}/profile`);
+      const res = await axios.get(
+        `${this.baseUrl}/${customerUuid}/profile?language_code=${language_code}`,
+      );
       return res.data;
     } catch (error) {
       throw new HttpException(

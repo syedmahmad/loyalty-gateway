@@ -6,8 +6,12 @@ import axios from "axios";
 export class RuleService {
   constructor() {}
 
-  async getEventBasedRule(tenantId: string, businessUnitId: string) {
-    const url = `/rules/event-based/${tenantId}/${businessUnitId}`;
+  async getEventBasedRule(
+    tenantId: string,
+    businessUnitId: string,
+    language_code: string = "en",
+  ) {
+    const url = `/rules/event-based/${tenantId}/${businessUnitId}?language_code=${language_code}`;
 
     try {
       const response = await axios.get(url);

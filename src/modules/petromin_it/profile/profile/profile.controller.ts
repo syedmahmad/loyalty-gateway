@@ -1,5 +1,5 @@
 // profile.controller.ts
-import { Body, Controller, Get, Param, Put, Post } from "@nestjs/common";
+import { Body, Controller, Get, Param, Put, Post, Query } from "@nestjs/common";
 import { CustomerProfileService } from "./profile.service";
 import {
   ReferByDto,
@@ -14,8 +14,11 @@ export class CustomerProfileController {
   ) {}
 
   @Get(":uuid")
-  getProfile(@Param("uuid") uuid: string) {
-    return this.customerProfileService.getProfile(uuid);
+  getProfile(
+    @Param("uuid") uuid: string,
+    @Query("language_code") language_code: string,
+  ) {
+    return this.customerProfileService.getProfile(uuid, language_code);
   }
 
   @Put(":uuid")

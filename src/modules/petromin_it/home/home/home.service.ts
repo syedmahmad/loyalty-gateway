@@ -53,7 +53,7 @@ export class HomeService {
       console.error("Error fetching banners:", error);
     }
 
-    // Fetch workshops with dynamic lat/lng
+    // Fetch workshops
     let workshopItems: any[] = [];
     try {
       const response = await axios.get(process.env.DRAGON_WORKSHOPS_URL, {
@@ -122,6 +122,21 @@ export class HomeService {
         console.error("Error fetching vehicles:", error);
       }
     }
+
+    // ✅ Fetch FAQ Section
+    let faqItems: any[] = [];
+    try {
+      const faqRes = await axios.get(
+        "https://cmsapidev.gogomotor.com/api/v1/faq",
+        {
+          params: { langcode: "en" }, // you could also pass dynamic language_code here
+        },
+      );
+      faqItems = faqRes.data?.data || [];
+    } catch (error) {
+      console.error("Error fetching FAQ:", error?.response?.data || error);
+    }
+
     return {
       sections: [
         {
@@ -155,6 +170,10 @@ export class HomeService {
         {
           id: "workshops",
           items: workshopItems,
+        },
+        {
+          id: "faq",
+          items: faqItems,
         },
       ],
     };
