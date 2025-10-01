@@ -6,6 +6,7 @@ import {
   IsUUID,
   IsInt,
   Min,
+  Matches,
 } from "class-validator";
 
 /**
@@ -21,6 +22,13 @@ export class GetCustomerDataDto {
   @IsNotEmpty({ message: "Phone number is required" })
   @IsString({ message: "Phone number must be a string" })
   customer_phone_number: string;
+
+  @IsOptional()
+  @IsString()
+  @Matches(/^(en|ar)$/, {
+    message: "language_code must be either 'en' or 'ar'",
+  })
+  language_code: "en" | "ar" = "en";
 }
 
 export class BurnTransactionDto {
