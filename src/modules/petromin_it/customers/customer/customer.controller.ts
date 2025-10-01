@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
@@ -28,6 +29,11 @@ export class CustomerController {
 
   @Post("/sync")
   async syc(@Req() req: Request, @Body() dto: BulkCreateCustomerDto) {
+    if (dto.customers.length > 200) {
+      throw new BadRequestException(
+        "A maximum of 200 records can be synced at one time. Please reduce the number of records and try again.",
+      );
+    }
     const tenant: string = req["tenant"];
     const mapper = new TenantMapper(tenant);
     const mappedPayload = mapper.createCustomer(dto);

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-call */
 import { Type } from "class-transformer";
 import {
   IsString,
@@ -42,6 +41,14 @@ export class CreateCustomerDto {
 
   @IsString()
   city: string;
+
+  @IsString()
+  @IsOptional()
+  country: string;
+
+  @IsString()
+  @IsOptional()
+  image_url: string;
 
   @IsString()
   address: string;

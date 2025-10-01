@@ -36,12 +36,23 @@ import { PreferencesModule } from "./modules/petromin_it/preferences/preferences
 import { NotificationsModule } from "./modules/petromin_it/notifications/notifications.module";
 
 @Module({
+  /**
+   * Throttling and Rate Limiting Configuration:
+   *
+   * The API uses the @nestjs/throttler module to apply global rate limiting.
+   *
+   * - Each client (by default, per IP address) is allowed a maximum of 30 requests
+   *   within a 30-second window (ttl: 30000 ms, limit: 30).
+   * - If a client exceeds this limit, further requests will be rejected with a 429 Too Many Requests error
+   *   until the window resets.
+   * - This helps protect the API from abuse and accidental overload.
+   */
   imports: [
     ThrottlerModule.forRoot({
       throttlers: [
         {
-          ttl: 30000, // time to live in milliseconds. (30 seconds)
-          limit: 30, // Maximum 30 requests are allowed within the ttl (i.e., within 30 seconds).
+          ttl: 30000, // 30 seconds time window
+          limit: 30, // Max 30 requests per window per client
         },
       ],
     }),
