@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
-import { Injectable } from "@nestjs/common";
+import { BadGatewayException, Injectable } from "@nestjs/common";
 import { HomePageResponseDto } from "../dto/home.dto";
 import { BannerService } from "../../banner/banner/banner.service";
 import { CustomerService } from "src/modules/petromin_it/customers/customer/customer.service";
@@ -123,20 +123,6 @@ export class HomeService {
       }
     }
 
-    // ✅ Fetch FAQ Section
-    let faqItems: any[] = [];
-    try {
-      const faqRes = await axios.get(
-        "https://cmsapidev.gogomotor.com/api/v1/faq",
-        {
-          params: { langcode: "en" }, // you could also pass dynamic language_code here
-        },
-      );
-      faqItems = faqRes.data?.data || [];
-    } catch (error) {
-      console.error("Error fetching FAQ:", error?.response?.data || error);
-    }
-
     return {
       sections: [
         {
@@ -171,12 +157,27 @@ export class HomeService {
           id: "workshops",
           items: workshopItems,
         },
-        {
-          id: "faq",
-          items: faqItems,
-        },
       ],
     };
+  }
+
+  async getFaq(language_code: string = "en") {
+    // ✅ Fetch FAQ Section
+    let faqItems: any[] = [];
+    try {
+      const faqRes = await axios.get(
+        `https://cmsapidev.gogomotor.com/api/v1/faq?language_code=${language_code}`,
+      );
+
+      faqItems = faqRes.data?.data || [];
+    } catch (error) {
+      console.error("Error fetching FAQ:", error);
+      throw new BadGatewayException(
+        "Something went wrong the faq api gave error",
+      );
+    }
+
+    return faqItems;
   }
 
   /**

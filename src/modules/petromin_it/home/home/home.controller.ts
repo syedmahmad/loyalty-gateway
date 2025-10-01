@@ -47,6 +47,11 @@ export class HomeController {
     );
   }
 
+  @Get("/faq")
+  async getFaq(@Query("language_code") language_code: string = "en") {
+    return await this.homeService.getFaq(language_code);
+  }
+
   /**
    * GET /home/workshops?latitude=..&longitude=..
    * Returns workshops only
