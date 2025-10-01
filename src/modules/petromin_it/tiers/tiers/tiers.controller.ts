@@ -7,11 +7,12 @@ import { CustomerIdParamDto } from "../dto/tiers.dto";
 export class TiersController {
   constructor(private readonly tiersService: TiersService) {}
 
-  @Get("/benefits/:customerId")
+  @Get("/benefits/:customerId/:language_code")
   async myRewards(@Req() req: Request, @Param() params: CustomerIdParamDto) {
     const tenantId = req["tenant_id"] as string;
     const BUId = req["BU_id"] as string;
     return await this.tiersService.tierBenefits(
+      params.language_code,
       params.customerId,
       tenantId,
       BUId,

@@ -5,11 +5,11 @@ import axios from "axios";
 
 @Injectable()
 export class TiersService {
-  async tierBenefits(customerId, tenantId, BUId) {
+  async tierBenefits(language_code, customerId, tenantId, BUId) {
     try {
       const response = await axios.post(
         `/tiers/benefits`,
-        { customerId, tenantId, BUId },
+        { customerId, tenantId, BUId, language_code },
         {
           headers: { "Content-Type": "application/json" },
         },
