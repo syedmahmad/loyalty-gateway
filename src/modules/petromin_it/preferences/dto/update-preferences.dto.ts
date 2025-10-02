@@ -1,4 +1,4 @@
-import { IsOptional } from "class-validator";
+import { IsIn, IsOptional } from "class-validator";
 
 export class UpdatePreferencesDto {
   @IsOptional()
@@ -13,6 +13,9 @@ export class UpdatePreferencesDto {
   location_access?: number; // 0 | 1
   @IsOptional()
   biometric?: number; // 0 | 1
+  @IsOptional()
+  @IsIn(["en", "ar"]) // ✅ restrict to only 'en' or 'ar'
+  preferred_lang?: "en" | "ar";
 }
 
 export class PreferencesResponseDto {
@@ -23,4 +26,5 @@ export class PreferencesResponseDto {
   push_notification: number;
   location_access: number;
   biometric: number;
+  preferred_lang: "en" | "ar"; // ✅ added here
 }
