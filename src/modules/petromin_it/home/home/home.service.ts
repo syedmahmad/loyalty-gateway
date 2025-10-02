@@ -166,7 +166,7 @@ export class HomeService {
     let faqItems: any[] = [];
     try {
       const faqRes = await axios.get(
-        `https://cmsapidev.gogomotor.com/api/v1/faq?language_code=${language_code}`,
+        `https://cmsapidev.gogomotor.com/api/v1/faq?langcode=${language_code}`,
       );
 
       faqItems = faqRes.data?.data || [];
