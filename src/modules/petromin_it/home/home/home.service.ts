@@ -146,10 +146,6 @@ export class HomeService {
           items: [],
         },
         {
-          id: "services",
-          items: [],
-        },
-        {
           id: "coupons",
           items: couponsResponse,
         },
