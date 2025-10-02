@@ -9,6 +9,7 @@ import { CouponsService } from "../../coupons/coupons/coupons.service";
 import axios from "axios";
 import { NotificationService } from "../../notifications/notifications/notification.service";
 import { VehiclesService } from "../../vehicles/vehicles/vehicles.service";
+import { PreferencesService } from "../../preferences/preferences/preferences.service";
 
 @Injectable()
 export class HomeService {
@@ -19,12 +20,14 @@ export class HomeService {
     private readonly couponsService: CouponsService,
     private readonly notificationService: NotificationService,
     private readonly vehicleService: VehiclesService,
+    private readonly preferencesService: PreferencesService,
   ) {}
 
   /**
    * Get home page data
    */
   async getHomePageData(
+    language_code: string = "en",
     tenantUuId,
     businessUnitUuId,
     isLoggedIn: boolean,
@@ -42,6 +45,23 @@ export class HomeService {
       } catch (error) {
         console.error("Error fetching customer profile:", error);
       }
+    }
+
+    // ✅ Fetch preferences
+    let preferences: any = {
+      preferred_lang: language_code,
+    };
+    if (isLoggedIn) {
+      try {
+        preferences =
+          await this.preferencesService.getByCustomerUuid(customer_id);
+      } catch (error) {
+        console.error("Error fetching preferences:", error);
+      }
+    } else {
+      preferences = {
+        preferred_lang: language_code,
+      };
     }
 
     // Fetch banners
@@ -99,7 +119,7 @@ export class HomeService {
             customer_id,
             1, // default page
             10, // default offset
-            "en", // default language_code, or pass from request
+            "en", // default language_code
           );
         notificationCount = notificationsRes?.data?.unread_count || 0;
         notificationItems = notificationsRes?.data?.notifications || [];
@@ -128,6 +148,7 @@ export class HomeService {
         {
           id: "header",
           customer: customerData,
+          preferences,
           notifications: {
             count: notificationCount,
             items: notificationItems,

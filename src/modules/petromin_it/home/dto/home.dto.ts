@@ -15,6 +15,9 @@ export class HeaderSectionDto {
   @IsObject()
   customer: object;
 
+  @IsObject()
+  preferences: object;
+
   @IsArray()
   notifications: any;
 }

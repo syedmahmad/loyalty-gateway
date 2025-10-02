@@ -9,6 +9,7 @@ import { CouponsModule } from "../coupons/coupons.module";
 import { BusinessUnitService } from "src/modules/business_unit/business_unit/business_unit.service";
 import { NotificationService } from "../notifications/notifications/notification.service";
 import { VehiclesService } from "../vehicles/vehicles/vehicles.service";
+import { PreferencesService } from "../preferences/preferences/preferences.service";
 
 @Module({
   imports: [CouponsModule],
@@ -22,6 +23,7 @@ import { VehiclesService } from "../vehicles/vehicles/vehicles.service";
     BusinessUnitService,
     NotificationService,
     VehiclesService,
+    PreferencesService,
   ],
   exports: [HomeService],
 })

@@ -22,6 +22,7 @@ export class HomeController {
     @Query("longitude") longitude: string,
     @Query("count") count: number,
     @Query("customer_id") customer_id?: string,
+    @Query("language_code") language_code?: string,
   ): Promise<HomePageResponseDto> {
     let tenantUuId = req.headers["x-tenant-id"];
     let businessUnitUuId = req.headers["x-business-unit-id"];
@@ -37,6 +38,7 @@ export class HomeController {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
     businessUnitUuId = bu?.id;
     return await this.homeService.getHomePageData(
+      language_code,
       tenantUuId,
       businessUnitUuId,
       isLoggedIn,
