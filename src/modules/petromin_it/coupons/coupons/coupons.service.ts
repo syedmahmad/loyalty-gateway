@@ -55,13 +55,21 @@ export class CouponsService {
     }
   }
 
-  async getCustomerCoupons(customerId, tenantId, bUId) {
+  async getCustomerCoupons(
+    customerId,
+    tenantId,
+    bUId,
+    language_code: string = "en",
+  ) {
     try {
-      const response = await axios.post(`/coupons/customer`, {
-        customerId,
-        tenantId,
-        bUId,
-      });
+      const response = await axios.post(
+        `/coupons/customer?language_code=${language_code}`,
+        {
+          customerId,
+          tenantId,
+          bUId,
+        },
+      );
       return response.data;
     } catch (error: any) {
       console.error(

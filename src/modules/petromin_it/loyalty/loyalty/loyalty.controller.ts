@@ -55,6 +55,7 @@ export class LoyaltyController {
     @Param("customerId") customerId: string,
     @Query("page") page: number,
     @Query("pageSize") pageSize: number,
+    @Query("language_code") language_code: string,
   ) {
     const tenantId = req["tenant_id"] as string;
     const BUId = req["BU_id"] as string;
@@ -64,6 +65,7 @@ export class LoyaltyController {
       BUId,
       page,
       pageSize,
+      language_code,
     );
   }
 
@@ -73,6 +75,7 @@ export class LoyaltyController {
     @Param("customerId") customerId: string,
     @Query("page") page: number,
     @Query("pageSize") pageSize: number,
+    @Query("language_code") language_code: string,
   ) {
     const tenantId = req["tenant_id"] as string;
     const BUId = req["BU_id"] as string;
@@ -82,6 +85,7 @@ export class LoyaltyController {
       BUId,
       page,
       pageSize,
+      language_code,
     );
   }
 
@@ -91,6 +95,7 @@ export class LoyaltyController {
     @Param("customerId") customerId: string,
     @Query("page") page: number,
     @Query("pageSize") pageSize: number,
+    @Query("language_code") language_code: string,
   ) {
     const tenantId = req["tenant_id"] as string;
     const BUId = req["BU_id"] as string;
@@ -100,6 +105,7 @@ export class LoyaltyController {
       BUId,
       page,
       pageSize,
+      language_code,
     );
   }
 

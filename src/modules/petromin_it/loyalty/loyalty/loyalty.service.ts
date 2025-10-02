@@ -75,10 +75,11 @@ export class LoyaltyService {
     BUId: string,
     page: number,
     pageSize: number,
+    language_code: string = "en",
   ) {
     try {
       const response = await axios.post(
-        `/customers/earn-history?page=${page}&pageSize=${pageSize}`,
+        `/customers/earn-history?page=${page}&pageSize=${pageSize}&language_code=${language_code}`,
         {
           customer_id: customerId,
           tenant_id: tenantId,
@@ -103,10 +104,11 @@ export class LoyaltyService {
     BUId: string,
     page: number,
     pageSize: number,
+    language_code: string = "en",
   ) {
     try {
       const response = await axios.post(
-        `/customers/burn-history?page=${page}&pageSize=${pageSize}`,
+        `/customers/burn-history?page=${page}&pageSize=${pageSize}&language_code=${language_code}`,
         {
           customer_id: customerId,
           tenant_id: tenantId,
@@ -131,10 +133,11 @@ export class LoyaltyService {
     BUId: string,
     page: number,
     pageSize: number,
+    language_code: string = "en",
   ) {
     try {
       const response = await axios.post(
-        `/customers/transaction-history?page=${page}&pageSize=${pageSize}`,
+        `/customers/transaction-history?page=${page}&pageSize=${pageSize}&language_code=${language_code}`,
         {
           customer_id: customerId,
           tenant_id: tenantId,
