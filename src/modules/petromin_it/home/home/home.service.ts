@@ -111,7 +111,6 @@ export class HomeService {
 
     // ✅ Fetch notifications
     let notificationCount = 0;
-    let notificationItems: any[] = [];
     if (isLoggedIn) {
       try {
         const notificationsRes =
@@ -122,7 +121,6 @@ export class HomeService {
             "en", // default language_code
           );
         notificationCount = notificationsRes?.data?.unread_count || 0;
-        notificationItems = notificationsRes?.data?.notifications || [];
       } catch (error) {
         console.error("Error fetching notifications:", error);
       }
@@ -148,10 +146,11 @@ export class HomeService {
         {
           id: "header",
           customer: customerData,
-          preferences,
+          preferences: {
+            preferred_lang: preferences?.preferred_lang || language_code,
+          },
           notifications: {
             count: notificationCount,
-            items: notificationItems,
           },
         },
         {
@@ -160,7 +159,12 @@ export class HomeService {
         },
         {
           id: "vehicle_info",
-          items: vehiclesItems,
+          items: vehiclesItems.map((v: any) => ({
+            image: v.image,
+            year: v.year,
+            make: v.make,
+            model: v.model,
+          })),
         },
         {
           id: "protect_car",
@@ -172,7 +176,10 @@ export class HomeService {
         },
         {
           id: "workshops",
-          items: workshopItems,
+          items: workshopItems.map((w: any) => ({
+            latitude: w.latitude,
+            longitude: w.longitude,
+          })),
         },
       ],
     };

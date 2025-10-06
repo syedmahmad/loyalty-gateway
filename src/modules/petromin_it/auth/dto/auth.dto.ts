@@ -14,10 +14,10 @@ export class GetOtpDto {
 
   @IsNotEmpty()
   @IsString()
-  @Matches(/^(en|ar)$/, {
-    message: "language_code must be either 'en' or 'ar'",
-  })
-  language_code: "en" | "ar";
+  // @Matches(/^(en|ar|fr)$/, {
+  //   message: "language_code must be either 'en' or 'ar'",
+  // })
+  language_code: string;
 }
 
 export class VerifyOtpDto {

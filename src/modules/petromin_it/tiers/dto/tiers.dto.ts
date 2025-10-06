@@ -1,4 +1,4 @@
-import { IsOptional, IsString, Matches } from "class-validator";
+import { IsOptional, IsString } from "class-validator";
 
 export class CustomerIdParamDto {
   @IsString()
@@ -6,8 +6,8 @@ export class CustomerIdParamDto {
 
   @IsOptional()
   @IsString()
-  @Matches(/^(en|ar)$/, {
-    message: "language_code must be either 'en' or 'ar'",
-  })
-  language_code: "en" | "ar" = "en";
+  // @Matches(/^(en|ar)$/, {
+  //   message: "language_code must be either 'en' or 'ar'",
+  // })
+  language_code: string = "en";
 }

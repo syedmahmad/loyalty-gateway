@@ -133,6 +133,11 @@ export class LoyaltyController {
     }
   }
 
+  @Post("sync/gvr-transactions")
+  async syncGVRTransactions(@Body() syncTransactionsDto: any) {
+    return this.loyaltyService.syncGvrTransactions(syncTransactionsDto);
+  }
+
   @Get("sync/timestamp")
   async getLatestTimeStamp(@Req() req: Request) {
     const authHeader = req.headers["authorization"];
