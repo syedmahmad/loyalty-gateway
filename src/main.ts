@@ -9,6 +9,10 @@ async function bootstrap() {
   app.useGlobalInterceptors(new TimeoutInterceptor());
   app.use(bodyParser.json({ limit: "100mb" }));
   app.use(bodyParser.urlencoded({ limit: "100mb", extended: true }));
+  app.enableCors({
+    origin: true, // Allow all origins like localhost as ravis is testing this locally
+    credentials: true,
+  });
   app.useGlobalPipes(
     new ValidationPipe({
       transform: true, // Automatically transform payload to DTO instances
