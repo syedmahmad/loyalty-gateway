@@ -20,10 +20,11 @@ async function bootstrap() {
       forbidNonWhitelisted: true, // Throw error if there are unexpected properties
       skipMissingProperties: false, // Ensure all required properties are provided
       exceptionFactory: (errors) => {
-        const messages = errors.map(
-          (err) => Object.values(err.constraints)[0], // take first error message
-        );
-        return new BadRequestException(messages.join(", ")); // return plain string instead of array
+        const messages: any = errors.map((err) => ({
+          field: err.property,
+          errors: err.constraints ? Object.values(err.constraints) : [], // ✅ safe fallback
+        })); // take first error message
+        return new BadRequestException(messages); // return plain string instead of array
       },
     }),
   );
