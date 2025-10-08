@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-unsafe-call */
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { Injectable, HttpException, HttpStatus } from "@nestjs/common";
 import axios, { AxiosError } from "axios";
@@ -10,7 +12,7 @@ export class WorkstationsService {
     longitude: number,
     langCode: string,
   ) {
-    const apiUrl = `${process.env.DRAGON_WORKSHOPS_URL1}/workshop?limit=${limit}&latitude=${latitude}&longitude=${longitude}&langCode=${langCode}`;
+    const apiUrl = `${process.env.DRAGON_WORKSHOPS_URL1}/workstation?limit=${limit}&latitude=${latitude}&longitude=${longitude}&langCode=${langCode}`;
     const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
 
     try {
@@ -22,52 +24,29 @@ export class WorkstationsService {
 
       const data = response?.data ?? {};
 
-      // Get workshops safely
-      // const workshops = data?.workshops ?? [];
+      const workstations = data.workstations || [];
 
-      // // Map and filter relevant fields
-      // const filteredData = workshops.map((ws) => {
-      //   // Extract category names by language
-      //   const categories =
-      //     ws.categories?.map((cat) => {
-      //       const en =
-      //         cat.localizations?.find((loc) => loc.language.code === "en")
-      //           ?.name || null;
-      //       const ar =
-      //         cat.localizations?.find((loc) => loc.language.code === "ar")
-      //           ?.name || null;
-      //       return { en, ar };
-      //     }) ?? [];
+      const filteredData = workstations.map((ws) => {
+        const categories =
+          ws.categories?.map((cat) => cat.locale?.name).filter(Boolean) || [];
+        const subCategories =
+          ws.subCategories?.map((sub) => sub.locale?.name).filter(Boolean) ||
+          [];
 
-      //   // Extract subcategory names by language
-      //   const subCategories =
-      //     ws.subCategories?.map((sub) => {
-      //       const en =
-      //         sub.localizations?.find((loc) => loc.language.code === "en")
-      //           ?.name || null;
-      //       const ar =
-      //         sub.localizations?.find((loc) => loc.language.code === "ar")
-      //           ?.name || null;
-      //       return { en, ar };
-      //     }) ?? [];
-
-      //   // Return structured workshop data
-      //   return {
-      //     id: ws.id,
-      //     name: ws.locale?.name,
-      //     latitude: ws.address?.latitude,
-      //     longitude: ws.address?.longitude,
-      //     categories,
-      //     subCategories,
-      //   };
-      // });
-
-      // console.log(filteredData);
+        return {
+          name: ws.locale?.name || null,
+          description: ws.locale?.description || null,
+          latitude: ws.address?.latitude || null,
+          longitude: ws.address?.longitude || null,
+          categories,
+          subCategories,
+        };
+      });
 
       return {
         success: true,
         message: "Success",
-        result: data,
+        result: filteredData,
       };
     } catch (error: any) {
       if (error instanceof AxiosError) {
