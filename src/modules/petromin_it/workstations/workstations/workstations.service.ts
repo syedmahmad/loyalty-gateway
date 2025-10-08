@@ -169,6 +169,8 @@ export class WorkstationsService {
           operatingHours: operatingHours || null,
           distance: `${ws.distance ? ws.distance.toFixed(2) : 0} km`,
           phoneNumber: "",
+          rating: "N/A",
+          reviewCount: "N/A",
           categories,
           subCategories,
         };
