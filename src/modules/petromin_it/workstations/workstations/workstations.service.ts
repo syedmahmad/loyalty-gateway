@@ -10,9 +10,9 @@ export class WorkstationsService {
     limit: number,
     latitude: number,
     longitude: number,
-    langCode: string,
+    language_code: string,
   ) {
-    const apiUrl = `${process.env.DRAGON_WORKSHOPS_URL1}/workstation?limit=${limit}&latitude=${latitude}&longitude=${longitude}&langCode=${langCode}`;
+    const apiUrl = `${process.env.DRAGON_WORKSHOPS_URL}/workstation?limit=${limit}&latitude=${latitude}&longitude=${longitude}&langCode=${language_code}`;
     const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
 
     try {

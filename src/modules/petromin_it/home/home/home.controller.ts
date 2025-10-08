@@ -20,7 +20,7 @@ export class HomeController {
     @Req() req: Request,
     @Query("latitude") latitude: string,
     @Query("longitude") longitude: string,
-    @Query("count") count: number,
+    @Query("limit") limit: number,
     @Query("customer_id") customer_id?: string,
     @Query("language_code") language_code?: string,
   ): Promise<HomePageResponseDto> {
@@ -45,7 +45,7 @@ export class HomeController {
       customer_id,
       latitude,
       longitude,
-      count,
+      limit,
     );
   }
 

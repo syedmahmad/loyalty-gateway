@@ -3,24 +3,24 @@
 import { BadGatewayException, Injectable } from "@nestjs/common";
 import { HomePageResponseDto } from "../dto/home.dto";
 import { BannerService } from "../../banner/banner/banner.service";
-import { CustomerService } from "src/modules/petromin_it/customers/customer/customer.service";
 import { CustomerProfileService } from "../../profile/profile/profile.service";
 import { CouponsService } from "../../coupons/coupons/coupons.service";
 import axios from "axios";
 import { NotificationService } from "../../notifications/notifications/notification.service";
 import { VehiclesService } from "../../vehicles/vehicles/vehicles.service";
 import { PreferencesService } from "../../preferences/preferences/preferences.service";
+import { WorkstationsService } from "src/modules/petromin_it/workstations/workstations/workstations.service";
 
 @Injectable()
 export class HomeService {
   constructor(
     private readonly bannerService: BannerService,
-    private readonly customerService: CustomerService,
     private readonly profileService: CustomerProfileService,
     private readonly couponsService: CouponsService,
     private readonly notificationService: NotificationService,
     private readonly vehicleService: VehiclesService,
     private readonly preferencesService: PreferencesService,
+    private readonly workstationsService: WorkstationsService,
   ) {}
 
   /**
@@ -34,7 +34,7 @@ export class HomeService {
     customer_id: string,
     latitude: string,
     longitude: string,
-    count: number = 5,
+    limit: number = 5,
   ): Promise<HomePageResponseDto> {
     let customerData: any = {};
 
@@ -76,17 +76,13 @@ export class HomeService {
     // Fetch workshops
     let workshopItems: any[] = [];
     try {
-      const response = await axios.get(process.env.DRAGON_WORKSHOPS_URL, {
-        params: {
-          latitude,
-          longitude,
-          nearestCount: count,
-        },
-        headers: {
-          "x-auth-key": process.env.DRAGON_WORKSHOPS_AUTH_KEY,
-        },
-      });
-      workshopItems = response.data?.garages || [];
+      const response = await this.workstationsService.getWorkstations(
+        limit,
+        parseFloat(latitude),
+        parseFloat(longitude),
+        language_code,
+      );
+      workshopItems = response?.result || [];
     } catch (error) {
       console.error(
         "Error fetching workshops:",
@@ -176,10 +172,13 @@ export class HomeService {
         },
         {
           id: "workshops",
-          items: workshopItems.map((w: any) => ({
-            latitude: w.latitude,
-            longitude: w.longitude,
-          })),
+          items:
+            workshopItems?.map((item) => {
+              return {
+                latitude: item.latitude,
+                longitude: item.longitude,
+              };
+            }) || [],
         },
       ],
     };
