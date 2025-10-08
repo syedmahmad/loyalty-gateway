@@ -6,6 +6,128 @@ import axios, { AxiosError } from "axios";
 
 @Injectable()
 export class WorkstationsService {
+  // Field resolvers for address format
+  private readonly FIELD_RESOLVERS: Record<
+    string,
+    (ws: any) => string | undefined
+  > = {
+    "%A": (ws) => ws.address?.addressLine,
+    "%B": (ws) => ws.address?.buildingNumber,
+    "%C": (ws) => ws.address?.city?.name,
+    "%D": (ws) => ws.address?.district,
+    "%N": (ws) => ws.address?.neighborhood,
+    "%S": (ws) => ws.address?.state?.name,
+    "%Z": (ws) => ws.address?.zipCode,
+  };
+
+  private readonly DAY_ORDER = [
+    "SUNDAY",
+    "MONDAY",
+    "TUESDAY",
+    "WEDNESDAY",
+    "THURSDAY",
+    "FRIDAY",
+    "SATURDAY",
+  ];
+
+  private readonly DAY_SHORT: Record<string, string> = {
+    SUNDAY: "Sun",
+    MONDAY: "Mon",
+    TUESDAY: "Tue",
+    WEDNESDAY: "Wed",
+    THURSDAY: "Thu",
+    FRIDAY: "Fri",
+    SATURDAY: "Sat",
+  };
+
+  // Convert 24h to 12h AM/PM format
+  private formatTime(time: string): string {
+    if (!time) return "";
+    const [hourStr, minute] = time.split(":");
+    let hour = parseInt(hourStr, 10);
+    const ampm = hour >= 12 ? "PM" : "AM";
+    hour = hour % 12 || 12;
+    return `${hour}:${minute} ${ampm}`;
+  }
+
+  // Main formatter
+  private formatWorkingHours(workingHours: any[]): string | null {
+    if (!Array.isArray(workingHours) || workingHours.length === 0) return null;
+
+    // Sort by day order
+    const sorted = [...workingHours].sort(
+      (a, b) => this.DAY_ORDER.indexOf(a.day) - this.DAY_ORDER.indexOf(b.day),
+    );
+
+    // Filter open days
+    const openDays = sorted.filter(
+      (d) => d.isOpen && d.startTime && d.closingTime,
+    );
+    if (openDays.length === 0) return null;
+
+    // Group consecutive days with same hours
+    const groups: {
+      startDay: string;
+      endDay: string;
+      startTime: string;
+      closingTime: string;
+    }[] = [];
+    let groupStart = openDays[0];
+    let prev = openDays[0];
+
+    for (let i = 1; i < openDays.length; i++) {
+      const curr = openDays[i];
+      const isSameHours =
+        curr.startTime === prev.startTime &&
+        curr.closingTime === prev.closingTime;
+      const isConsecutive =
+        this.DAY_ORDER.indexOf(curr.day) ===
+        this.DAY_ORDER.indexOf(prev.day) + 1;
+
+      if (!isSameHours || !isConsecutive) {
+        groups.push({
+          startDay: groupStart.day,
+          endDay: prev.day,
+          startTime: groupStart.startTime,
+          closingTime: groupStart.closingTime,
+        });
+        groupStart = curr;
+      }
+      prev = curr;
+    }
+
+    // Push last group
+    groups.push({
+      startDay: groupStart.day,
+      endDay: prev.day,
+      startTime: groupStart.startTime,
+      closingTime: groupStart.closingTime,
+    });
+
+    // Build string
+    const formatted = groups
+      .map((g) => {
+        const dayPart =
+          g.startDay === g.endDay
+            ? this.DAY_SHORT[g.startDay]
+            : `${this.DAY_SHORT[g.startDay]} - ${this.DAY_SHORT[g.endDay]}`;
+        return `${dayPart} : ${this.formatTime(g.startTime)} - ${this.formatTime(
+          g.closingTime,
+        )}`;
+      })
+      .join(", ");
+
+    return formatted;
+  }
+
+  private formatAddress(ws: any, format = "%B %A%n%D%n%C %Z%n%S"): string {
+    return format
+      .replace(/%[A-Z]/g, (token) => this.FIELD_RESOLVERS[token]?.(ws) || "")
+      .replace(/%n/g, "\n")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
   async getWorkstations(
     limit: number,
     latitude: number,
@@ -23,7 +145,6 @@ export class WorkstationsService {
       });
 
       const data = response?.data ?? {};
-
       const workstations = data.workstations || [];
 
       const filteredData = workstations.map((ws) => {
@@ -33,11 +154,21 @@ export class WorkstationsService {
           ws.subCategories?.map((sub) => sub.locale?.name).filter(Boolean) ||
           [];
 
+        // Use formatted address generator
+        const address = this.formatAddress(ws);
+
+        const operatingHours = this.formatWorkingHours(ws.workingHours || []);
+
         return {
           name: ws.locale?.name || null,
           description: ws.locale?.description || null,
           latitude: ws.address?.latitude || null,
           longitude: ws.address?.longitude || null,
+          address: address || null,
+          logoImage: process.env.WORKSTATION_LOGO_URL || null,
+          operatingHours: operatingHours || null,
+          distance: `${ws.distance ? ws.distance.toFixed(2) : 0} km`,
+          phoneNumber: "",
           categories,
           subCategories,
         };
@@ -55,7 +186,7 @@ export class WorkstationsService {
           "Error fetching Workstations:",
           data?.message ?? error.message,
         );
-        // Instead of throwing a generic Error, throw a NestJS HttpException to propagate the actual error message and status code to the client (e.g., Postman)
+
         throw new HttpException(
           data?.message || "Error fetching Workstations",
           error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR,
@@ -64,9 +195,7 @@ export class WorkstationsService {
 
       throw new HttpException(
         "Unknown error occurred while fetching workstations",
-        error instanceof AxiosError && error.response?.status
-          ? error.response.status
-          : HttpStatus.INTERNAL_SERVER_ERROR,
+        HttpStatus.INTERNAL_SERVER_ERROR,
       );
     }
   }
