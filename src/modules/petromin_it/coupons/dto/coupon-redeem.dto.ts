@@ -44,8 +44,7 @@ export class VehicleDto {
   color?: string;
 
   @IsOptional()
-  @IsNumber()
-  cylinders: number;
+  cylinder: any;
 
   @IsOptional()
   @IsNumber()
