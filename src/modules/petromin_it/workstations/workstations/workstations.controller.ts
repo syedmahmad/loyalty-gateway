@@ -15,12 +15,7 @@ export class WorkstationsController {
   // POST /workstations
   @Post("")
   async getWorkstations(@Body() requestBody: WorkstationsRequestDto) {
-    const {
-      limit = 5,
-      latitude,
-      longitude,
-      language_code = "en",
-    } = requestBody;
+    const { limit, latitude, longitude, language_code = "en" } = requestBody;
 
     return this.workstationsService.getWorkstations(
       limit,

@@ -134,7 +134,16 @@ export class WorkstationsService {
     longitude: number,
     language_code: string,
   ) {
-    const apiUrl = `${process.env.DRAGON_WORKSHOPS_URL}/workstation?limit=${limit}&latitude=${latitude}&longitude=${longitude}&langCode=${language_code}`;
+    const baseUrl = `${process.env.DRAGON_WORKSHOPS_URL}/workstation`;
+    const queryParams = [
+      `latitude=${latitude}`,
+      `longitude=${longitude}`,
+      `langCode=${language_code}`,
+    ];
+    if (limit !== undefined && limit !== null) {
+      queryParams.unshift(`limit=${limit}`);
+    }
+    const apiUrl = `${baseUrl}?${queryParams.join("&")}`;
     const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
 
     try {
@@ -149,10 +158,15 @@ export class WorkstationsService {
 
       const filteredData = workstations.map((ws) => {
         const categories =
-          ws.categories?.map((cat) => cat.locale?.name).filter(Boolean) || [];
-        const subCategories =
-          ws.subCategories?.map((sub) => sub.locale?.name).filter(Boolean) ||
-          [];
+          ws.categories?.map((cat) => ({
+            name: cat.locale?.name || null,
+            subCategories:
+              ws.subCategories
+                // ?.filter((sub) => sub.categoryId === cat.id) // link subcategories by categoryId
+                ?.map((sub) => ({
+                  name: sub.locale?.name || null,
+                })) || [],
+          })) || [];
 
         // Use formatted address generator
         const address = this.formatAddress(ws);
@@ -168,11 +182,10 @@ export class WorkstationsService {
           logoImage: process.env.WORKSTATION_LOGO_URL || null,
           operatingHours: operatingHours || [],
           distance: `${ws.distance ? ws.distance.toFixed(2) : 0} km`,
-          phoneNumber: "N/A",
-          rating: "N/A",
-          reviewCount: "N/A",
+          phoneNumber: "",
+          rating: "",
+          reviewCount: "",
           categories,
-          subCategories,
         };
       });
 
