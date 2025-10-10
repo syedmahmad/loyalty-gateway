@@ -35,6 +35,7 @@ import { VehicleModule } from "src/modules/petromin_it/vehicles/vehicles.module"
 import { PreferencesModule } from "./modules/petromin_it/preferences/preferences.module";
 import { NotificationsModule } from "./modules/petromin_it/notifications/notifications.module";
 import { WorkstationsModule } from "./modules/petromin_it/workstations/workstations.module";
+import { OffersModule } from "./modules/petromin_it/offers/offers.module";
 
 @Module({
   /**
@@ -104,6 +105,7 @@ import { WorkstationsModule } from "./modules/petromin_it/workstations/workstati
     PreferencesModule,
     NotificationsModule,
     WorkstationsModule,
+    OffersModule,
   ],
   controllers: [AppController, QrCodesController],
   providers: [
@@ -134,7 +136,7 @@ export class AppModule {
         {
           path: "home",
           method: RequestMethod.ALL,
-        },
+        }
         // {
         //   path: "home/(.*)",
         //   method: RequestMethod.ALL,
