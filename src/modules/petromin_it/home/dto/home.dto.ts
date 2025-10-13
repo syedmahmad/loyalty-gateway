@@ -63,7 +63,7 @@ export class CouponsSectionDto {
   id: string;
 
   @IsArray()
-  items: any[];
+  items: any[] | object;
 }
 
 /**

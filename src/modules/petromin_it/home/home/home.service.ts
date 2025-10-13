@@ -168,7 +168,7 @@ export class HomeService {
         },
         {
           id: "coupons",
-          items: couponsResponse,
+          items: couponsResponse.length ? couponsResponse : {},
         },
         {
           id: "workshops",
