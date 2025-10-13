@@ -159,13 +159,11 @@ export class WorkstationsService {
       const filteredData = workstations.map((ws) => {
         const categories =
           ws.categories?.map((cat) => ({
-            name: cat.locale?.name || null,
+            name: cat?.locale?.name || null,
             subCategories:
-              ws.subCategories
-                // ?.filter((sub) => sub.categoryId === cat.id) // link subcategories by categoryId
-                ?.map((sub) => ({
-                  name: sub.locale?.name || null,
-                })) || [],
+              cat?.subCategories?.map((sub) => ({
+                name: sub?.locale?.name || null,
+              })) || [],
           })) || [];
 
         // Use formatted address generator
