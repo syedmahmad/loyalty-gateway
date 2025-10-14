@@ -30,6 +30,21 @@ export class VehiclesController {
     return await this.service.addCustomerVehicle(tenantId, bUId, body);
   }
 
+  @Post("/service-feedback")
+  async addServiceFeedback(@Body() body: any) {
+    return await this.service.addServiceFeedback(body);
+  }
+
+  @Get("/get-last-feedback/:customerId")
+  async getLastFeedback(
+    @Req() req: Request,
+    @Param("customerId") customerId: string,
+  ) {
+    const tenantId = req["tenant_id"] as string;
+    const bUId = req["BU_id"] as string;
+    return await this.service.getLastFeedback(tenantId, bUId, customerId);
+  }
+
   @Get("/service-list/:customerId")
   async getServiceList(
     @Req() req: Request,

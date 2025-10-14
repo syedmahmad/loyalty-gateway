@@ -64,6 +64,45 @@ export class VehiclesService {
     }
   }
 
+  async addServiceFeedback(body) {
+    try {
+      await axios.post(
+        `${process.env.DRAGON_WORKSHOPS_URL}/feedback`,
+        {
+          ...body,
+          entity_type: "workshop",
+        },
+        {
+          headers: {
+            "auth-key": process.env.DRAGON_WORKSHOPS_AUTH_KEY,
+            "Content-Type": "application/json",
+          },
+        },
+      );
+
+      return {
+        success: true,
+        message: "feedback added successfully",
+      };
+    } catch (error: any) {
+      console.error(
+        "Error while adding feedback:",
+        error?.response?.data || error.message,
+      );
+
+      const errResponse = error?.response?.data;
+      throw new HttpException(
+        {
+          success: false,
+          message: errResponse?.message || "Failed to add customers vehicle",
+          error: errResponse?.error || "Request Error",
+          statusCode: errResponse?.statusCode || 500,
+        },
+        errResponse?.statusCode || 500,
+      );
+    }
+  }
+
   async getServiceList(tenantId, bUId, customerId) {
     try {
       const response = await axios.get(`/vehicles/service-list/${customerId}`, {
@@ -85,6 +124,39 @@ export class VehiclesService {
           success: false,
           message:
             errResponse?.message || "Failed to fetch vehicle service list",
+          error: errResponse?.error || "Request Error",
+          statusCode: errResponse?.statusCode || 500,
+        },
+        errResponse?.statusCode || 500,
+      );
+    }
+  }
+
+  async getLastFeedback(tenantId, bUId, customerId) {
+    try {
+      const response = await axios.get(
+        `/vehicles/get-last-service-feedback/${customerId}`,
+        {
+          headers: {
+            "x-tenant-id": tenantId,
+            "x-business-unit-id": bUId,
+          },
+        },
+      );
+      return response.data;
+    } catch (error: any) {
+      console.error(
+        "Error while fetching last vehicle service feedback:",
+        error?.response?.data || error.message,
+      );
+
+      const errResponse = error?.response?.data;
+      throw new HttpException(
+        {
+          success: false,
+          message:
+            errResponse?.message ||
+            "Failed to fetch last vehicle service feedback",
           error: errResponse?.error || "Request Error",
           statusCode: errResponse?.statusCode || 500,
         },

@@ -34,7 +34,7 @@ export class HomeService {
     customer_id: string,
     latitude: string,
     longitude: string,
-    limit: number = 5,
+    limit: number = 20,
   ): Promise<HomePageResponseDto> {
     let customerData: any = {};
 
@@ -179,6 +179,10 @@ export class HomeService {
                 longitude: item.longitude,
               };
             }) || [],
+        },
+        {
+          id: "offers",
+          items: [],
         },
       ],
     };

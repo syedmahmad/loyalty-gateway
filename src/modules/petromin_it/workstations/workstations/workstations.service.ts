@@ -129,7 +129,7 @@ export class WorkstationsService {
   }
 
   async getWorkstations(
-    limit: number,
+    limit: number = 20,
     latitude: number,
     longitude: number,
     language_code: string,
@@ -141,7 +141,7 @@ export class WorkstationsService {
       `langCode=${language_code}`,
     ];
     if (limit !== undefined && limit !== null) {
-      queryParams.unshift(`limit=${limit}`);
+      queryParams.unshift(`page=1&limit=${limit}`);
     }
     const apiUrl = `${baseUrl}?${queryParams.join("&")}`;
     const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
