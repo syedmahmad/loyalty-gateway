@@ -45,13 +45,18 @@ export class VehiclesController {
     return await this.service.getLastFeedback(tenantId, bUId, customerId);
   }
 
-  @Get("/service-list/:customerId")
+  @Post("/service-list")
   async getServiceList(
     @Req() req: Request,
-    @Param("customerId") customerId: string,
+    @Body() body: { customer_id: string; plateNo: string },
   ) {
     const tenantId = req["tenant_id"] as string;
     const bUId = req["BU_id"] as string;
-    return await this.service.getServiceList(tenantId, bUId, customerId);
+    return await this.service.getServiceList(
+      tenantId,
+      bUId,
+      body.customer_id,
+      body.plateNo,
+    );
   }
 }

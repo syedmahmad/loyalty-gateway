@@ -103,14 +103,21 @@ export class VehiclesService {
     }
   }
 
-  async getServiceList(tenantId, bUId, customerId) {
+  async getServiceList(tenantId, bUId, customer_id, plateNo) {
     try {
-      const response = await axios.get(`/vehicles/service-list/${customerId}`, {
-        headers: {
-          "x-tenant-id": tenantId,
-          "x-business-unit-id": bUId,
+      const response = await axios.post(
+        `/vehicles/service-list`,
+        {
+          customer_id,
+          plateNo,
         },
-      });
+        {
+          headers: {
+            "x-tenant-id": tenantId,
+            "x-business-unit-id": bUId,
+          },
+        },
+      );
       return response.data;
     } catch (error: any) {
       console.error(
