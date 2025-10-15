@@ -3,6 +3,7 @@ import { ConfigModule } from "@nestjs/config";
 import { AppController } from "./app.controller";
 import { AppService } from "./app.service";
 import { CouponsModule } from "./modules/petromin_it/coupons/coupons.module";
+import { GogomotorsCouponsModule } from "./modules/gogo_motors/coupons/coupons.module";
 import { CustomersModule } from "./modules/petromin_it/customers/customers.module";
 import { CampaignsModule } from "./modules/campaigns/campaigns.module";
 import { PointsModule } from "./modules/points/points.module";
@@ -106,6 +107,7 @@ import { OffersModule } from "./modules/petromin_it/offers/offers.module";
     NotificationsModule,
     WorkstationsModule,
     OffersModule,
+    GogomotorsCouponsModule,
   ],
   controllers: [AppController, QrCodesController],
   providers: [
