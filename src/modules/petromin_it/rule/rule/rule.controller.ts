@@ -10,12 +10,15 @@ export class RuleController {
   async getEventBasedRule(
     @Req() req: Request,
     @Query("language_code") language_code: any,
+    @Query("customer_id") customer_id: any,
   ) {
-    const tenantUuId = req.headers["x-tenant-id"] as string;
-    const business_unit_id = req.headers["x-business-unit-id"] as string;
+    const tenantId = req["tenant_id"] as string;
+    const bUId = req["BU_id"] as string;
+
     return await this.ruleService.getEventBasedRule(
-      tenantUuId,
-      business_unit_id,
+      tenantId,
+      bUId,
+      customer_id,
       language_code,
     );
   }
