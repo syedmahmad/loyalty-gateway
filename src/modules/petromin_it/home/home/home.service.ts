@@ -24,7 +24,7 @@ export class HomeService {
   ) {}
 
   /**
-   * Get home page data
+   * Get home page data - Optimized with parallel service calls
    */
   async getHomePageData(
     language_code: string = "en",
@@ -36,104 +36,158 @@ export class HomeService {
     longitude: string,
     limit: number = 20,
   ): Promise<HomePageResponseDto> {
+    // Initialize default values
     let customerData: any = {};
-
-    if (isLoggedIn) {
-      try {
-        customerData = await this.profileService.getProfile(customer_id);
-        customerData = customerData?.result || {};
-      } catch (error) {
-        console.error("Error fetching customer profile:", error);
-      }
-    }
-
-    // ✅ Fetch preferences
-    let preferences: any = {
-      preferred_lang: language_code,
-    };
-    if (isLoggedIn) {
-      try {
-        preferences =
-          await this.preferencesService.getByCustomerUuid(customer_id);
-      } catch (error) {
-        console.error("Error fetching preferences:", error);
-      }
-    } else {
-      preferences = {
-        preferred_lang: language_code,
-      };
-    }
-
-    // Fetch banners
+    let preferences: any = { preferred_lang: language_code };
     let bannerItems: any[] = [];
-    try {
-      const bannerResponse = await this.bannerService.getBanners("en");
-      bannerItems = bannerResponse.result || [];
-    } catch (error) {
-      console.error("Error fetching banners:", error);
-    }
-
-    // Fetch workshops
     let workshopItems: any[] = [];
-    try {
-      const response = await this.workstationsService.getWorkstations(
-        limit,
-        parseFloat(latitude),
-        parseFloat(longitude),
-        language_code,
-      );
-      workshopItems = response?.result || [];
-    } catch (error) {
-      console.error(
-        "Error fetching workshops:",
-        error?.response?.data || error,
-      );
-    }
-
-    // Fetch coupons
     let couponsResponse: any[] = [];
-    if (isLoggedIn) {
-      try {
-        const coupons = await this.couponsService.getCustomerCoupons(
-          customer_id,
-          tenantUuId,
-          businessUnitUuId,
-        );
-        couponsResponse = coupons.result || [];
-      } catch (error) {
-        console.error("Error fetching coupons:", error);
-      }
-    }
-
-    // ✅ Fetch notifications
     let notificationCount = 0;
+    let vehiclesItems: any[] = [];
+
+    // Create array of promises for parallel execution
+    const promises: Promise<any>[] = [];
+
+    // Always fetch banners and workshops (non-dependent on login status)
+    promises.push(
+      this.bannerService.getBanners("en").catch((error) => {
+        console.error("Error fetching banners:", error);
+        return { result: [] };
+      }),
+    );
+
+    promises.push(
+      this.workstationsService
+        .getWorkstations(
+          limit,
+          parseFloat(latitude),
+          parseFloat(longitude),
+          language_code,
+        )
+        .catch((error) => {
+          console.error(
+            "Error fetching workshops:",
+            error?.response?.data || error,
+          );
+          return { result: [] };
+        }),
+    );
+
+    // If logged in, add user-specific service calls
     if (isLoggedIn) {
-      try {
-        const notificationsRes =
-          await this.notificationService.getUserNotifications(
+      promises.push(
+        this.profileService.getProfile(customer_id).catch((error) => {
+          console.error("Error fetching customer profile:", error);
+          return { result: {} };
+        }),
+      );
+
+      promises.push(
+        this.preferencesService
+          .getByCustomerUuid(customer_id)
+          .catch((error) => {
+            console.error("Error fetching preferences:", error);
+            return { preferred_lang: language_code };
+          }),
+      );
+
+      promises.push(
+        this.couponsService
+          .getCustomerCoupons(customer_id, tenantUuId, businessUnitUuId)
+          .catch((error) => {
+            console.error("Error fetching coupons:", error);
+            return { result: [] };
+          }),
+      );
+
+      promises.push(
+        this.notificationService
+          .getUserNotifications(
             customer_id,
             1, // default page
             10, // default offset
             "en", // default language_code
-          );
-        notificationCount = notificationsRes?.data?.unread_count || 0;
-      } catch (error) {
-        console.error("Error fetching notifications:", error);
-      }
+          )
+          .catch((error) => {
+            console.error("Error fetching notifications:", error);
+            return { data: { unread_count: 0 } };
+          }),
+      );
+
+      promises.push(
+        this.vehicleService
+          .getCustomerVehicle(customer_id, tenantUuId, businessUnitUuId)
+          .catch((error) => {
+            console.error("Error fetching vehicles:", error);
+            return { result: { vehicles: [] } };
+          }),
+      );
     }
 
-    // Fetch Vehicles Data
-    let vehiclesItems: any[] = [];
+    // Execute all promises in parallel
+    const results = await Promise.allSettled(promises);
+
+    // Process results based on login status
     if (isLoggedIn) {
-      try {
-        const vehicleRes = await this.vehicleService.getCustomerVehicle(
-          customer_id,
-          tenantUuId,
-          businessUnitUuId,
-        );
-        vehiclesItems = vehicleRes?.result?.vehicles || [];
-      } catch (error) {
-        console.error("Error fetching vehicles:", error);
+      // Results for logged-in users: [banners, workshops, profile, preferences, coupons, notifications, vehicles]
+      const [
+        bannerResult,
+        workshopResult,
+        profileResult,
+        preferencesResult,
+        couponsResult,
+        notificationsResult,
+        vehiclesResult,
+      ] = results;
+
+      // Process banner results
+      if (bannerResult.status === "fulfilled") {
+        bannerItems = bannerResult.value?.result || [];
+      }
+
+      // Process workshop results
+      if (workshopResult.status === "fulfilled") {
+        workshopItems = workshopResult.value?.result || [];
+      }
+
+      // Process profile results
+      if (profileResult.status === "fulfilled") {
+        customerData = profileResult.value?.result || {};
+      }
+
+      // Process preferences results
+      if (preferencesResult.status === "fulfilled") {
+        preferences = preferencesResult.value || {
+          preferred_lang: language_code,
+        };
+      }
+
+      // Process coupons results
+      if (couponsResult.status === "fulfilled") {
+        couponsResponse = couponsResult.value?.result || [];
+      }
+
+      // Process notifications results
+      if (notificationsResult.status === "fulfilled") {
+        notificationCount = notificationsResult.value?.data?.unread_count || 0;
+      }
+
+      // Process vehicles results
+      if (vehiclesResult.status === "fulfilled") {
+        vehiclesItems = vehiclesResult.value?.result?.vehicles || [];
+      }
+    } else {
+      // Results for non-logged-in users: [banners, workshops]
+      const [bannerResult, workshopResult] = results;
+
+      // Process banner results
+      if (bannerResult.status === "fulfilled") {
+        bannerItems = bannerResult.value?.result || [];
+      }
+
+      // Process workshop results
+      if (workshopResult.status === "fulfilled") {
+        workshopItems = workshopResult.value?.result || [];
       }
     }
 
