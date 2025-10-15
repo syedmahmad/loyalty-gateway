@@ -44,9 +44,7 @@ export class BusinessUnitService {
         "Error validating customer tenant:",
         error?.response?.data || error.message
       );
-      throw new Error(
-        error?.response?.data?.message || "Failed to validating customer tenant"
-      );
+      return false;
     }
   }
 
