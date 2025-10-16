@@ -13,15 +13,16 @@ import {
 
 export class CreateCustomerDto {
   @IsString()
-  @IsNotEmpty()
-  external_customer_id: string;
+  @IsOptional()
+  external_customer_id?: string;
 
   @IsString()
-  @IsNotEmpty()
-  name: string;
+  @IsOptional()
+  name?: string;
 
   @IsEmail()
-  email: string;
+  @IsOptional()
+  email?: string;
 
   @Matches(/^(\+9665\d{8}|\+923\d{9}|\+91\d{10})$/, {
     message:
@@ -30,28 +31,32 @@ export class CreateCustomerDto {
   phone: string;
 
   @IsIn(["male", "female", "other"]) // customize as needed
-  gender: string;
+  @IsOptional()
+  gender?: string;
 
   @IsDateString()
-  DOB: Date;
+  @IsOptional()
+  DOB?: Date;
 
   @IsIn([0, 1])
   @IsOptional()
   status?: 0 | 1;
 
   @IsString()
-  city: string;
+  @IsOptional()
+  city?: string;
 
   @IsString()
   @IsOptional()
-  country: string;
+  country?: string;
 
   @IsString()
   @IsOptional()
-  image_url: string;
+  image_url?: string;
 
   @IsString()
-  address: string;
+  @IsOptional()
+  address?: string;
 }
 
 export class BulkCreateCustomerDto {

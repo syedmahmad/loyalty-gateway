@@ -57,7 +57,9 @@ export class CustomerService {
       const baseUrl = `${req.protocol}://${req.get("host")}`;
       const updatedData = response?.data.map((item) => ({
         ...item,
-        qr_code_url: `${baseUrl}${item.qr_code_url}`,
+        ...(item.qr_code_url
+          ? { qr_code_url: `${baseUrl}${item.qr_code_url}` }
+          : {}),
       }));
 
       return updatedData;

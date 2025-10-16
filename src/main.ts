@@ -1,8 +1,34 @@
 import { NestFactory } from "@nestjs/core";
 import { AppModule } from "./app.module";
 import { TimeoutInterceptor } from "./interceptors/timeout.interceptor";
-import { BadRequestException, ValidationPipe } from "@nestjs/common";
+import {
+  BadRequestException,
+  ValidationError,
+  ValidationPipe,
+} from "@nestjs/common";
 import * as bodyParser from "body-parser";
+
+// Helper function to recursively flatten nested validation errors
+function flattenValidationErrors(
+  errors: ValidationError[],
+  parentPath = "",
+): { field: string; errors: string[] }[] {
+  return errors.flatMap((err) => {
+    const propertyPath = parentPath
+      ? `${parentPath}.${err.property}`
+      : err.property;
+
+    // If there are nested children (arrays or objects), recurse
+    if (err.children && err.children.length) {
+      return flattenValidationErrors(err.children, propertyPath);
+    }
+
+    return {
+      field: propertyPath,
+      errors: err.constraints ? Object.values(err.constraints) : [],
+    };
+  });
+}
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -20,11 +46,8 @@ async function bootstrap() {
       forbidNonWhitelisted: true, // Throw error if there are unexpected properties
       skipMissingProperties: false, // Ensure all required properties are provided
       exceptionFactory: (errors) => {
-        const messages: any = errors.map((err) => ({
-          field: err.property,
-          errors: err.constraints ? Object.values(err.constraints) : [], // ✅ safe fallback
-        })); // take first error message
-        return new BadRequestException(messages); // return plain string instead of array
+        const messages = flattenValidationErrors(errors);
+        return new BadRequestException({ message: messages });
       },
     }),
   );
