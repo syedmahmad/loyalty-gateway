@@ -93,7 +93,12 @@ export class HomeService {
 
       promises.push(
         this.couponsService
-          .getCustomerCoupons(customer_id, tenantUuId, businessUnitUuId)
+          .getCustomerCoupons(
+            customer_id,
+            tenantUuId,
+            businessUnitUuId,
+            language_code,
+          )
           .catch((error) => {
             console.error("Error fetching coupons:", error);
             return { result: [] };
@@ -222,7 +227,7 @@ export class HomeService {
         },
         {
           id: "coupons",
-          items: couponsResponse.length ? couponsResponse : {},
+          items: couponsResponse,
         },
         {
           id: "workshops",
