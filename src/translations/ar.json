@@ -1,0 +1,15 @@
+{
+  "mileage_title": "عدد الكيلومترات",
+  "mileage_placeholder": "٥٠٠٠",
+  "mileage_label": "كم عدد الكيلومترات التي قطعتها سيارتك",
+  "mileage_unit": "كم",
+  "continue_button": "متابعة",
+  "vehicle_make_model": "{make} {model}",
+  "vehicle_year_variant": "{year} • {variant}",
+  "error_invalid_mileage": "يرجى إدخال عدد كيلومترات صالح",
+  "loading": "جارٍ التحميل...",
+  "try_again": "حاول مرة أخرى",
+  "success_message": "تم حفظ البيانات بنجاح",
+  "valuation_title": "تقييم السيارة",
+  "enter_mileage_prompt": "أدخل عدد كيلومترات سيارتك للمتابعة"
+}

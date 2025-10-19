@@ -1,10 +1,16 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
 import axios from "axios";
-import { BadRequestException, Injectable } from "@nestjs/common";
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
 import { EarnLoyaltyDto } from "../dto/earn-loyalty.dto";
 import { BurnLoyaltyDto } from "src/modules/petromin_it/loyalty/dto/burn-loyalty.dto";
 import { BurnTransactionDto } from "../dto/burn-transaction.dto";
+import * as fs from "fs";
+import * as path from "path";
 
 @Injectable()
 export class LoyaltyService {
@@ -232,6 +238,53 @@ export class LoyaltyService {
       const message =
         error?.response?.data || "Unexpected error from sync transactions API";
       throw new (await import("@nestjs/common")).HttpException(message, status);
+    }
+  }
+
+  getTranslations(language_code: string = "en") {
+    try {
+      // Validate language code
+      const supportedLanguages = ["en", "ar"];
+      if (!supportedLanguages.includes(language_code)) {
+        throw new BadRequestException(
+          `Unsupported language code: ${language_code}. Supported languages: ${supportedLanguages.join(", ")}`,
+        );
+      }
+
+      // Construct the path to the translation file - use process.cwd() for more reliable path resolution
+      const translationsPath = path.join(
+        process.cwd(),
+        "src",
+        "translations",
+        `${language_code}.json`,
+      );
+
+      // Check if file exists
+      if (!fs.existsSync(translationsPath)) {
+        throw new NotFoundException(
+          `Translation file not found for language: ${language_code}`,
+        );
+      }
+
+      // Read and parse the JSON file
+      const fileContent = fs.readFileSync(translationsPath, "utf8");
+      const translations = JSON.parse(fileContent);
+
+      // Return the translations with tenant and business unit info for logging/tracking purposes
+      return {
+        language_code,
+        translations,
+      };
+    } catch (error) {
+      if (
+        error instanceof BadRequestException ||
+        error instanceof NotFoundException
+      ) {
+        throw error;
+      }
+
+      const message = error?.message || "Failed to load translations";
+      throw new BadRequestException(message);
     }
   }
 }

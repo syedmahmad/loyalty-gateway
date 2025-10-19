@@ -179,4 +179,9 @@ export class LoyaltyController {
       throw new UnauthorizedException("Invalid or expired token");
     }
   }
+
+  @Get("translations")
+  getTranslations(@Query("language_code") language_code: string = "en") {
+    return this.loyaltyService.getTranslations(language_code);
+  }
 }

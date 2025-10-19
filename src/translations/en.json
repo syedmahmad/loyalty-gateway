@@ -1,0 +1,15 @@
+{
+  "mileage_title": "Mileage",
+  "mileage_placeholder": "5000",
+  "mileage_label": "How much is your car driven",
+  "mileage_unit": "kms",
+  "continue_button": "Continue",
+  "vehicle_make_model": "{make} {model}",
+  "vehicle_year_variant": "{year} • {variant}",
+  "error_invalid_mileage": "Please enter a valid mileage",
+  "loading": "Loading...",
+  "try_again": "Try Again",
+  "success_message": "Your data has been saved successfully",
+  "valuation_title": "Car Valuation",
+  "enter_mileage_prompt": "Enter your car's mileage to continue"
+}
