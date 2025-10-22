@@ -222,6 +222,10 @@ export class HomeService {
           })),
         },
         {
+          id: "services",
+          items: [],
+        },
+        {
           id: "protect_car",
           items: [],
         },
