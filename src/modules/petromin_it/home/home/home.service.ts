@@ -247,6 +247,10 @@ export class HomeService {
           id: "offers",
           items: [],
         },
+        {
+          id: "google_reviews",
+          items: [],
+        },
       ],
     };
   }
