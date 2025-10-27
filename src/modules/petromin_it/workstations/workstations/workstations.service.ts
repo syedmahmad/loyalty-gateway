@@ -155,7 +155,6 @@ export class WorkstationsService {
 
       const data = response?.data ?? {};
       const workstations = data.workstations || [];
-
       const filteredData = workstations.map((ws) => {
         const categories =
           ws.categories?.map((cat) => ({
@@ -165,7 +164,6 @@ export class WorkstationsService {
                 name: sub?.locale?.name || null,
               })) || [],
           })) || [];
-
         // Use formatted address generator
         const address = this.formatAddress(ws);
 
@@ -179,6 +177,7 @@ export class WorkstationsService {
           description: ws.locale?.description || null,
           latitude: ws.address?.latitude || null,
           longitude: ws.address?.longitude || null,
+          city: ws.address?.city?.name || "",
           address: address || null,
           city: ws.address?.city?.name || null,
           logoImage: process.env.WORKSTATION_LOGO_URL || null,
