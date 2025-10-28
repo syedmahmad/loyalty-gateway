@@ -230,6 +230,10 @@ export class HomeService {
           items: [],
         },
         {
+          id: "most_booked_services",
+          items: [],
+        },
+        {
           id: "coupons",
           items: couponsResponse,
         },
