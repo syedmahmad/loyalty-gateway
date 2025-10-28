@@ -1,5 +1,6 @@
-import { Controller, Post, Body } from "@nestjs/common";
+import { Controller, Post, Body, Get, Query } from "@nestjs/common";
 import { WorkstationsService } from "./workstations.service";
+import { GetAllServiceCategoryDto, GetAllServicesDto } from "../dto/workstation.dto";
 
 interface WorkstationsRequestDto {
   limit?: number;
@@ -21,7 +22,17 @@ export class WorkstationsController {
       limit,
       latitude,
       longitude,
-      language_code,
+      language_code
     );
+  }
+
+  @Get("/get-all-services")
+  async getAllServices(@Query() query: GetAllServicesDto) {
+    return this.workstationsService.getAllServices(query);
+  }
+
+  @Get("/get-all-service-category")
+  async getAllServiceCategory(@Query() query: GetAllServiceCategoryDto) {
+    return this.workstationsService.getAllServiceCategory(query);
   }
 }

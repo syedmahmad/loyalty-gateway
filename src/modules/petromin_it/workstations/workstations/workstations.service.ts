@@ -132,7 +132,7 @@ export class WorkstationsService {
     limit: number = 20,
     latitude: number,
     longitude: number,
-    language_code: string,
+    language_code: string
   ) {
     const baseUrl = `${process.env.DRAGON_WORKSHOPS_URL}/workstation`;
     const queryParams = [
@@ -199,18 +199,137 @@ export class WorkstationsService {
         const data = error.response?.data as { message?: string };
         console.error(
           "Error fetching Workstations:",
-          data?.message ?? error.message,
+          data?.message ?? error.message
         );
 
         throw new HttpException(
           data?.message || "Error fetching Workstations",
-          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR,
+          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR
         );
       }
 
       throw new HttpException(
         "Unknown error occurred while fetching workstations",
-        HttpStatus.INTERNAL_SERVER_ERROR,
+        HttpStatus.INTERNAL_SERVER_ERROR
+      );
+    }
+  }
+
+  async getAllServices(filters: {
+    search?: string;
+    status?: string;
+    offset?: number;
+    limit?: number;
+    categoryIds?: string;
+    subCategoryIds?: string;
+  }) {
+    const {
+      search,
+      status,
+      offset = 1,
+      limit = 10,
+      categoryIds,
+      subCategoryIds,
+    } = filters;
+
+    const baseUrl = `${process.env.DRAGON_WORKSHOPS_URL}/workstation-service`;
+
+    const queryParams: string[] = [];
+    if (search) queryParams.push(`search=${search}`);
+    if (status) queryParams.push(`status=${status}`);
+    if (offset) queryParams.push(`offset=${offset}`);
+    if (limit) queryParams.push(`limit=${limit}`);
+    if (categoryIds) queryParams.push(`categoryIds=${categoryIds}`);
+    if (subCategoryIds) queryParams.push(`subCategoryIds=${subCategoryIds}`);
+
+    const apiUrl = `${baseUrl}?${queryParams.join("&")}`;
+    const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
+
+    try {
+      const response = await axios.get(apiUrl, {
+        headers: {
+          "auth-key": authKey,
+        },
+      });
+
+      const data = response?.data ?? {};
+
+      return {
+        success: true,
+        message: "Success",
+        result: data,
+      };
+    } catch (error: any) {
+      if (error instanceof AxiosError) {
+        const data = error.response?.data as { message?: string };
+        console.error(
+          "Error fetching workstations services:",
+          data?.message ?? error.message
+        );
+
+        throw new HttpException(
+          data?.message || "Error fetching workstations services",
+          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR
+        );
+      }
+
+      throw new HttpException(
+        "Unknown error occurred while fetching workstations",
+        HttpStatus.INTERNAL_SERVER_ERROR
+      );
+    }
+  }
+
+  async getAllServiceCategory(filters: {
+    search?: string;
+    status?: string;
+    offset?: number;
+    limit?: number;
+  }) {
+    const { search, status, offset = 1, limit = 10 } = filters;
+
+    const baseUrl = `${process.env.DRAGON_WORKSHOPS_URL}/service-category`;
+
+    const queryParams: string[] = [];
+    if (search) queryParams.push(`search=${search}`);
+    if (status) queryParams.push(`status=${status}`);
+    if (offset) queryParams.push(`offset=${offset}`);
+    if (limit) queryParams.push(`limit=${limit}`);
+
+    const apiUrl = `${baseUrl}?${queryParams.join("&")}`;
+    const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
+
+    try {
+      const response = await axios.get(apiUrl, {
+        headers: {
+          "auth-key": authKey,
+        },
+      });
+
+      const data = response?.data ?? {};
+
+      return {
+        success: true,
+        message: "Success",
+        result: data,
+      };
+    } catch (error: any) {
+      if (error instanceof AxiosError) {
+        const data = error.response?.data as { message?: string };
+        console.error(
+          "Error fetching service category:",
+          data?.message ?? error.message
+        );
+
+        throw new HttpException(
+          data?.message || "Error fetching service category",
+          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR
+        );
+      }
+
+      throw new HttpException(
+        "Unknown error occurred while fetching service category",
+        HttpStatus.INTERNAL_SERVER_ERROR
       );
     }
   }
