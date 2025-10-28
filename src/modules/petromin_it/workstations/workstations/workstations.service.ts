@@ -253,11 +253,23 @@ export class WorkstationsService {
       });
 
       const data = response?.data ?? {};
+      const services = data.services || [];
+      const filteredData = services.map((singleService) => {
+        return {
+          id: singleService.id || null,
+          basePrice: singleService.basePrice || null,
+          totalPrice: singleService.totalPrice || null,
+          image: singleService.image || null,
+          status: singleService.status || null,
+          name: singleService.locale.name || null,
+          description: singleService.locale.description || null,
+        };
+      });
 
       return {
         success: true,
         message: "Success",
-        result: data,
+        result: filteredData,
       };
     } catch (error: any) {
       if (error instanceof AxiosError) {
@@ -307,11 +319,21 @@ export class WorkstationsService {
       });
 
       const data = response?.data ?? {};
+      const serviceCategories = data.serviceCategories || [];
+      const filteredData = serviceCategories.map((singleCategory) => {
+        return {
+          id: singleCategory.id || null,
+          status: singleCategory.status || null,
+          image: singleCategory.image || null,
+          name: singleCategory.locale.name || null,
+          description: singleCategory.locale.description || null,
+        };
+      });
 
       return {
         success: true,
         message: "Success",
-        result: data,
+        result: filteredData,
       };
     } catch (error: any) {
       if (error instanceof AxiosError) {
@@ -372,11 +394,21 @@ export class WorkstationsService {
       });
 
       const data = response?.data ?? {};
+      const subCategories = data.subCategories || [];
+      const filteredData = subCategories.map((singleSubCategory) => {
+        return {
+          id: singleSubCategory.id || null,
+          status: singleSubCategory.status || null,
+          image: singleSubCategory.image || null,
+          name: singleSubCategory.locale.name || null,
+          description: singleSubCategory.locale.description || null,
+        };
+      });
 
       return {
         success: true,
         message: "Success",
-        result: data,
+        result: filteredData,
       };
     } catch (error: any) {
       if (error instanceof AxiosError) {
