@@ -159,4 +159,34 @@ export class CustomerService {
       throw new BadRequestException(error?.response?.data || message);
     }
   }
+
+  async uploadVehicleImage(customerId, files: any) {
+    try {
+      const formData = new FormData();
+
+      files.forEach((file) => {
+        formData.append("files", file.buffer, {
+          filename: file.originalname,
+          contentType: file.mimetype,
+        });
+      });
+
+      const response = await axios.post(
+        `/customers/upload-vehicle-image/${customerId}`,
+        formData,
+        {
+          headers: {
+            ...formData.getHeaders(),
+          },
+        }
+      );
+      return response.data;
+    } catch (error: any) {
+      console.log("error?.response?.data?.message::", error);
+      const message =
+        error?.response?.data?.message || "Failed to upload vechicle image";
+
+      throw new BadRequestException(error?.response?.data || message);
+    }
+  }
 }
