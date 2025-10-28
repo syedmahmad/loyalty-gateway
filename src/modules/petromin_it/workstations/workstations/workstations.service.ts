@@ -333,4 +333,69 @@ export class WorkstationsService {
       );
     }
   }
+
+  async getAllServiceSubCategory(filters: {
+    search?: string;
+    status?: string;
+    categoryIds?: string;
+    page?: number;
+    limit?: number;
+    langCode?: string;
+  }) {
+    const {
+      search,
+      status,
+      page,
+      limit,
+      categoryIds,
+      langCode = "en",
+    } = filters;
+
+    const baseUrl = `${process.env.DRAGON_WORKSHOPS_URL}/service-sub-categories`;
+
+    const queryParams: string[] = [];
+    if (search) queryParams.push(`search=${search}`);
+    if (status) queryParams.push(`status=${status}`);
+    if (categoryIds) queryParams.push(`categoryIds=${categoryIds}`);
+    if (page) queryParams.push(`page=${page}`);
+    if (limit) queryParams.push(`limit=${limit}`);
+    if (langCode) queryParams.push(`langCode=${langCode}`);
+
+    const apiUrl = `${baseUrl}?${queryParams.join("&")}`;
+    const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
+
+    try {
+      const response = await axios.get(apiUrl, {
+        headers: {
+          "auth-key": authKey,
+        },
+      });
+
+      const data = response?.data ?? {};
+
+      return {
+        success: true,
+        message: "Success",
+        result: data,
+      };
+    } catch (error: any) {
+      if (error instanceof AxiosError) {
+        const data = error.response?.data as { message?: string };
+        console.error(
+          "Error fetching service subcategory:",
+          data?.message ?? error.message
+        );
+
+        throw new HttpException(
+          data?.message || "Error fetching service subcategory",
+          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR
+        );
+      }
+
+      throw new HttpException(
+        "Unknown error occurred while fetching service category",
+        HttpStatus.INTERNAL_SERVER_ERROR
+      );
+    }
+  }
 }

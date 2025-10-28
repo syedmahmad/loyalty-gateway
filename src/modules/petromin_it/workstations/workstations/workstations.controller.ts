@@ -1,6 +1,10 @@
 import { Controller, Post, Body, Get, Query } from "@nestjs/common";
 import { WorkstationsService } from "./workstations.service";
-import { GetAllServiceCategoryDto, GetAllServicesDto } from "../dto/workstation.dto";
+import {
+  GetAllServiceCategoryDto,
+  GetAllServicesDto,
+  GetAllServiceSubCategoryDto,
+} from "../dto/workstation.dto";
 
 interface WorkstationsRequestDto {
   limit?: number;
@@ -34,5 +38,10 @@ export class WorkstationsController {
   @Get("/get-all-service-category")
   async getAllServiceCategory(@Query() query: GetAllServiceCategoryDto) {
     return this.workstationsService.getAllServiceCategory(query);
+  }
+
+  @Get("/get-all-service-subcategory")
+  async getAllServiceSubCategory(@Query() query: GetAllServiceSubCategoryDto) {
+    return this.workstationsService.getAllServiceSubCategory(query);
   }
 }
