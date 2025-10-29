@@ -1,5 +1,6 @@
-import { Controller, Get, Query } from "@nestjs/common";
+import { Body, Controller, Post } from "@nestjs/common";
 import { WorkstationsGmbService } from "./workstations-gmb.service";
+import { GetGoogleReviewsDto } from "../dto/workstation.dto";
 
 @Controller("workstations-gmb")
 export class WorkstationsGmbController {
@@ -7,16 +8,8 @@ export class WorkstationsGmbController {
     private readonly workstationsGmbService: WorkstationsGmbService,
   ) {}
 
-  @Get("/google-reviews")
-  async getAllGoogleReviews(
-    @Query("authorName") authorName: string,
-    @Query("page") page: number,
-    @Query("limit") limit: number,
-  ) {
-    return this.workstationsGmbService.getAllGoogleReviews({
-      authorName,
-      page,
-      limit,
-    });
+  @Post("/google-reviews")
+  async getAllGoogleReviews(@Body() body: GetGoogleReviewsDto) {
+    return this.workstationsGmbService.getAllGoogleReviews(body);
   }
 }

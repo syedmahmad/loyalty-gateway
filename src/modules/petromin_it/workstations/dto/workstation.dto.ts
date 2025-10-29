@@ -1,4 +1,12 @@
-import { IsOptional, IsString, IsNumber, IsUUID } from "class-validator";
+import {
+  IsOptional,
+  IsString,
+  IsNumber,
+  IsUUID,
+  IsArray,
+  IsInt,
+  IsEnum,
+} from "class-validator";
 import { Type } from "class-transformer";
 
 export class GetAllServicesDto {
@@ -13,58 +21,6 @@ export class GetAllServicesDto {
   @IsOptional()
   @Type(() => Number)
   @IsNumber()
-  offset?: number;
-
-  @IsOptional()
-  @Type(() => Number)
-  @IsNumber()
-  limit?: number;
-
-  @IsOptional()
-  @IsUUID()
-  categoryIds?: string;
-
-  @IsOptional()
-  @IsUUID()
-  subCategoryIds?: string;
-}
-
-export class GetAllServiceCategoryDto {
-  @IsOptional()
-  @IsString()
-  search?: string;
-
-  @IsOptional()
-  @IsString()
-  status?: string;
-
-  @IsOptional()
-  @Type(() => Number)
-  @IsNumber()
-  offset?: number;
-
-  @IsOptional()
-  @Type(() => Number)
-  @IsNumber()
-  limit?: number;
-}
-
-export class GetAllServiceSubCategoryDto {
-  @IsOptional()
-  @IsString()
-  search?: string;
-
-  @IsOptional()
-  @IsString()
-  status?: string;
-
-  @IsOptional()
-  @IsUUID()
-  categoryIds?: string;
-
-  @IsOptional()
-  @Type(() => Number)
-  @IsNumber()
   page?: number;
 
   @IsOptional()
@@ -73,6 +29,51 @@ export class GetAllServiceSubCategoryDto {
   limit?: number;
 
   @IsOptional()
+  @IsArray()
+  @IsUUID("4", { each: true })
+  categoryIds?: string[];
+
+  @IsOptional()
+  @IsArray()
+  @IsUUID("4", { each: true })
+  subCategoryIds?: string[];
+
+  @IsOptional()
   @IsString()
   langCode?: string;
+}
+export class GetGoogleReviewsDto {
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  page: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  limit: number;
+
+  @IsOptional()
+  @IsString()
+  rating?: string;
+
+  @IsOptional()
+  @IsString()
+  language?: string;
+
+  @IsOptional()
+  @IsString()
+  authorName?: string;
+
+  @IsOptional()
+  @IsString()
+  workstationId?: string;
+
+  @IsOptional()
+  @IsString()
+  sortBy?: string;
+
+  @IsOptional()
+  @IsEnum(["ASC", "DESC"])
+  order?: "ASC" | "DESC";
 }
