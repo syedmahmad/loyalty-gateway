@@ -1,10 +1,7 @@
-import { Controller, Post, Body, Get, Query } from "@nestjs/common";
+/* eslint-disable prettier/prettier */
+import { Controller, Post, Body } from "@nestjs/common";
 import { WorkstationsService } from "./workstations.service";
-import {
-  GetAllServiceCategoryDto,
-  GetAllServicesDto,
-  GetAllServiceSubCategoryDto,
-} from "../dto/workstation.dto";
+import { GetAllServicesDto } from "../dto/workstation.dto";
 
 interface WorkstationsRequestDto {
   limit?: number;
@@ -30,18 +27,18 @@ export class WorkstationsController {
     );
   }
 
-  @Get("/get-all-services")
-  async getAllServices(@Query() query: GetAllServicesDto) {
-    return this.workstationsService.getAllServices(query);
+  @Post("/get-all-services")
+  async getAllServices(@Body() body: GetAllServicesDto) {
+    return this.workstationsService.getAllServices(body);
   }
 
-  @Get("/get-all-service-category")
-  async getAllServiceCategory(@Query() query: GetAllServiceCategoryDto) {
-    return this.workstationsService.getAllServiceCategory(query);
+  @Post("/get-all-service-category")
+  async getAllServiceCategory(@Body() body: GetAllServicesDto) {
+    return this.workstationsService.getAllServiceCategory(body);
   }
 
-  @Get("/get-all-service-subcategory")
-  async getAllServiceSubCategory(@Query() query: GetAllServiceSubCategoryDto) {
-    return this.workstationsService.getAllServiceSubCategory(query);
+  @Post("/get-all-service-subcategory")
+  async getAllServiceSubCategory(@Body() body: GetAllServicesDto) {
+    return this.workstationsService.getAllServiceSubCategory(body);
   }
 }

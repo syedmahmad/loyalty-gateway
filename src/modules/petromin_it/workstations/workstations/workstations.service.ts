@@ -1,8 +1,10 @@
+/* eslint-disable prettier/prettier */
 /* eslint-disable @typescript-eslint/no-unsafe-call */
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { Injectable, HttpException, HttpStatus } from "@nestjs/common";
 import axios, { AxiosError } from "axios";
+import { GetAllServicesDto } from "../dto/workstation.dto";
 
 @Injectable()
 export class WorkstationsService {
@@ -215,38 +217,12 @@ export class WorkstationsService {
     }
   }
 
-  async getAllServices(filters: {
-    search?: string;
-    status?: string;
-    offset?: number;
-    limit?: number;
-    categoryIds?: string;
-    subCategoryIds?: string;
-  }) {
-    const {
-      search,
-      status,
-      offset = 1,
-      limit = 10,
-      categoryIds,
-      subCategoryIds,
-    } = filters;
-
-    const baseUrl = `${process.env.DRAGON_WORKSHOPS_URL}/workstation-service`;
-
-    const queryParams: string[] = [];
-    if (search) queryParams.push(`search=${search}`);
-    if (status) queryParams.push(`status=${status}`);
-    if (offset) queryParams.push(`offset=${offset}`);
-    if (limit) queryParams.push(`limit=${limit}`);
-    if (categoryIds) queryParams.push(`categoryIds=${categoryIds}`);
-    if (subCategoryIds) queryParams.push(`subCategoryIds=${subCategoryIds}`);
-
-    const apiUrl = `${baseUrl}?${queryParams.join("&")}`;
+  async getAllServices(filters: GetAllServicesDto) {
+    const baseUrl = `${process.env.DRAGON_WORKSHOPS_URL}/fe/service/list`;
     const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
 
     try {
-      const response = await axios.get(apiUrl, {
+      const response = await axios.post(baseUrl, filters, {
         headers: {
           "auth-key": authKey,
         },
@@ -256,13 +232,12 @@ export class WorkstationsService {
       const services = data.services || [];
       const filteredData = services.map((singleService) => {
         return {
-          id: singleService.id || null,
-          basePrice: singleService.basePrice || null,
-          totalPrice: singleService.totalPrice || null,
-          image: singleService.image || null,
-          status: singleService.status || null,
-          name: singleService.locale.name || null,
-          description: singleService.locale.description || null,
+          id: singleService?.id || null,
+          basePrice: singleService?.basePrice || null,
+          totalPrice: singleService?.totalPrice || null,
+          image: singleService?.image || null,
+          name: singleService?.locale?.name || null,
+          description: singleService?.locale?.description || null,
         };
       });
 
@@ -270,6 +245,9 @@ export class WorkstationsService {
         success: true,
         message: "Success",
         result: filteredData,
+        total: data?.total,
+        page: data?.page,
+        limit: data?.limit,
       };
     } catch (error: any) {
       if (error instanceof AxiosError) {
@@ -292,27 +270,12 @@ export class WorkstationsService {
     }
   }
 
-  async getAllServiceCategory(filters: {
-    search?: string;
-    status?: string;
-    offset?: number;
-    limit?: number;
-  }) {
-    const { search, status, offset = 1, limit = 10 } = filters;
-
-    const baseUrl = `${process.env.DRAGON_WORKSHOPS_URL}/service-category`;
-
-    const queryParams: string[] = [];
-    if (search) queryParams.push(`search=${search}`);
-    if (status) queryParams.push(`status=${status}`);
-    if (offset) queryParams.push(`offset=${offset}`);
-    if (limit) queryParams.push(`limit=${limit}`);
-
-    const apiUrl = `${baseUrl}?${queryParams.join("&")}`;
+  async getAllServiceCategory(filters: GetAllServicesDto) {
+    const baseUrl = `${process.env.DRAGON_WORKSHOPS_URL}/fe/service/category/list`;
     const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
 
     try {
-      const response = await axios.get(apiUrl, {
+      const response = await axios.post(baseUrl, filters, {
         headers: {
           "auth-key": authKey,
         },
@@ -322,11 +285,10 @@ export class WorkstationsService {
       const serviceCategories = data.serviceCategories || [];
       const filteredData = serviceCategories.map((singleCategory) => {
         return {
-          id: singleCategory.id || null,
-          status: singleCategory.status || null,
-          image: singleCategory.image || null,
-          name: singleCategory.locale.name || null,
-          description: singleCategory.locale.description || null,
+          id: singleCategory?.id || null,
+          image: singleCategory?.image || null,
+          name: singleCategory?.locale?.name || null,
+          description: singleCategory?.locale?.description || null,
         };
       });
 
@@ -334,6 +296,9 @@ export class WorkstationsService {
         success: true,
         message: "Success",
         result: filteredData,
+        total: data?.total,
+        page: data?.page,
+        limit: data?.limit,
       };
     } catch (error: any) {
       if (error instanceof AxiosError) {
@@ -356,38 +321,12 @@ export class WorkstationsService {
     }
   }
 
-  async getAllServiceSubCategory(filters: {
-    search?: string;
-    status?: string;
-    categoryIds?: string;
-    page?: number;
-    limit?: number;
-    langCode?: string;
-  }) {
-    const {
-      search,
-      status,
-      page,
-      limit,
-      categoryIds,
-      langCode = "en",
-    } = filters;
-
+  async getAllServiceSubCategory(filters: GetAllServicesDto) {
     const baseUrl = `${process.env.DRAGON_WORKSHOPS_URL}/service-sub-categories`;
-
-    const queryParams: string[] = [];
-    if (search) queryParams.push(`search=${search}`);
-    if (status) queryParams.push(`status=${status}`);
-    if (categoryIds) queryParams.push(`categoryIds=${categoryIds}`);
-    if (page) queryParams.push(`page=${page}`);
-    if (limit) queryParams.push(`limit=${limit}`);
-    if (langCode) queryParams.push(`langCode=${langCode}`);
-
-    const apiUrl = `${baseUrl}?${queryParams.join("&")}`;
     const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
 
     try {
-      const response = await axios.get(apiUrl, {
+      const response = await axios.post(baseUrl, filters, {
         headers: {
           "auth-key": authKey,
         },
@@ -395,13 +334,13 @@ export class WorkstationsService {
 
       const data = response?.data ?? {};
       const subCategories = data.subCategories || [];
+
       const filteredData = subCategories.map((singleSubCategory) => {
         return {
-          id: singleSubCategory.id || null,
-          status: singleSubCategory.status || null,
-          image: singleSubCategory.image || null,
-          name: singleSubCategory.locale.name || null,
-          description: singleSubCategory.locale.description || null,
+          id: singleSubCategory?.id || null,
+          image: singleSubCategory?.image || null,
+          name: singleSubCategory?.locale?.name || null,
+          description: singleSubCategory?.locale?.description || null,
         };
       });
 
@@ -409,6 +348,9 @@ export class WorkstationsService {
         success: true,
         message: "Success",
         result: filteredData,
+        total: data?.total,
+        page: data?.page,
+        limit: data?.limit,
       };
     } catch (error: any) {
       if (error instanceof AxiosError) {
