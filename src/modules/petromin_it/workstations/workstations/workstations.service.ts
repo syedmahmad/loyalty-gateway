@@ -233,11 +233,13 @@ export class WorkstationsService {
       const filteredData = services.map((singleService) => {
         return {
           id: singleService?.id || null,
+          categoryId: singleService?.category?.id || null,
           basePrice: singleService?.basePrice || null,
           totalPrice: singleService?.totalPrice || null,
           image: singleService?.image || null,
           name: singleService?.locale?.name || null,
           description: singleService?.locale?.description || null,
+          estimatedMinutes: singleService?.estimatedMinutes || null
         };
       });
 
