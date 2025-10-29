@@ -327,7 +327,7 @@ export class WorkstationsService {
   }
 
   async getAllServiceSubCategory(filters: GetAllServicesDto) {
-    const baseUrl = `${process.env.DRAGON_WORKSHOPS_URL}/service-sub-categories`;
+    const baseUrl = `${process.env.DRAGON_WORKSHOPS_URL}/fe/service/sub-category/list`;
     const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
 
     try {
