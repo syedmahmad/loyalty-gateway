@@ -77,3 +77,43 @@ export class GetGoogleReviewsDto {
   @IsEnum(["ASC", "DESC"])
   order?: "ASC" | "DESC";
 }
+
+export class GetWorkstationServicesDto {
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  page?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  limit?: number;
+
+  @IsOptional()
+  @IsString()
+  search?: string;
+
+  @IsOptional()
+  @IsArray()
+  @Type(() => Number)
+  status?: number[];
+
+  @IsOptional()
+  @IsString()
+  langCode?: string;
+
+  @IsOptional()
+  @IsArray()
+  @IsUUID("all", { each: true })
+  serviceIds?: string[];
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 8 })
+  latitude?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 8 })
+  longitude?: number;
+}

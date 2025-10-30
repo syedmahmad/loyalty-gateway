@@ -4,7 +4,10 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { Injectable, HttpException, HttpStatus } from "@nestjs/common";
 import axios, { AxiosError } from "axios";
-import { GetAllServicesDto } from "../dto/workstation.dto";
+import {
+  GetAllServicesDto,
+  GetWorkstationServicesDto,
+} from "../dto/workstation.dto";
 
 @Injectable()
 export class WorkstationsService {
@@ -130,26 +133,12 @@ export class WorkstationsService {
       .trim();
   }
 
-  async getWorkstations(
-    limit: number = 20,
-    latitude: number,
-    longitude: number,
-    language_code: string
-  ) {
-    const baseUrl = `${process.env.DRAGON_WORKSHOPS_URL}/workstation`;
-    const queryParams = [
-      `latitude=${latitude}`,
-      `longitude=${longitude}`,
-      `langCode=${language_code}`,
-    ];
-    if (limit !== undefined && limit !== null) {
-      queryParams.unshift(`page=1&limit=${limit}`);
-    }
-    const apiUrl = `${baseUrl}?${queryParams.join("&")}`;
+  async getWorkstations(filters: GetWorkstationServicesDto) {
+    const apiUrl = `${process.env.DRAGON_WORKSHOPS_URL}/fe/workstation/list`;
     const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
 
     try {
-      const response = await axios.get(apiUrl, {
+      const response = await axios.post(apiUrl, filters, {
         headers: {
           "auth-key": authKey,
         },
@@ -174,6 +163,13 @@ export class WorkstationsService {
             ws.workingHours.map(({ id, ...rest }) => rest)
           : [];
 
+        const services = ws.services.map((service) => {
+          return {
+            id: service?.id || null,
+            name: service?.locale?.name || null,
+          };
+        });
+
         return {
           name: ws.locale?.name || null,
           description: ws.locale?.description || null,
@@ -188,6 +184,7 @@ export class WorkstationsService {
           rating: "",
           reviewCount: "",
           categories,
+          services,
         };
       });
 
@@ -195,6 +192,9 @@ export class WorkstationsService {
         success: true,
         message: "Success",
         result: filteredData,
+        total: data?.total,
+        page: data?.page,
+        limit: data?.limit,
       };
     } catch (error: any) {
       if (error instanceof AxiosError) {
