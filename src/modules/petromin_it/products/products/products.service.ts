@@ -29,6 +29,7 @@ export class ProductsService {
           price: product?.price || null,
           name: product?.locale?.name || null,
           description: product.locale?.description || null,
+          image: product?.image || null
         };
       });
 
