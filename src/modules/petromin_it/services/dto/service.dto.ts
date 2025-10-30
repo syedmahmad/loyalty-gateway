@@ -1,5 +1,11 @@
 import { Type } from "class-transformer";
-import { IsNumber, IsOptional, IsString } from "class-validator";
+import {
+  IsArray,
+  IsNumber,
+  IsOptional,
+  IsString,
+  IsUUID,
+} from "class-validator";
 
 export class GetServicesPackageDto {
   @IsOptional()
@@ -25,14 +31,7 @@ export class GetServicesPackageDto {
   langCode?: string;
 
   @IsOptional()
-  @IsString()
-  categoryId?: string;
-
-  @IsOptional()
-  @IsString()
-  subCategoryId?: string;
-
-  @IsOptional()
-  @IsString()
-  asset?: string;
+  @IsArray()
+  @IsUUID("all", { each: true })
+  serviceIds?: string[];
 }
