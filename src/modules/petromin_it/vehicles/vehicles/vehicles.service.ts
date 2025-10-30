@@ -64,6 +64,34 @@ export class VehiclesService {
     }
   }
 
+  async addCustomerVehicleImages(tenantId, bUId, body) {
+    try {
+      const response = await axios.post(`/vehicles/upload/images`, body, {
+        headers: {
+          "x-tenant-id": tenantId,
+          "x-business-unit-id": bUId,
+        },
+      });
+      return response.data;
+    } catch (error: any) {
+      console.error(
+        "Error while adding customers vehicles:",
+        error?.response?.data || error.message,
+      );
+
+      const errResponse = error?.response?.data;
+      throw new HttpException(
+        {
+          success: false,
+          message: errResponse?.message || "Failed to add customers vehicle",
+          error: errResponse?.error || "Request Error",
+          statusCode: errResponse?.statusCode || 500,
+        },
+        errResponse?.statusCode || 500,
+      );
+    }
+  }
+
   async addServiceFeedback(body) {
     try {
       await axios.post(
