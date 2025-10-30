@@ -1,0 +1,76 @@
+/* eslint-disable prettier/prettier */
+/* eslint-disable @typescript-eslint/no-unsafe-call */
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+import { Injectable, HttpException, HttpStatus } from "@nestjs/common";
+import axios, { AxiosError } from "axios";
+import { GetServicesPackageDto } from "../dto/service.dto";
+
+@Injectable()
+export class ServicesService {
+  async getPackages(filters: GetServicesPackageDto) {
+    const apiUrl = `${process.env.DRAGON_WORKSHOPS_URL}/fe/package/list`;
+    const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
+
+    try {
+      const response = await axios.post(apiUrl, filters, {
+        headers: {
+          "auth-key": authKey,
+        },
+      });
+
+      const data = response?.data ?? {};
+      const packages = data.packages || [];
+      const filteredData = packages.map((singlepackage) => {
+        const services = singlepackage.services.map((singleService) => {
+          return {
+            id: singleService?.service?.id || null,
+            basePrice: singleService?.service?.basePrice || null,
+            totalPrice: singleService?.service?.totalPrice || null,
+            labourCharges: singleService?.service?.labourCharges || null,
+            estimatedMinutes: singleService?.service?.estimatedMinutes || null,
+            image: singleService?.service?.image || null,
+            name: singleService?.service?.locale?.name || null,
+            description: singleService?.service?.locale?.description || null,
+          };
+        });
+
+        return {
+          id: singlepackage?.id || null,
+          totalPrice: singlepackage?.totalPrice || null,
+          discount: singlepackage?.discount || null,
+          name: singlepackage?.locale?.name || null,
+          description: singlepackage.locale?.description || null,
+          services,
+        };
+      });
+
+      return {
+        success: true,
+        message: "Success",
+        result: filteredData,
+        total: data?.total,
+        page: data?.page,
+        limit: data?.limit,
+      };
+    } catch (error: any) {
+      if (error instanceof AxiosError) {
+        const data = error.response?.data as { message?: string };
+        console.error(
+          "Error fetching package:",
+          data?.message ?? error.message
+        );
+
+        throw new HttpException(
+          data?.message || "Error fetching package",
+          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR
+        );
+      }
+
+      throw new HttpException(
+        "Unknown error occurred while fetching package",
+        HttpStatus.INTERNAL_SERVER_ERROR
+      );
+    }
+  }
+}

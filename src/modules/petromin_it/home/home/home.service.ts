@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { BadGatewayException, Injectable } from "@nestjs/common";
@@ -20,7 +21,7 @@ export class HomeService {
     private readonly notificationService: NotificationService,
     private readonly vehicleService: VehiclesService,
     private readonly preferencesService: PreferencesService,
-    private readonly workstationsService: WorkstationsService,
+    private readonly workstationsService: WorkstationsService
   ) {}
 
   /**
@@ -34,7 +35,7 @@ export class HomeService {
     customer_id: string,
     latitude: string,
     longitude: string,
-    limit: number = 20,
+    limit: number = 20
   ): Promise<HomePageResponseDto> {
     // Initialize default values
     let customerData: any = {};
@@ -53,24 +54,24 @@ export class HomeService {
       this.bannerService.getBanners("en").catch((error) => {
         console.error("Error fetching banners:", error);
         return { result: [] };
-      }),
+      })
     );
 
     promises.push(
       this.workstationsService
-        .getWorkstations(
+        .getWorkstations({
           limit,
-          parseFloat(latitude),
-          parseFloat(longitude),
-          language_code,
-        )
+          latitude: parseFloat(latitude),
+          longitude: parseFloat(longitude),
+          langCode: language_code,
+        })
         .catch((error) => {
           console.error(
             "Error fetching workshops:",
-            error?.response?.data || error,
+            error?.response?.data || error
           );
           return { result: [] };
-        }),
+        })
     );
 
     // If logged in, add user-specific service calls
@@ -79,7 +80,7 @@ export class HomeService {
         this.profileService.getProfile(customer_id).catch((error) => {
           console.error("Error fetching customer profile:", error);
           return { result: {} };
-        }),
+        })
       );
 
       promises.push(
@@ -88,7 +89,7 @@ export class HomeService {
           .catch((error) => {
             console.error("Error fetching preferences:", error);
             return { preferred_lang: language_code };
-          }),
+          })
       );
 
       promises.push(
@@ -97,12 +98,12 @@ export class HomeService {
             customer_id,
             tenantUuId,
             businessUnitUuId,
-            language_code,
+            language_code
           )
           .catch((error) => {
             console.error("Error fetching coupons:", error);
             return { result: [] };
-          }),
+          })
       );
 
       promises.push(
@@ -111,12 +112,12 @@ export class HomeService {
             customer_id,
             1, // default page
             10, // default offset
-            "en", // default language_code
+            "en" // default language_code
           )
           .catch((error) => {
             console.error("Error fetching notifications:", error);
             return { data: { unread_count: 0 } };
-          }),
+          })
       );
 
       promises.push(
@@ -125,7 +126,7 @@ export class HomeService {
           .catch((error) => {
             console.error("Error fetching vehicles:", error);
             return { result: { vehicles: [] } };
-          }),
+          })
       );
     }
 
@@ -264,14 +265,14 @@ export class HomeService {
     let faqItems: any[] = [];
     try {
       const faqRes = await axios.get(
-        `https://cmsapidev.gogomotor.com/api/v1/faq?langcode=${language_code}`,
+        `https://cmsapidev.gogomotor.com/api/v1/faq?langcode=${language_code}`
       );
 
       faqItems = faqRes.data?.data || [];
     } catch (error) {
       console.error("Error fetching FAQ:", error);
       throw new BadGatewayException(
-        "Something went wrong the faq api gave error",
+        "Something went wrong the faq api gave error"
       );
     }
 
@@ -299,7 +300,7 @@ export class HomeService {
     } catch (error) {
       console.error(
         "Error fetching workshops:",
-        error?.response?.data || error,
+        error?.response?.data || error
       );
     }
 
