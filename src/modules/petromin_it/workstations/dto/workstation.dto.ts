@@ -6,6 +6,7 @@ import {
   IsArray,
   IsInt,
   IsEnum,
+  IsBoolean,
 } from "class-validator";
 import { Type } from "class-transformer";
 
@@ -41,6 +42,11 @@ export class GetAllServicesDto {
   @IsOptional()
   @IsString()
   langCode?: string;
+
+  @IsOptional()
+  @Type(() => Boolean)
+  @IsBoolean()
+  most_booked_services?: boolean;
 }
 export class GetGoogleReviewsDto {
   @IsOptional()

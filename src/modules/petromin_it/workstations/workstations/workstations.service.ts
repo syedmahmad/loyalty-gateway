@@ -230,7 +230,7 @@ export class WorkstationsService {
 
       const data = response?.data ?? {};
       const services = data.services || [];
-      const filteredData = services.map((singleService) => {
+      let filteredData = services.map((singleService) => {
         return {
           id: singleService?.id || null,
           categoryId: singleService?.category?.id || null,
@@ -245,6 +245,11 @@ export class WorkstationsService {
           applicable_warranty: null,
         };
       });
+
+      // If most_booked_services = true → keep every 2nd service
+      if (filters.most_booked_services === true) {
+        filteredData = filteredData.filter((_, index) => index % 2 === 1);
+      }
 
       return {
         success: true,
