@@ -41,6 +41,7 @@ export class ServicesService {
           discount: singlepackage?.discount || null,
           name: singlepackage?.locale?.name || null,
           description: singlepackage.locale?.description || null,
+          image: singlepackage?.image || null,
           services,
         };
       });
