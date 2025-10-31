@@ -182,7 +182,7 @@ export class WorkstationsService {
           distance: `${ws.distance ? ws.distance.toFixed(2) : 0} km`,
           phoneNumber: `${ws.phoneCode ? ws.phoneNumber : ""}`,
           rating: "",
-          reviewCount: "",
+          reviewCount: ws?.gmbSummary?.reviewCount || 0,
           categories,
           services,
         };
