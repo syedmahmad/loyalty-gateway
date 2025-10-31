@@ -181,7 +181,7 @@ export class WorkstationsService {
           operatingHours: operatingHours || [],
           distance: `${ws.distance ? ws.distance.toFixed(2) : 0} km`,
           phoneNumber: `${ws.phoneCode ? ws.phoneNumber : ""}`,
-          rating: "",
+          rating: ws?.gmbSummary?.totalRating || "",
           reviewCount: ws?.gmbSummary?.reviewCount || 0,
           categories,
           services,
