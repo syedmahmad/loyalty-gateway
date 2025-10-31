@@ -1,6 +1,7 @@
 import { Type } from "class-transformer";
 import {
   IsArray,
+  IsBoolean,
   IsNumber,
   IsOptional,
   IsString,
@@ -34,4 +35,9 @@ export class GetServicesPackageDto {
   @IsArray()
   @IsUUID("all", { each: true })
   serviceIds?: string[];
+
+  @IsOptional()
+  @Type(() => Boolean)
+  @IsBoolean()
+  most_booked_services?: boolean;
 }

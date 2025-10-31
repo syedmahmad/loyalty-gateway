@@ -182,7 +182,7 @@ export class WorkstationsService {
           distance: `${ws.distance ? ws.distance.toFixed(2) : 0} km`,
           phoneNumber: `${ws.phoneCode ? ws.phoneNumber : ""}`,
           rating: ws?.gmbSummary?.totalRating || "",
-          reviewCount: ws?.gmbSummary?.reviewCount || "",
+          reviewCount: ws?.gmbSummary?.reviewCount || 0,
           categories,
           services,
         };
@@ -221,8 +221,13 @@ export class WorkstationsService {
     const baseUrl = `${process.env.DRAGON_WORKSHOPS_URL}/fe/service/list`;
     const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
 
+    const payloadObj = {
+      ...filters,
+      isMostBooked: filters?.most_booked_services ? 1 : 0,
+    };
+
     try {
-      const response = await axios.post(baseUrl, filters, {
+      const response = await axios.post(baseUrl, payloadObj, {
         headers: {
           "auth-key": authKey,
         },
@@ -230,7 +235,7 @@ export class WorkstationsService {
 
       const data = response?.data ?? {};
       const services = data.services || [];
-      let filteredData = services.map((singleService) => {
+      const filteredData = services.map((singleService) => {
         return {
           id: singleService?.id || null,
           categoryId: singleService?.category?.id || null,
@@ -245,11 +250,6 @@ export class WorkstationsService {
           applicable_warranty: null,
         };
       });
-
-      // If most_booked_services = true → keep every 2nd service
-      if (filters.most_booked_services === true) {
-        filteredData = filteredData.filter((_, index) => index % 2 === 1);
-      }
 
       return {
         success: true,

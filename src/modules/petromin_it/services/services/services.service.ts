@@ -12,8 +12,13 @@ export class ServicesService {
     const apiUrl = `${process.env.DRAGON_WORKSHOPS_URL}/fe/package/list`;
     const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
 
+    const payloadObj = {
+      ...filters,
+      isMostBooked: filters?.most_booked_services ? 1 : 0,
+    };
+
     try {
-      const response = await axios.post(apiUrl, filters, {
+      const response = await axios.post(apiUrl, payloadObj, {
         headers: {
           "auth-key": authKey,
         },
