@@ -224,6 +224,7 @@ export class WorkstationsService {
     const payloadObj = {
       ...filters,
       isMostBooked: filters?.most_booked_services ? 1 : 0,
+      isRecommended: filters?.is_recommended ? 1 : 0,
     };
 
     try {
@@ -245,7 +246,7 @@ export class WorkstationsService {
           name: singleService?.locale?.name || null,
           description: singleService?.locale?.description || null,
           estimatedMinutes: singleService?.estimatedMinutes || null,
-          is_recommended: null,
+          is_recommended: singleService?.isRecommended || 0,
           service_duration: null,
           applicable_warranty: null,
         };

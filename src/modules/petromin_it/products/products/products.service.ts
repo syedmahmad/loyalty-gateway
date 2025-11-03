@@ -12,8 +12,13 @@ export class ProductsService {
     const apiUrl = `${process.env.DRAGON_WORKSHOPS_URL}/fe/product/list`;
     const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
 
+    const payloadObj = {
+      ...filters,
+      isTrending: filters?.isTrending ? 1 : 0,
+    };
+
     try {
-      const response = await axios.post(apiUrl, filters, {
+      const response = await axios.post(apiUrl, payloadObj, {
         headers: {
           "auth-key": authKey,
         },
@@ -29,7 +34,8 @@ export class ProductsService {
           price: product?.price || null,
           name: product?.locale?.name || null,
           description: product.locale?.description || null,
-          image: product?.image || null
+          image: product?.image || null,
+          isTrending: product?.isTrending || 0,
         };
       });
 

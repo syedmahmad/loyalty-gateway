@@ -40,4 +40,9 @@ export class GetServicesPackageDto {
   @Type(() => Boolean)
   @IsBoolean()
   most_booked_services?: boolean;
+
+  @IsOptional()
+  @Type(() => Boolean)
+  @IsBoolean()
+  is_recommended?: boolean;
 }

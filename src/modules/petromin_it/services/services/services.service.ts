@@ -15,6 +15,7 @@ export class ServicesService {
     const payloadObj = {
       ...filters,
       isMostBooked: filters?.most_booked_services ? 1 : 0,
+      isRecommended: filters?.is_recommended ? 1 : 0,
     };
 
     try {
@@ -47,6 +48,8 @@ export class ServicesService {
           name: singlepackage?.locale?.name || null,
           description: singlepackage.locale?.description || null,
           image: singlepackage?.image || null,
+          most_booked_services: singlepackage?.isMostBooked || 0,
+          is_recommended: singlepackage?.isRecommended || 0,
           services,
         };
       });
