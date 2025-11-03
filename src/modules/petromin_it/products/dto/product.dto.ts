@@ -1,5 +1,5 @@
 import { Type } from "class-transformer";
-import { IsNumber, IsOptional, IsString } from "class-validator";
+import { IsBoolean, IsNumber, IsOptional, IsString } from "class-validator";
 
 export class GetProductServicesDto {
   @IsOptional()
@@ -35,4 +35,9 @@ export class GetProductServicesDto {
   @IsOptional()
   @IsString()
   asset?: string;
+
+  @IsOptional()
+  @Type(() => Boolean)
+  @IsBoolean()
+  isTrending?: boolean;
 }
