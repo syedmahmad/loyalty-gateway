@@ -18,20 +18,9 @@ export class VehiclesService {
       });
       return response.data;
     } catch (error: any) {
-      console.error(
-        "Error while fetching customers vehicles:",
-        error?.response?.data || error.message,
-      );
-
-      const errResponse = error?.response?.data;
       throw new HttpException(
-        {
-          success: false,
-          message: errResponse?.message || "Failed to fetch customers vehicle",
-          error: errResponse?.error || "Request Error",
-          statusCode: errResponse?.statusCode || 500,
-        },
-        errResponse?.statusCode || 500,
+        error.response?.data || "Failed to fetch customers vehicle",
+        error.response?.status || 500,
       );
     }
   }
@@ -44,7 +33,6 @@ export class VehiclesService {
           "x-business-unit-id": bUId,
         },
       });
-      return response.data;
     } catch (error: any) {
       console.error(
         "Error while adding customers vehicles:",

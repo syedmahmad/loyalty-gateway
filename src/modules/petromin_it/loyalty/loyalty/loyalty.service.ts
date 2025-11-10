@@ -3,6 +3,7 @@
 import axios from "axios";
 import {
   BadRequestException,
+  HttpException,
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
@@ -97,10 +98,10 @@ export class LoyaltyService {
       );
       return response.data;
     } catch (error) {
-      const message =
-        error?.response?.data?.message || "Failed to get earn history";
-
-      throw new BadRequestException(error?.response?.data || message);
+      throw new HttpException(
+        error.response?.data || "Failed to get earn history",
+        error.response?.status || 500,
+      );
     }
   }
 
@@ -126,10 +127,10 @@ export class LoyaltyService {
       );
       return response.data;
     } catch (error) {
-      const message =
-        error?.response?.data?.message || "Failed to get burn history";
-
-      throw new BadRequestException(error?.response?.data || message);
+      throw new HttpException(
+        error.response?.data || "Failed to get burn history",
+        error.response?.status || 500,
+      );
     }
   }
 
@@ -155,10 +156,10 @@ export class LoyaltyService {
       );
       return response.data;
     } catch (error) {
-      const message =
-        error?.response?.data?.message || "Failed to get transaction history";
-
-      throw new BadRequestException(error?.response?.data || message);
+      throw new HttpException(
+        error.response?.data || "Failed to get transaction history",
+        error.response?.status || 500,
+      );
     }
   }
 
@@ -176,10 +177,10 @@ export class LoyaltyService {
       );
       return response.data;
     } catch (error: any) {
-      const status: any = error.response?.status || 500;
-      const message =
-        error?.response?.data || "Unexpected error from sync transactions API";
-      throw new (await import("@nestjs/common")).HttpException(message, status);
+      throw new HttpException(
+        error.response?.data || "Unexpected error from sync transactions API",
+        error.response?.status || 500,
+      );
     }
   }
 
@@ -196,10 +197,10 @@ export class LoyaltyService {
       );
       return response.data;
     } catch (error: any) {
-      const status: any = error.response?.status || 500;
-      const message =
-        error?.response?.data || "Unexpected error from sync transactions API";
-      throw new (await import("@nestjs/common")).HttpException(message, status);
+      throw new HttpException(
+        error.response?.data || "Unexpected error from sync transactions API",
+        error.response?.status || 500,
+      );
     }
   }
 
@@ -276,15 +277,10 @@ export class LoyaltyService {
         translations,
       };
     } catch (error) {
-      if (
-        error instanceof BadRequestException ||
-        error instanceof NotFoundException
-      ) {
-        throw error;
-      }
-
-      const message = error?.message || "Failed to load translations";
-      throw new BadRequestException(message);
+      throw new HttpException(
+        error.response?.data || "Failed to load translations",
+        error.response?.status || 500,
+      );
     }
   }
 }
