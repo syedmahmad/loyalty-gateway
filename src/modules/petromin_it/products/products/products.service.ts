@@ -67,4 +67,73 @@ export class ProductsService {
       );
     }
   }
+
+  async getSingleProduct(id, filters) {
+    const baseUrl = `${process.env.DRAGON_WORKSHOPS_URL}/fe/product/${id}`;
+    const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
+
+    try {
+      const response = await axios.get(baseUrl, {
+        headers: {
+          "auth-key": authKey,
+          "accept-language": filters.langCode || "en",
+        },
+      });
+
+      const data = response?.data ?? {};
+      const product = data.product || [];
+
+      const images =
+        product?.images &&
+        product?.images?.map((singleImage: { id: string; url: string }) => {
+          return {
+            url: singleImage.url,
+          };
+        });
+
+      const serviceArr =
+        product?.serviceProducts &&
+        product?.serviceProducts?.map((singleService: any) => {
+          return {
+            id: singleService?.service?.id || null,
+            label: singleService?.service?.locale?.name || null,
+            image: singleService?.service?.images?.[0]?.url,
+          };
+        });
+
+      const filteredData = {
+        id: product?.id || null,
+        name: product?.locale?.name || null,
+        price: {
+          actual: product?.price || null,
+          original: product?.price || null,
+        },
+        images,
+        servicesIncluded: serviceArr,
+      };
+      return {
+        success: true,
+        message: "Success",
+        result: filteredData,
+      };
+    } catch (error: any) {
+      if (error instanceof AxiosError) {
+        const data = error.response?.data as { message?: string };
+        console.error(
+          "Error fetching product:",
+          data?.message ?? error.message
+        );
+
+        throw new HttpException(
+          data?.message || "Error fetching product ",
+          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR
+        );
+      }
+
+      throw new HttpException(
+        "Unknown error occurred while fetching product",
+        HttpStatus.INTERNAL_SERVER_ERROR
+      );
+    }
+  }
 }

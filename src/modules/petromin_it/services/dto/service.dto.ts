@@ -46,3 +46,9 @@ export class GetServicesPackageDto {
   @IsBoolean()
   is_recommended?: boolean;
 }
+
+export class GetSinglePackageDto {
+  @IsOptional()
+  @IsString()
+  langCode?: string;
+}

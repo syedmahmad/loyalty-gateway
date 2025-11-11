@@ -41,3 +41,9 @@ export class GetProductServicesDto {
   @IsBoolean()
   isTrending?: boolean;
 }
+
+export class GetSingleProductDto {
+  @IsOptional()
+  @IsString()
+  langCode?: string;
+}

@@ -82,4 +82,80 @@ export class ServicesService {
       );
     }
   }
+
+  async getSinglePackage(id, filters) {
+    const baseUrl = `${process.env.DRAGON_WORKSHOPS_URL}/fe/package/${id}`;
+    const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
+
+    try {
+      const response = await axios.get(baseUrl, {
+        headers: {
+          "auth-key": authKey,
+          "accept-language": filters.langCode || "en",
+        },
+      });
+
+      const data = response?.data ?? {};
+      const packageObj = data.package || [];
+
+      const images =
+        packageObj?.images &&
+        packageObj?.images?.map((singleImage: { id: string; url: string }) => {
+          return {
+            url: singleImage.url,
+          };
+        });
+
+      const serviceArr =
+        packageObj?.services &&
+        packageObj?.services?.map((singleService: any) => {
+          return {
+            id: singleService?.service?.id || null,
+            label: singleService?.service?.locale?.name || null,
+            image: singleService?.service?.images?.[0]?.url,
+          };
+        });
+
+      const filteredData = {
+        id: packageObj?.id || null,
+        name: packageObj?.locale?.name || null,
+        price: {
+          actual: packageObj?.basePrice || null,
+          original: packageObj?.totalPrice || null,
+        },
+        specifications: {
+          warranty: packageObj?.warranty
+            ? `${packageObj.warranty.warrantyValue || ""} ${packageObj.warranty.warrantyUnit || ""}`.trim()
+            : null,
+          serviceInterval: packageObj?.warranty?.warrantyKm || null,
+        },
+        images,
+        servicesIncluded: serviceArr,
+      };
+
+      return {
+        success: true,
+        message: "Success",
+        result: filteredData,
+      };
+    } catch (error: any) {
+      if (error instanceof AxiosError) {
+        const data = error.response?.data as { message?: string };
+        console.error(
+          "Error fetching package:",
+          data?.message ?? error.message
+        );
+
+        throw new HttpException(
+          data?.message || "Error fetching package ",
+          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR
+        );
+      }
+
+      throw new HttpException(
+        "Unknown error occurred while fetching package",
+        HttpStatus.INTERNAL_SERVER_ERROR
+      );
+    }
+  }
 }

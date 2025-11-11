@@ -1,8 +1,9 @@
 /* eslint-disable prettier/prettier */
-import { Controller, Post, Body } from "@nestjs/common";
+import { Controller, Post, Body, Query, Param } from "@nestjs/common";
 import { WorkstationsService } from "./workstations.service";
 import {
   GetAllServicesDto,
+  GetSingleServiceDto,
   GetWorkstationServicesDto,
 } from "../dto/workstation.dto";
 
@@ -29,5 +30,13 @@ export class WorkstationsController {
   @Post("/get-all-service-subcategory")
   async getAllServiceSubCategory(@Body() body: GetAllServicesDto) {
     return this.workstationsService.getAllServiceSubCategory(body);
+  }
+
+  @Post("/get-single-service/:id")
+  async getSingleServices(
+    @Param("id") id: string,
+    @Body() body: GetSingleServiceDto
+  ) {
+    return this.workstationsService.getSingleService(id, body);
   }
 }
