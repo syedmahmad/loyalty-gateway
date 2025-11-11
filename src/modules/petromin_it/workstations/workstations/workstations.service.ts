@@ -383,4 +383,73 @@ export class WorkstationsService {
       );
     }
   }
+
+  async getSingleService(id, filters) {
+    const baseUrl = `${process.env.DRAGON_WORKSHOPS_URL}/fe/service/${id}`;
+    const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
+
+    try {
+      const response = await axios.get(baseUrl, {
+        headers: {
+          "auth-key": authKey,
+          "accept-language": filters.langCode || "en",
+        },
+      });
+
+      const data = response?.data ?? {};
+      const service = data.service || [];
+
+      const images =
+        service?.images &&
+        service?.images?.map((singleImage: { id: string; url: string }) => {
+          return {
+            url: singleImage.url,
+          };
+        });
+
+      const filteredData = {
+        id: service?.id || null,
+        name: service?.locale?.name || null,
+        price: {
+          actual: service?.basePrice || null,
+          original: service?.totalPrice || null,
+        },
+        specifications: {
+          warranty: service?.warranty
+            ? `${service.warranty.warrantyValue || ""} ${service.warranty.warrantyUnit || ""}`.trim()
+            : null,
+          serviceInterval: service?.warranty?.warrantyKm || null,
+        },
+        images,
+        category: {
+          id: service?.category?.id || null,
+          name: service?.category?.locale?.name || null,
+          description: service?.category?.locale?.description || null,
+        },
+      };
+      return {
+        success: true,
+        message: "Success",
+        result: filteredData,
+      };
+    } catch (error: any) {
+      if (error instanceof AxiosError) {
+        const data = error.response?.data as { message?: string };
+        console.error(
+          "Error fetching service:",
+          data?.message ?? error.message
+        );
+
+        throw new HttpException(
+          data?.message || "Error fetching service ",
+          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR
+        );
+      }
+
+      throw new HttpException(
+        "Unknown error occurred while fetching service",
+        HttpStatus.INTERNAL_SERVER_ERROR
+      );
+    }
+  }
 }

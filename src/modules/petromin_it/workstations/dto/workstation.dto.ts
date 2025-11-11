@@ -128,3 +128,9 @@ export class GetWorkstationServicesDto {
   @IsNumber({ maxDecimalPlaces: 8 })
   longitude?: number;
 }
+
+export class GetSingleServiceDto {
+  @IsOptional()
+  @IsString()
+  langCode?: string;
+}
