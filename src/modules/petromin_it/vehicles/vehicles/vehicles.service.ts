@@ -33,6 +33,7 @@ export class VehiclesService {
           "x-business-unit-id": bUId,
         },
       });
+      return response.data;
     } catch (error: any) {
       console.error(
         "Error while adding customers vehicles:",
