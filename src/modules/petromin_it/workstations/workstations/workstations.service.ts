@@ -2,7 +2,12 @@
 /* eslint-disable @typescript-eslint/no-unsafe-call */
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
-import { Injectable, HttpException, HttpStatus } from "@nestjs/common";
+import {
+  Injectable,
+  HttpException,
+  HttpStatus,
+  NotFoundException,
+} from "@nestjs/common";
 import axios, { AxiosError } from "axios";
 import {
   GetAllServicesDto,
@@ -399,6 +404,14 @@ export class WorkstationsService {
       const data = response?.data ?? {};
       const service = data.service || [];
 
+      if (!service || service.length === 0) {
+        throw new NotFoundException({
+          message: "Service not found",
+          error: "Not Found",
+          statusCode: HttpStatus.NOT_FOUND,
+        });
+      }
+
       const images =
         service?.images &&
         service?.images?.map((singleImage: { id: string; url: string }) => {
@@ -433,6 +446,10 @@ export class WorkstationsService {
         result: filteredData,
       };
     } catch (error: any) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
+
       if (error instanceof AxiosError) {
         const data = error.response?.data as { message?: string };
         console.error(
