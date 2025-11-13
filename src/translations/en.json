@@ -38,6 +38,8 @@
   "camera": "Camera",
   "cancel": "Cancel",
   "car_model": "Car Model",
+  "complete_profile": "Complete Your Profile",
+  "please_enter_name": "Please enter your first name and last name",
   "car_valuation": "Car Valuation",
   "car_value": "Car Value",
   "car_unsafe_without_warranty": "Your car is unsafe on road without warranty",
