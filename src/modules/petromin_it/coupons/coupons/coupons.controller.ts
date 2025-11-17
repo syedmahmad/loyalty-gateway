@@ -3,6 +3,7 @@ import { CouponsService } from "./coupons.service";
 import { Request } from "express";
 import { CouponRedeemDto } from "../dto/coupon-redeem.dto";
 import { CouponSyncDto } from "../dto/coupon-sync.dto";
+import { CouponValidateDto } from "../dto/coupon-validate.dto";
 
 @Controller("coupons")
 export class CouponsController {
@@ -30,7 +31,7 @@ export class CouponsController {
   async getCustomerCoupons(
     @Req() req: Request,
     @Param("customerId") customerId: string,
-    @Param("language_code") language_code: string,
+    @Param("language_code") language_code: string
   ) {
     const tenantId = req["tenant_id"] as string;
     const bUId = req["BU_id"] as string;
@@ -38,7 +39,7 @@ export class CouponsController {
       customerId,
       tenantId,
       bUId,
-      language_code,
+      language_code
     );
   }
 
@@ -47,5 +48,10 @@ export class CouponsController {
     const tenantId = req["tenant_id"] as string;
     const BUId = req["BU_id"] as string;
     return await this.service.syncCoupons(body, tenantId, BUId);
+  }
+
+  @Post("/validate")
+  async validateCoupon(@Body() body: CouponValidateDto) {
+    return await this.service.validateCoupon(body);
   }
 }
