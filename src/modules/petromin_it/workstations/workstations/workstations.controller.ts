@@ -1,14 +1,11 @@
 /* eslint-disable prettier/prettier */
-import { Controller, Post, Body } from "@nestjs/common";
+import { Controller, Post, Body, Query, Param } from "@nestjs/common";
 import { WorkstationsService } from "./workstations.service";
-import { GetAllServicesDto } from "../dto/workstation.dto";
-
-interface WorkstationsRequestDto {
-  limit?: number;
-  latitude: number;
-  longitude: number;
-  language_code?: string;
-}
+import {
+  GetAllServicesDto,
+  GetSingleServiceDto,
+  GetWorkstationServicesDto,
+} from "../dto/workstation.dto";
 
 @Controller("workstations")
 export class WorkstationsController {
@@ -16,15 +13,8 @@ export class WorkstationsController {
 
   // POST /workstations
   @Post("")
-  async getWorkstations(@Body() requestBody: WorkstationsRequestDto) {
-    const { limit, latitude, longitude, language_code = "en" } = requestBody;
-
-    return this.workstationsService.getWorkstations(
-      limit,
-      latitude,
-      longitude,
-      language_code
-    );
+  async getWorkstations(@Body() requestBody: GetWorkstationServicesDto) {
+    return this.workstationsService.getWorkstations(requestBody);
   }
 
   @Post("/get-all-services")
@@ -40,5 +30,13 @@ export class WorkstationsController {
   @Post("/get-all-service-subcategory")
   async getAllServiceSubCategory(@Body() body: GetAllServicesDto) {
     return this.workstationsService.getAllServiceSubCategory(body);
+  }
+
+  @Post("/get-single-service/:id")
+  async getSingleServices(
+    @Param("id") id: string,
+    @Body() body: GetSingleServiceDto
+  ) {
+    return this.workstationsService.getSingleService(id, body);
   }
 }

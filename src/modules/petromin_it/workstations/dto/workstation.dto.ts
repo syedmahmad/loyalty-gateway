@@ -6,6 +6,7 @@ import {
   IsArray,
   IsInt,
   IsEnum,
+  IsBoolean,
 } from "class-validator";
 import { Type } from "class-transformer";
 
@@ -41,6 +42,16 @@ export class GetAllServicesDto {
   @IsOptional()
   @IsString()
   langCode?: string;
+
+  @IsOptional()
+  @Type(() => Boolean)
+  @IsBoolean()
+  most_booked_services?: boolean;
+
+  @IsOptional()
+  @Type(() => Boolean)
+  @IsBoolean()
+  is_recommended?: boolean;
 }
 export class GetGoogleReviewsDto {
   @IsOptional()
@@ -76,4 +87,50 @@ export class GetGoogleReviewsDto {
   @IsOptional()
   @IsEnum(["ASC", "DESC"])
   order?: "ASC" | "DESC";
+}
+
+export class GetWorkstationServicesDto {
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  page?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  limit?: number;
+
+  @IsOptional()
+  @IsString()
+  search?: string;
+
+  @IsOptional()
+  @IsArray()
+  @Type(() => Number)
+  status?: number[];
+
+  @IsOptional()
+  @IsString()
+  langCode?: string;
+
+  @IsOptional()
+  @IsArray()
+  @IsUUID("all", { each: true })
+  serviceIds?: string[];
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 8 })
+  latitude?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 8 })
+  longitude?: number;
+}
+
+export class GetSingleServiceDto {
+  @IsOptional()
+  @IsString()
+  langCode?: string;
 }

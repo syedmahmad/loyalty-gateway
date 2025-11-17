@@ -30,6 +30,13 @@ export class VehiclesController {
     return await this.service.addCustomerVehicle(tenantId, bUId, body);
   }
 
+  @Post("upload/images")
+  async addCustomerVehicleImages(@Req() req: Request, @Body() body: any) {
+    const tenantId = req["tenant_id"] as string;
+    const bUId = req["BU_id"] as string;
+    return await this.service.addCustomerVehicleImages(tenantId, bUId, body);
+  }
+
   @Post("/service-feedback")
   async addServiceFeedback(@Body() body: any) {
     return await this.service.addServiceFeedback(body);

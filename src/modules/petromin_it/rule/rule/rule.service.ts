@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { HttpException, HttpStatus, Injectable } from "@nestjs/common";
 import axios, { AxiosError } from "axios";
 
 @Injectable()
@@ -29,14 +29,11 @@ export class RuleService {
           "Failed to fetch rule from:",
           data?.message ?? error.message,
         );
-        throw new Error(data?.message || "Failed to fetch rule from");
+        throw new HttpException(
+          data?.message || "Failed to fetch rules",
+          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR,
+        );
       }
-
-      if (error instanceof Error) {
-        console.error("Failed to fetch rule from:", error.message);
-        throw new Error(error.message);
-      }
-
       throw new Error("Unknown error occurred while getting Rules");
     }
   }

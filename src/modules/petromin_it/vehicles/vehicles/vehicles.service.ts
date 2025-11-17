@@ -18,8 +18,25 @@ export class VehiclesService {
       });
       return response.data;
     } catch (error: any) {
+      throw new HttpException(
+        error.response?.data || "Failed to fetch customers vehicle",
+        error.response?.status || 500,
+      );
+    }
+  }
+
+  async addCustomerVehicle(tenantId, bUId, body) {
+    try {
+      const response = await axios.post(`/vehicles/manage`, body, {
+        headers: {
+          "x-tenant-id": tenantId,
+          "x-business-unit-id": bUId,
+        },
+      });
+      return response.data;
+    } catch (error: any) {
       console.error(
-        "Error while fetching customers vehicles:",
+        "Error while adding customers vehicles:",
         error?.response?.data || error.message,
       );
 
@@ -27,7 +44,7 @@ export class VehiclesService {
       throw new HttpException(
         {
           success: false,
-          message: errResponse?.message || "Failed to fetch customers vehicle",
+          message: errResponse?.message || "Failed to add customers vehicle",
           error: errResponse?.error || "Request Error",
           statusCode: errResponse?.statusCode || 500,
         },
@@ -36,9 +53,9 @@ export class VehiclesService {
     }
   }
 
-  async addCustomerVehicle(tenantId, bUId, body) {
+  async addCustomerVehicleImages(tenantId, bUId, body) {
     try {
-      const response = await axios.post(`/vehicles/manage`, body, {
+      const response = await axios.post(`/vehicles/upload/images`, body, {
         headers: {
           "x-tenant-id": tenantId,
           "x-business-unit-id": bUId,

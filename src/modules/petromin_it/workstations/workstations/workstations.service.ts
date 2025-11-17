@@ -2,9 +2,17 @@
 /* eslint-disable @typescript-eslint/no-unsafe-call */
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
-import { Injectable, HttpException, HttpStatus } from "@nestjs/common";
+import {
+  Injectable,
+  HttpException,
+  HttpStatus,
+  NotFoundException,
+} from "@nestjs/common";
 import axios, { AxiosError } from "axios";
-import { GetAllServicesDto } from "../dto/workstation.dto";
+import {
+  GetAllServicesDto,
+  GetWorkstationServicesDto,
+} from "../dto/workstation.dto";
 
 @Injectable()
 export class WorkstationsService {
@@ -130,26 +138,12 @@ export class WorkstationsService {
       .trim();
   }
 
-  async getWorkstations(
-    limit: number = 20,
-    latitude: number,
-    longitude: number,
-    language_code: string
-  ) {
-    const baseUrl = `${process.env.DRAGON_WORKSHOPS_URL}/workstation`;
-    const queryParams = [
-      `latitude=${latitude}`,
-      `longitude=${longitude}`,
-      `langCode=${language_code}`,
-    ];
-    if (limit !== undefined && limit !== null) {
-      queryParams.unshift(`page=1&limit=${limit}`);
-    }
-    const apiUrl = `${baseUrl}?${queryParams.join("&")}`;
+  async getWorkstations(filters: GetWorkstationServicesDto) {
+    const apiUrl = `${process.env.DRAGON_WORKSHOPS_URL}/fe/workstation/list`;
     const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
 
     try {
-      const response = await axios.get(apiUrl, {
+      const response = await axios.post(apiUrl, filters, {
         headers: {
           "auth-key": authKey,
         },
@@ -174,6 +168,13 @@ export class WorkstationsService {
             ws.workingHours.map(({ id, ...rest }) => rest)
           : [];
 
+        const services = ws.services.map((service) => {
+          return {
+            id: service?.id || null,
+            name: service?.locale?.name || null,
+          };
+        });
+
         return {
           name: ws.locale?.name || null,
           description: ws.locale?.description || null,
@@ -185,9 +186,10 @@ export class WorkstationsService {
           operatingHours: operatingHours || [],
           distance: `${ws.distance ? ws.distance.toFixed(2) : 0} km`,
           phoneNumber: `${ws.phoneCode ? ws.phoneNumber : ""}`,
-          rating: "",
-          reviewCount: "",
+          rating: ws?.gmbSummary?.rating || "",
+          reviewCount: ws?.gmbSummary?.reviewCount || 0,
           categories,
+          services,
         };
       });
 
@@ -195,6 +197,9 @@ export class WorkstationsService {
         success: true,
         message: "Success",
         result: filteredData,
+        total: data?.total,
+        page: data?.page,
+        limit: data?.limit,
       };
     } catch (error: any) {
       if (error instanceof AxiosError) {
@@ -221,8 +226,14 @@ export class WorkstationsService {
     const baseUrl = `${process.env.DRAGON_WORKSHOPS_URL}/fe/service/list`;
     const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
 
+    const payloadObj = {
+      ...filters,
+      isMostBooked: filters?.most_booked_services ? 1 : 0,
+      isRecommended: filters?.is_recommended ? 1 : 0,
+    };
+
     try {
-      const response = await axios.post(baseUrl, filters, {
+      const response = await axios.post(baseUrl, payloadObj, {
         headers: {
           "auth-key": authKey,
         },
@@ -240,7 +251,7 @@ export class WorkstationsService {
           name: singleService?.locale?.name || null,
           description: singleService?.locale?.description || null,
           estimatedMinutes: singleService?.estimatedMinutes || null,
-          is_recommended: null,
+          is_recommended: singleService?.isRecommended || 0,
           service_duration: null,
           applicable_warranty: null,
         };
@@ -373,6 +384,87 @@ export class WorkstationsService {
 
       throw new HttpException(
         "Unknown error occurred while fetching service category",
+        HttpStatus.INTERNAL_SERVER_ERROR
+      );
+    }
+  }
+
+  async getSingleService(id, filters) {
+    const baseUrl = `${process.env.DRAGON_WORKSHOPS_URL}/fe/service/${id}`;
+    const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
+
+    try {
+      const response = await axios.get(baseUrl, {
+        headers: {
+          "auth-key": authKey,
+          "accept-language": filters.langCode || "en",
+        },
+      });
+
+      const data = response?.data ?? {};
+      const service = data.service || [];
+
+      if (!service || service.length === 0) {
+        throw new NotFoundException({
+          message: "Service not found",
+          error: "Not Found",
+          statusCode: HttpStatus.NOT_FOUND,
+        });
+      }
+
+      const images =
+        service?.images &&
+        service?.images?.map((singleImage: { id: string; url: string }) => {
+          return {
+            url: singleImage.url,
+          };
+        });
+
+      const filteredData = {
+        id: service?.id || null,
+        name: service?.locale?.name || null,
+        price: {
+          actual: service?.basePrice || null,
+          original: service?.totalPrice || null,
+        },
+        specifications: {
+          warranty: service?.warranty
+            ? `${service.warranty.warrantyValue || ""} ${service.warranty.warrantyUnit || ""}`.trim()
+            : null,
+          serviceInterval: service?.warranty?.warrantyKm || null,
+        },
+        images,
+        category: {
+          id: service?.category?.id || null,
+          name: service?.category?.locale?.name || null,
+          description: service?.category?.locale?.description || null,
+        },
+      };
+      return {
+        success: true,
+        message: "Success",
+        result: filteredData,
+      };
+    } catch (error: any) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
+
+      if (error instanceof AxiosError) {
+        const data = error.response?.data as { message?: string };
+        console.error(
+          "Error fetching service:",
+          data?.message ?? error.message
+        );
+
+        throw new HttpException(
+          data?.message || "Error fetching service ",
+          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR
+        );
+      }
+
+      throw new HttpException(
+        "Unknown error occurred while fetching service",
         HttpStatus.INTERNAL_SERVER_ERROR
       );
     }

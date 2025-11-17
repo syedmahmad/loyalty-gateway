@@ -62,7 +62,7 @@ export class CustomerProfileService {
       return response.data;
     } catch (error) {
       throw new HttpException(
-        error.response?.data || "Profile delete failed",
+        error.response?.data || "Failed to fetch referrral history",
         error.response?.status || 500,
       );
     }

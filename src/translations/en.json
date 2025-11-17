@@ -11,6 +11,7 @@
   "add_vehicle": "Add vehicle",
   "add_your_first_vehicle": "Add Your First Vehicle",
   "address": "Address",
+  "active": "Active",
   "advanced_evaluation": "Advanced evaluation",
   "all_brands": "All brands",
   "also_from_us": "Also from us",
@@ -30,17 +31,22 @@
   "brand": "Brand",
   "bronze": "Bronze",
   "browse_products": "Browse Products",
+  "browse_plans": "Browse plans",
   "build_text": "Build",
   "buy_sell_cars": "Buy & Sell Cars",
   "by_continuing_agree": "By Continuing Agree",
   "camera": "Camera",
   "cancel": "Cancel",
   "car_model": "Car Model",
+  "complete_profile": "Complete Your Profile",
+  "please_enter_name": "Please enter your first name and last name",
   "car_valuation": "Car Valuation",
   "car_value": "Car Value",
+  "car_unsafe_without_warranty": "Your car is unsafe on road without warranty",
   "chassis_number_vin": "Chassis number (VIN)",
   "check_exact_price": "Check exact price",
   "check_internet_connection": "Please check your internet connection",
+  "no_internet_connection": "No Internet Connection",
   "choose_correct_profile": "Choose Correct Profile",
   "city": "City",
   "claimed_reward": "Claimed reward",
@@ -50,6 +56,7 @@
   "color": "Color",
   "colour": "Colour",
   "complete": "Complete",
+  "completed": "Completed",
   "complete_selection": "Complete Selection",
   "confirm_selection": "Confirm Selection",
   "connecting_to_server": "Connecting to server...",
@@ -58,7 +65,7 @@
   "country": "Country",
   "coupon_copied": "Coupon copied to clipboard",
   "coupons_only_for_you": "Coupons, only for you",
-  "coupons_usage_info": "Coupons Usage Info",
+  "coupons_usage_info": "Coupons can be used at your nearby Petromin Service station",
   "customer_id_not_found": "Customer ID not found",
   "customer_not_found": "Customer not found. Account may have already been deleted.",
   "delete": "Delete",
@@ -99,6 +106,8 @@
   "expired": "Expired",
   "expired_on": "Expired On",
   "expires_on": "Expires On",
+  "expiring_soon": "Expiring Soon",
+  "extend_warranty_today": "Extend your car's\nwarranty today",
   "expiry_date": "expiry date",
   "explore_all": "Explore All",
   "explore_services": "Explore services",
@@ -131,6 +140,7 @@
   "gold": "Gold",
   "good": "Good",
   "have_referral_code": "Have a referral code?",
+  "apply_here": "Apply here",
   "help": "Help",
   "hi_stranger": "Hi Stranger",
   "home": "Home",
@@ -144,6 +154,8 @@
   "invalid_vin": "Invalid VIN. Must be 17 characters (A-Z, 0-9, no I, O, Q)",
   "invalid_vin_format": "Invalid VIN format",
   "invite_friends": "Invite Friends",
+  "invite_get_rewarded": "Invite & get rewarded",
+  "gain_points_for_friends": "Gain points for every friend who signs up using your code",
   "invoice": "Invoice",
   "key_car_details": "Key car details",
   "kms": "kms",
@@ -189,7 +201,7 @@
   "must_start_with_1_or_2": "Must start with 1 (Saudi) or 2 (Iqama)",
   "my_cars": "My cars",
   "my_coupons": "My coupons",
-  "my_garage": "My garage",
+  "my_garage": "My Garage",
   "my_profile": "My Profile",
   "my_rewards": "My Rewards",
   "my_rewards_menu": "My rewards",
@@ -221,8 +233,9 @@
   "notifications": "Notifications",
   "notifications_empty_message": "You'll receive notifications, service reminders for your cars here",
   "offer_type": "Offer Type",
-  "offers_can_be_used": "Offers can be used",
+  "offers_can_be_used": "Offers can be used at your nearby Petromin Service station",
   "offers_zone": "Offers Zone",
+  "offer_image": "Offer Image",
   "oil_change": "Oil change",
   "ok": "OK",
   "open_camera": "OPEN CAMERA",
@@ -238,7 +251,7 @@
   "phone_number_digits_validation": "Phone number must be {digits} digits for {country}",
   "photo_library": "Photo Library",
   "plate_no": "plate no",
-  "plate_placeholder": "ABC 1234",
+  "plate_placeholder": "1234 ABC",
   "platinum": "Platinum",
   "please_install_whatsapp": "Please Install Whatsapp",
   "please_try_again_later": "Please try again later",
@@ -256,7 +269,7 @@
   "profile_updated_successfully": "Profile updated successfully",
   "proshield_warranty": "Proshield Warranty",
   "proshield_warranty_name": "Proshield Warranty",
-  "protect_your_car_title": "Protect Your Car Title",
+  "protect_your_car_title": "Protect Your Car",
   "rate_service": "Rate Service",
   "rate_us": "Rate Us",
   "rate_your_service": "Rate Your Service",
@@ -298,6 +311,9 @@
   "select_country": "Select Country",
   "select_date": "Select Date",
   "select_gender": "Select Gender",
+  "add_email": "Add email",
+  "add_birthday": "Add birthday",
+  "add_gender": "Add gender",
   "select_image_source": "Select Image Source",
   "select_language": "Select Language",
   "select_model": "Select Model",
@@ -386,7 +402,7 @@
   "visit_nearby_station": "Visit Nearby Station",
   "want_to_add_another_car": "Want to add another car?",
   "whatsapp_not_installed": "WhatsApp not installed",
-  "whatsapp_not_installed_title": "Whatsapp Not Installed Title",
+  "whatsapp_not_installed_title": "Whatsapp Not Installed",
   "wheels": "Wheels",
   "workshops_nearby": "Workshops Nearby",
   "year": "Year",
@@ -431,14 +447,41 @@
   "update_profile_title": "Update Profile?",
   "update_profile_message": "We found an owner name for this vehicle. Would you like to update your profile with this information?",
   "updating": "Updating...",
+  "upcoming": "Upcoming",
   "update_profile": "Update Profile",
   "skip_update": "Skip Update",
   "benefits_for_level_and_below": "Benefits for {level} and below",
   "loved_by_car_owners": "Loved by car owners\nacross Saudi Arabia",
-  "rated_on_google": "Rated 4.6 on",
-  "across_locations": "across 700+ PETROMINit! locations",
+  "rated_on_google": "Rated {averageRating} on",
+  "across_locations": "across {totalLocations}+ PETROMINit! locations",
   "read_more": "Read more",
   "read_less": "Read less",
   "show_more": "Show more",
-  "show_less": "Show less"
+  "show_less": "Show less",
+  "mojaz_report": "Mojaz report",
+  "most_booked_services": "Most booked services"
+  ,"add_car_photos": "Add car photos"
+  ,"add_photo": "Add Photo"
+  ,"take_photo": "Take Photo"
+  ,"choose_from_library": "Choose from Library"
+  ,"delete_photo": "Delete Photo"
+  ,"are_you_sure_delete_photo": "Are you sure you want to delete this photo?"
+  ,"retake": "Retake"
+  ,"edit_image": "Edit image"
+  ,"rotate": "Rotate"
+  ,"pinch_zoom_instruction": "Drag to reposition · Pinch with two fingers to zoom"
+  ,"add_more_photos": "Add more photos"
+  ,"front_view": "Front View"
+  ,"rear_view": "Rear View"
+  ,"left_side_view": "Left Side View"
+  ,"side_profile": "Side Profile"
+  ,"other_image": "Other Image"
+  ,"more_images": "More Images"
+  ,"cover_image": "Cover Image"
+  ,"sell_your_car_at": "Sell your car at"
+  ,"list_my_car": "List my car"
+  ,"free_ad_listing": "Free Ad listing"
+  ,"get_best_price_for_your_car": "Get best price for your car"
+  ,"buyers_looking_1000_plus": "1000+ buyers looking"
+  ,"percent_100_free": "100% FREE"
 }
