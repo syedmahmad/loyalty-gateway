@@ -55,7 +55,7 @@ export class NotificationController {
   /**
    * ✅ NEW — Get device tokens for multiple mobile numbers
    */
-  @Post("device-tokens")
+  @Post("get-device-tokens")
   async getDeviceTokens(@Body() body: { mobileNumbers: string[] }) {
     return await this.notificationService.getDeviceTokens(body.mobileNumbers);
   }
