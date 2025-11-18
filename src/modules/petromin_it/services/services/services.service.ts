@@ -10,6 +10,7 @@ import {
 } from "@nestjs/common";
 import axios, { AxiosError } from "axios";
 import { GetServicesPackageDto } from "../dto/service.dto";
+import { PLACEHOLDERIMAGE } from "src/config/constants";
 
 @Injectable()
 export class ServicesService {
@@ -40,7 +41,7 @@ export class ServicesService {
             totalPrice: singleService?.service?.totalPrice || null,
             labourCharges: singleService?.service?.labourCharges || null,
             estimatedMinutes: singleService?.service?.estimatedMinutes || null,
-            image: singleService?.service?.image || null,
+            image: singleService?.service?.image || PLACEHOLDERIMAGE.PACKAGE,
             name: singleService?.service?.locale?.name || null,
             description: singleService?.service?.locale?.description || null,
           };
@@ -52,7 +53,7 @@ export class ServicesService {
           discount: singlepackage?.discount || null,
           name: singlepackage?.locale?.name || null,
           description: singlepackage.locale?.description || null,
-          image: singlepackage?.image || null,
+          image: singlepackage?.image || PLACEHOLDERIMAGE.PACKAGE,
           most_booked_services: singlepackage?.isMostBooked || 0,
           is_recommended: singlepackage?.isRecommended || 0,
           services,
@@ -112,12 +113,17 @@ export class ServicesService {
       }
 
       const images =
-        packageObj?.images &&
-        packageObj?.images?.map((singleImage: { id: string; url: string }) => {
-          return {
-            url: singleImage.url,
-          };
-        });
+        packageObj?.images?.length > 0
+          ? packageObj.images.map(
+              (singleImage: { id: string; url: string }) => ({
+                url: singleImage?.url || PLACEHOLDERIMAGE.PACKAGE,
+              })
+            )
+          : [
+              {
+                url: PLACEHOLDERIMAGE.PACKAGE,
+              },
+            ];
 
       const serviceArr =
         packageObj?.services &&
@@ -125,7 +131,9 @@ export class ServicesService {
           return {
             id: singleService?.service?.id || null,
             label: singleService?.service?.locale?.name || null,
-            image: singleService?.service?.images?.[0]?.url,
+            image:
+              singleService?.service?.images?.[0]?.url ||
+              PLACEHOLDERIMAGE.PACKAGE,
           };
         });
 
