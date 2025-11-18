@@ -13,6 +13,7 @@ import {
   GetAllServicesDto,
   GetWorkstationServicesDto,
 } from "../dto/workstation.dto";
+import { PLACEHOLDERIMAGE } from "src/config/constants";
 
 @Injectable()
 export class WorkstationsService {
@@ -247,7 +248,7 @@ export class WorkstationsService {
           categoryId: singleService?.category?.id || null,
           basePrice: singleService?.basePrice || null,
           totalPrice: singleService?.totalPrice || null,
-          image: singleService?.image || null,
+          image: singleService?.image || PLACEHOLDERIMAGE.SERVICE,
           name: singleService?.locale?.name || null,
           description: singleService?.locale?.description || null,
           estimatedMinutes: singleService?.estimatedMinutes || null,
@@ -302,7 +303,7 @@ export class WorkstationsService {
       const filteredData = serviceCategories.map((singleCategory) => {
         return {
           id: singleCategory?.id || null,
-          image: singleCategory?.image || null,
+          image: singleCategory?.image || PLACEHOLDERIMAGE.SERVICE,
           name: singleCategory?.locale?.name || null,
           description: singleCategory?.locale?.description || null,
         };
@@ -354,7 +355,7 @@ export class WorkstationsService {
       const filteredData = subCategories.map((singleSubCategory) => {
         return {
           id: singleSubCategory?.id || null,
-          image: singleSubCategory?.image || null,
+          image: singleSubCategory?.image || PLACEHOLDERIMAGE.SERVICE,
           name: singleSubCategory?.locale?.name || null,
           description: singleSubCategory?.locale?.description || null,
         };
@@ -413,12 +414,15 @@ export class WorkstationsService {
       }
 
       const images =
-        service?.images &&
-        service?.images?.map((singleImage: { id: string; url: string }) => {
-          return {
-            url: singleImage.url,
-          };
-        });
+        service?.images?.length > 0
+          ? service.images.map((singleImage: { id: string; url: string }) => ({
+              url: singleImage?.url || PLACEHOLDERIMAGE.SERVICE,
+            }))
+          : [
+              {
+                url: PLACEHOLDERIMAGE.SERVICE,
+              },
+            ];
 
       const filteredData = {
         id: service?.id || null,
