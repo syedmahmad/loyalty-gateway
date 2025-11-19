@@ -57,6 +57,10 @@ export class VehicleDto {
   @IsOptional()
   @IsString()
   body_type: string;
+
+  @IsOptional()
+  @IsString()
+  vehicle_type: string;
 }
 
 export class ServiceDto {
