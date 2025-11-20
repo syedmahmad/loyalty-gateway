@@ -10,6 +10,7 @@ import {
 } from "@nestjs/common";
 import axios, { AxiosError } from "axios";
 import { GetProductServicesDto } from "../dto/product.dto";
+import { PLACEHOLDERIMAGE } from "src/config/constants";
 
 @Injectable()
 export class ProductsService {
@@ -39,7 +40,7 @@ export class ProductsService {
           price: product?.price || null,
           name: product?.locale?.name || null,
           description: product.locale?.description || null,
-          image: product?.image || null,
+          image: product?.image || PLACEHOLDERIMAGE.PRODUCT,
           isTrending: product?.isTrending || 0,
         };
       });
@@ -96,13 +97,13 @@ export class ProductsService {
         });
       }
 
-      const images =
-        product?.images &&
-        product?.images?.map((singleImage: { id: string; url: string }) => {
-          return {
-            url: singleImage.url,
-          };
-        });
+      const images = (
+        product?.images?.length
+          ? product.images
+          : [{ url: PLACEHOLDERIMAGE.PRODUCT }]
+      ).map((singleImage: { url?: string }) => ({
+        url: singleImage?.url || PLACEHOLDERIMAGE.PRODUCT,
+      }));
 
       const serviceArr =
         product?.serviceProducts &&

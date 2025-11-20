@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
@@ -51,7 +52,7 @@ export class CouponsService {
     }
   }
 
-  async validateCoupon({
+  async couponCriteria({
     tenantId,
     bUId,
     coupon_code,
@@ -61,7 +62,7 @@ export class CouponsService {
     coupon_code: string;
   }) {
     try {
-      const response = await axios.post(`/coupons/validate-coupon`, {
+      const response = await axios.post(`/coupons/coupon-criteria`, {
         tenantId,
         bUId,
         coupon_code,
@@ -69,7 +70,7 @@ export class CouponsService {
       return response.data;
     } catch (error: any) {
       console.error(
-        "Error while validating coupon:",
+        "Error while getting coupon criteria:",
         error?.response?.data || error.message
       );
 
@@ -77,7 +78,7 @@ export class CouponsService {
       throw new HttpException(
         {
           success: false,
-          message: errResponse?.message || "Failed to validate coupons",
+          message: errResponse?.message || "Failed to get coupon criteria",
           error: errResponse?.error || "Request Error",
           statusCode: errResponse?.statusCode || 500,
         },
