@@ -39,6 +39,7 @@ import { WorkstationsModule } from "./modules/petromin_it/workstations/workstati
 import { OffersModule } from "./modules/petromin_it/offers/offers.module";
 import { ProductsModule } from "./modules/petromin_it/products/products.module";
 import { ServicesModule } from "./modules/petromin_it/services/services.module";
+import { LeadModule } from "./modules/petromin_it/lead/lead.module";
 
 @Module({
   /**
@@ -112,6 +113,7 @@ import { ServicesModule } from "./modules/petromin_it/services/services.module";
     GogomotorsCouponsModule,
     ProductsModule,
     ServicesModule,
+    LeadModule,
   ],
   controllers: [AppController, QrCodesController],
   providers: [
