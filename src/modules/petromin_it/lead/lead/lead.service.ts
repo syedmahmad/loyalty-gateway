@@ -5,7 +5,6 @@
 import { HttpException, HttpStatus, Injectable } from "@nestjs/common";
 import axios, { AxiosError } from "axios";
 import { CreateLeadDto } from "../dto/lead.dto";
-import { omitExtraFields } from "src/utils/common";
 
 @Injectable()
 export class LeadService {
@@ -22,21 +21,22 @@ export class LeadService {
 
       const data = response?.data ?? {};
 
-      const filteredData = omitExtraFields(data, [
-        "id",
-        "createdAt",
-        "updatedAt",
-        "createdBy",
-        "updatedBy",
-        "deletedAt",
-      ]);
+      if (!data) {
+        throw new HttpException(
+          "Empty response received from lead service",
+          HttpStatus.BAD_REQUEST
+        );
+      }
 
       return {
         success: true,
         message: "Success",
-        result: filteredData,
       };
     } catch (error: any) {
+      if (error instanceof HttpException) {
+        throw error;
+      }
+
       if (error instanceof AxiosError) {
         const data = error.response?.data as { message?: string };
         console.error(

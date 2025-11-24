@@ -118,12 +118,14 @@ export class ProductsService {
       const filteredData = {
         id: product?.id || null,
         name: product?.locale?.name || null,
+        description: product?.locale?.description || null,
         price: {
           actual: product?.price || null,
           original: product?.price || null,
         },
         images,
         servicesIncluded: serviceArr,
+        product_benefit: [],
       };
       return {
         success: true,
