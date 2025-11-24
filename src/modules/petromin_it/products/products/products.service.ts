@@ -15,9 +15,10 @@ import { PLACEHOLDERIMAGE } from "src/config/constants";
 @Injectable()
 export class ProductsService {
   async getProducts(filters: GetProductServicesDto) {
+    
     const apiUrl = `${process.env.DRAGON_WORKSHOPS_URL}/fe/product/list`;
     const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
-
+    console.log("hello world/////////////////", authKey, apiUrl);
     const payloadObj = {
       ...filters,
       isTrending: filters?.isTrending ? 1 : 0,
@@ -29,6 +30,7 @@ export class ProductsService {
           "auth-key": authKey,
         },
       });
+      console.log("//////////////////", apiUrl, response);
 
       const data = response?.data ?? {};
       const products = data.products || [];
@@ -54,6 +56,7 @@ export class ProductsService {
         limit: data?.limit,
       };
     } catch (error: any) {
+      console.log("///////////////////error", error);
       if (error instanceof AxiosError) {
         const data = error.response?.data as { message?: string };
         console.error(
