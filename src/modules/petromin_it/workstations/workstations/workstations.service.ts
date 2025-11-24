@@ -427,15 +427,40 @@ export class WorkstationsService {
       const filteredData = {
         id: service?.id || null,
         name: service?.locale?.name || null,
+        description: service?.locale?.description || null,
         price: {
           actual: service?.basePrice || null,
           original: service?.totalPrice || null,
         },
         specifications: {
           warranty: service?.warranty
-            ? `${service.warranty.warrantyValue || ""} ${service.warranty.warrantyUnit || ""}`.trim()
+            ? `${[
+                service.warranty.warrantyValue
+                  ? `${service.warranty.warrantyValue}`
+                  : null,
+                service.warranty.warrantyUnit || null,
+                "warranty",
+              ]
+                .filter(Boolean)
+                .join(" ")}${
+                service.warranty.warrantyKm
+                  ? ` or Every ${service.warranty.warrantyKm}km`
+                  : ""
+              }`.trim()
             : null,
-          serviceInterval: service?.warranty?.warrantyKm || null,
+          serviceDurationInMinutes: service?.estimatedMinutes,
+          serviceInterval: service?.recommendation
+            ? `Every ${[
+                service.recommendation.recommendedAfterKm
+                  ? `${service.recommendation.recommendedAfterKm}km`
+                  : null,
+                service.recommendation.recommendedAfterValue
+                  ? `${service.recommendation.recommendedAfterValue} ${service.recommendation.recommendedAfterUnit || ""}`
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(" ")}`
+            : null,
         },
         images,
         category: {

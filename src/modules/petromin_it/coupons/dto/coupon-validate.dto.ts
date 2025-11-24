@@ -5,6 +5,7 @@ import {
   ValidateNested,
   IsNumber,
   IsBoolean,
+  ArrayNotEmpty,
 } from "class-validator";
 import { Type } from "class-transformer";
 
@@ -27,8 +28,10 @@ export class VehicleDto {
   model: string;
 
   @IsOptional()
-  @IsString()
-  variant: string;
+  @IsArray()
+  @ArrayNotEmpty()
+  @IsString({ each: true })
+  variants?: string[];
 
   @IsOptional()
   @IsNumber()
