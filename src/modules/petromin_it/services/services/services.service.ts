@@ -140,15 +140,40 @@ export class ServicesService {
       const filteredData = {
         id: packageObj?.id || null,
         name: packageObj?.locale?.name || null,
+        description: packageObj?.locale?.description || null,
         price: {
           actual: packageObj?.basePrice || null,
           original: packageObj?.totalPrice || null,
         },
         specifications: {
           warranty: packageObj?.warranty
-            ? `${packageObj.warranty.warrantyValue || ""} ${packageObj.warranty.warrantyUnit || ""}`.trim()
+            ? `${[
+                packageObj.warranty.warrantyValue
+                  ? `${packageObj.warranty.warrantyValue}`
+                  : null,
+                packageObj.warranty.warrantyUnit || null,
+                "warranty",
+              ]
+                .filter(Boolean)
+                .join(" ")}${
+                packageObj.warranty.warrantyKm
+                  ? ` or Every ${packageObj.warranty.warrantyKm}km`
+                  : ""
+              }`.trim()
             : null,
-          serviceInterval: packageObj?.warranty?.warrantyKm || null,
+          packageDurationInMinutes: packageObj?.estimatedMinutes,
+          packageInterval: packageObj?.recommendation
+            ? `Every ${[
+                packageObj.recommendation.recommendedAfterKm
+                  ? `${packageObj.recommendation.recommendedAfterKm}km`
+                  : null,
+                packageObj.recommendation.recommendedAfterValue
+                  ? `${packageObj.recommendation.recommendedAfterValue} ${packageObj.recommendation.recommendedAfterUnit || ""}`
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(" ")}`
+            : null,
         },
         images,
         servicesIncluded: serviceArr,
