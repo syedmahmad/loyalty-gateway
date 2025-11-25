@@ -242,7 +242,20 @@ export class WorkstationsService {
 
       const data = response?.data ?? {};
       const services = data.services || [];
+
       const filteredData = services.map((singleService) => {
+        const images = (singleService.images || []).map((singleImage) => ({
+          url: singleImage.url,
+          imageRole: singleImage.imageRole,
+        }));
+
+        const coverImages = images.filter((img) => img.imageRole === "COVER");
+        const selectedImage = coverImages.length
+          ? coverImages
+          : images.length
+            ? [images[0]]
+            : [{ url: PLACEHOLDERIMAGE.SERVICE, imageRole: "PLACEHOLDER" }];
+
         return {
           id: singleService?.id || null,
           categoryId: singleService?.category?.id || null,
@@ -255,6 +268,7 @@ export class WorkstationsService {
           is_recommended: singleService?.isRecommended || 0,
           service_duration: null,
           applicable_warranty: null,
+          images: selectedImage,
         };
       });
 

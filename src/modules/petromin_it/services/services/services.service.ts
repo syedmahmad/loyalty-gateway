@@ -34,6 +34,18 @@ export class ServicesService {
       const data = response?.data ?? {};
       const packages = data.packages || [];
       const filteredData = packages.map((singlepackage) => {
+        const images = (singlepackage.images || []).map((singleImage) => ({
+          url: singleImage.url,
+          imageRole: singleImage.imageRole,
+        }));
+
+        const coverImages = images.filter((img) => img.imageRole === "COVER");
+        const selectedImage = coverImages.length
+          ? coverImages
+          : images.length
+            ? [images[0]]
+            : [{ url: PLACEHOLDERIMAGE.PACKAGE, imageRole: "PLACEHOLDER" }];
+
         const services = singlepackage.services.map((singleService) => {
           return {
             id: singleService?.service?.id || null,
@@ -57,6 +69,7 @@ export class ServicesService {
           most_booked_services: singlepackage?.isMostBooked || 0,
           is_recommended: singlepackage?.isRecommended || 0,
           services,
+          images: selectedImage,
         };
       });
 
