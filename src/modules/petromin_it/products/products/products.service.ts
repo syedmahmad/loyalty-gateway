@@ -35,6 +35,18 @@ export class ProductsService {
       const data = response?.data ?? {};
       const products = data.products || [];
       const filteredData = products.map((product) => {
+        const images = (product.images || []).map((singleImage) => ({
+          url: singleImage.url,
+          imageRole: singleImage.imageRole,
+        }));
+
+        const coverImages = images.filter((img) => img.imageRole === "COVER");
+        const selectedImage = coverImages.length
+          ? coverImages
+          : images.length
+            ? [images[0]]
+            : [{ url: PLACEHOLDERIMAGE.PRODUCT, imageRole: "PLACEHOLDER" }];
+
         return {
           id: product?.id || null,
           sku: product?.sku || null,
@@ -44,6 +56,7 @@ export class ProductsService {
           description: product.locale?.description || null,
           image: product?.image || PLACEHOLDERIMAGE.PRODUCT,
           isTrending: product?.isTrending || 0,
+          images: selectedImage,
         };
       });
 
