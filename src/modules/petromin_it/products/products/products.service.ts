@@ -15,7 +15,6 @@ import { PLACEHOLDERIMAGE } from "src/config/constants";
 @Injectable()
 export class ProductsService {
   async getProducts(filters: GetProductServicesDto) {
-    
     const apiUrl = `${process.env.DRAGON_WORKSHOPS_URL}/fe/product/list`;
     const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
     console.log("hello world/////////////////", authKey, apiUrl);
@@ -40,12 +39,10 @@ export class ProductsService {
           imageRole: singleImage.imageRole,
         }));
 
-        const coverImages = images.filter((img) => img.imageRole === "COVER");
-        const selectedImage = coverImages.length
-          ? coverImages
-          : images.length
-            ? [images[0]]
-            : [{ url: PLACEHOLDERIMAGE.PRODUCT, imageRole: "PLACEHOLDER" }];
+        const selectedImage =
+          images.find((img) => img.imageRole === "COVER")?.url ||
+          images[0]?.url ||
+          PLACEHOLDERIMAGE.PRODUCT;
 
         return {
           id: product?.id || null,
@@ -54,9 +51,8 @@ export class ProductsService {
           price: product?.price || null,
           name: product?.locale?.name || null,
           description: product.locale?.description || null,
-          image: product?.image || PLACEHOLDERIMAGE.PRODUCT,
+          image: selectedImage,
           isTrending: product?.isTrending || 0,
-          images: selectedImage,
         };
       });
 

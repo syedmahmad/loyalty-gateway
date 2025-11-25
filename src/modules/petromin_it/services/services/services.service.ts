@@ -39,12 +39,10 @@ export class ServicesService {
           imageRole: singleImage.imageRole,
         }));
 
-        const coverImages = images.filter((img) => img.imageRole === "COVER");
-        const selectedImage = coverImages.length
-          ? coverImages
-          : images.length
-            ? [images[0]]
-            : [{ url: PLACEHOLDERIMAGE.PACKAGE, imageRole: "PLACEHOLDER" }];
+        const selectedImage =
+          images.find((img) => img.imageRole === "COVER")?.url ||
+          images[0]?.url ||
+          PLACEHOLDERIMAGE.PACKAGE;
 
         const services = singlepackage.services.map((singleService) => {
           return {
@@ -65,11 +63,10 @@ export class ServicesService {
           discount: singlepackage?.discount || null,
           name: singlepackage?.locale?.name || null,
           description: singlepackage.locale?.description || null,
-          image: singlepackage?.image || PLACEHOLDERIMAGE.PACKAGE,
+          image: selectedImage,
           most_booked_services: singlepackage?.isMostBooked || 0,
           is_recommended: singlepackage?.isRecommended || 0,
           services,
-          images: selectedImage,
         };
       });
 
