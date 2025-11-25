@@ -249,26 +249,23 @@ export class WorkstationsService {
           imageRole: singleImage.imageRole,
         }));
 
-        const coverImages = images.filter((img) => img.imageRole === "COVER");
-        const selectedImage = coverImages.length
-          ? coverImages
-          : images.length
-            ? [images[0]]
-            : [{ url: PLACEHOLDERIMAGE.SERVICE, imageRole: "PLACEHOLDER" }];
+        const selectedImage =
+          images.find((img) => img.imageRole === "COVER")?.url ||
+          images[0]?.url ||
+          PLACEHOLDERIMAGE.SERVICE;
 
         return {
           id: singleService?.id || null,
           categoryId: singleService?.category?.id || null,
           basePrice: singleService?.basePrice || null,
           totalPrice: singleService?.totalPrice || null,
-          image: singleService?.image || PLACEHOLDERIMAGE.SERVICE,
+          image: selectedImage,
           name: singleService?.locale?.name || null,
           description: singleService?.locale?.description || null,
           estimatedMinutes: singleService?.estimatedMinutes || null,
           is_recommended: singleService?.isRecommended || 0,
           service_duration: null,
           applicable_warranty: null,
-          images: selectedImage,
         };
       });
 
