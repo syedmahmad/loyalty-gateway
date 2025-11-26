@@ -40,6 +40,7 @@ import { OffersModule } from "./modules/petromin_it/offers/offers.module";
 import { ProductsModule } from "./modules/petromin_it/products/products.module";
 import { ServicesModule } from "./modules/petromin_it/services/services.module";
 import { LeadModule } from "./modules/petromin_it/lead/lead.module";
+import { SparepartModule } from "./modules/petromin_it/sparepart/sparepart.module";
 
 @Module({
   /**
@@ -114,6 +115,7 @@ import { LeadModule } from "./modules/petromin_it/lead/lead.module";
     ProductsModule,
     ServicesModule,
     LeadModule,
+    SparepartModule,
   ],
   controllers: [AppController, QrCodesController],
   providers: [
@@ -144,7 +146,7 @@ export class AppModule {
         {
           path: "home",
           method: RequestMethod.ALL,
-        },
+        }
         // {
         //   path: "home/(.*)",
         //   method: RequestMethod.ALL,
