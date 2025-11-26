@@ -266,6 +266,7 @@ export class WorkstationsService {
           is_recommended: singleService?.isRecommended || 0,
           service_duration: null,
           applicable_warranty: null,
+          name_en: singleService?.slug || null,
         };
       });
 
@@ -369,6 +370,7 @@ export class WorkstationsService {
           image: singleSubCategory?.image || PLACEHOLDERIMAGE.SERVICE,
           name: singleSubCategory?.locale?.name || null,
           description: singleSubCategory?.locale?.description || null,
+          name_en: singleSubCategory?.slug || null,
         };
       });
 
@@ -435,6 +437,12 @@ export class WorkstationsService {
               },
             ];
 
+      const whenNeeded = service?.whenNeeded || [];
+      const whenNeededArr = whenNeeded.map((item: any) => ({
+        icon: item?.icon || null,
+        text: item?.locale?.text || null,
+      }));
+
       const filteredData = {
         id: service?.id || null,
         name: service?.locale?.name || null,
@@ -479,6 +487,7 @@ export class WorkstationsService {
           name: service?.category?.locale?.name || null,
           description: service?.category?.locale?.description || null,
         },
+        whenNeeded: whenNeededArr,
       };
       return {
         success: true,

@@ -53,6 +53,7 @@ export class ProductsService {
           description: product.locale?.description || null,
           image: selectedImage,
           isTrending: product?.isTrending || 0,
+          name_en: product?.slug || null,
         };
       });
 

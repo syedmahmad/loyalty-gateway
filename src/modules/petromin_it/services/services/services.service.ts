@@ -67,6 +67,7 @@ export class ServicesService {
           most_booked_services: singlepackage?.isMostBooked || 0,
           is_recommended: singlepackage?.isRecommended || 0,
           services,
+          name_en: singlepackage?.slug || null,
         };
       });
 
