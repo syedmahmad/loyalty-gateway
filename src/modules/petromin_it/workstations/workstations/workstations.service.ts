@@ -318,6 +318,7 @@ export class WorkstationsService {
           image: singleCategory?.image || PLACEHOLDERIMAGE.SERVICE,
           name: singleCategory?.locale?.name || null,
           description: singleCategory?.locale?.description || null,
+          name_en: singleCategory?.slug || null,
         };
       });
 
