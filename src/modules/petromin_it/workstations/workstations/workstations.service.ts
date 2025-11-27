@@ -13,6 +13,7 @@ import {
   GetAllServicesDto,
   GetWorkstationServicesDto,
 } from "../dto/workstation.dto";
+import { PLACEHOLDERIMAGE } from "src/config/constants";
 
 @Injectable()
 export class WorkstationsService {
@@ -241,19 +242,31 @@ export class WorkstationsService {
 
       const data = response?.data ?? {};
       const services = data.services || [];
+
       const filteredData = services.map((singleService) => {
+        const images = (singleService.images || []).map((singleImage) => ({
+          url: singleImage.url,
+          imageRole: singleImage.imageRole,
+        }));
+
+        const selectedImage =
+          images.find((img) => img.imageRole === "COVER")?.url ||
+          images[0]?.url ||
+          PLACEHOLDERIMAGE.SERVICE;
+
         return {
           id: singleService?.id || null,
           categoryId: singleService?.category?.id || null,
           basePrice: singleService?.basePrice || null,
           totalPrice: singleService?.totalPrice || null,
-          image: singleService?.image || null,
+          image: selectedImage,
           name: singleService?.locale?.name || null,
           description: singleService?.locale?.description || null,
           estimatedMinutes: singleService?.estimatedMinutes || null,
           is_recommended: singleService?.isRecommended || 0,
           service_duration: null,
           applicable_warranty: null,
+          name_en: singleService?.slug || null,
         };
       });
 
@@ -302,7 +315,7 @@ export class WorkstationsService {
       const filteredData = serviceCategories.map((singleCategory) => {
         return {
           id: singleCategory?.id || null,
-          image: singleCategory?.image || null,
+          image: singleCategory?.image || PLACEHOLDERIMAGE.SERVICE,
           name: singleCategory?.locale?.name || null,
           description: singleCategory?.locale?.description || null,
         };
@@ -354,9 +367,10 @@ export class WorkstationsService {
       const filteredData = subCategories.map((singleSubCategory) => {
         return {
           id: singleSubCategory?.id || null,
-          image: singleSubCategory?.image || null,
+          image: singleSubCategory?.image || PLACEHOLDERIMAGE.SERVICE,
           name: singleSubCategory?.locale?.name || null,
           description: singleSubCategory?.locale?.description || null,
+          name_en: singleSubCategory?.slug || null,
         };
       });
 
@@ -413,25 +427,59 @@ export class WorkstationsService {
       }
 
       const images =
-        service?.images &&
-        service?.images?.map((singleImage: { id: string; url: string }) => {
-          return {
-            url: singleImage.url,
-          };
-        });
+        service?.images?.length > 0
+          ? service.images.map((singleImage: { id: string; url: string }) => ({
+              url: singleImage?.url || PLACEHOLDERIMAGE.SERVICE,
+            }))
+          : [
+              {
+                url: PLACEHOLDERIMAGE.SERVICE,
+              },
+            ];
+
+      const whenNeeded = service?.whenNeeded || [];
+      const whenNeededArr = whenNeeded.map((item: any) => ({
+        icon: item?.icon || null,
+        text: item?.locale?.text || null,
+      }));
 
       const filteredData = {
         id: service?.id || null,
         name: service?.locale?.name || null,
+        description: service?.locale?.description || null,
         price: {
           actual: service?.basePrice || null,
           original: service?.totalPrice || null,
         },
         specifications: {
           warranty: service?.warranty
-            ? `${service.warranty.warrantyValue || ""} ${service.warranty.warrantyUnit || ""}`.trim()
+            ? `${[
+                service.warranty.warrantyValue
+                  ? `${service.warranty.warrantyValue}`
+                  : null,
+                service.warranty.warrantyUnit || null,
+                "warranty",
+              ]
+                .filter(Boolean)
+                .join(" ")}${
+                service.warranty.warrantyKm
+                  ? ` or Every ${service.warranty.warrantyKm}km`
+                  : ""
+              }`.trim()
             : null,
-          serviceInterval: service?.warranty?.warrantyKm || null,
+          serviceDurationInMinutes: service?.estimatedMinutes,
+          serviceInterval: service?.recommendation
+            ? `Every ${[
+                service.recommendation.recommendedAfterKm
+                  ? `${service.recommendation.recommendedAfterKm}km`
+                  : null,
+                service.recommendation.recommendedAfterValue
+                  ? `${service.recommendation.recommendedAfterValue} ${service.recommendation.recommendedAfterUnit || ""}`
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(" ")}`
+            : null,
         },
         images,
         category: {
@@ -439,6 +487,7 @@ export class WorkstationsService {
           name: service?.category?.locale?.name || null,
           description: service?.category?.locale?.description || null,
         },
+        whenNeeded: whenNeededArr,
       };
       return {
         success: true,

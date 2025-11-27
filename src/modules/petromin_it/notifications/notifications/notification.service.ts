@@ -117,4 +117,25 @@ export class NotificationService {
       throw new Error("Unknown error occurred while marking notification read");
     }
   }
+
+  // /**
+  //  * ✅ NEW — Fetch device tokens for multiple mobile numbers
+  //  */
+  // async getDeviceTokens(mobileNumbers: string[]) {
+  //   try {
+  //     const response = await axios.post(`/notifications/device-tokens`, {
+  //       mobileNumbers,
+  //     });
+  //     return response.data;
+  //   } catch (error: unknown) {
+  //     if (error instanceof AxiosError) {
+  //       const data = error.response?.data as { message?: string };
+  //       throw new HttpException(
+  //         data?.message || "Failed to fetch device tokens",
+  //         error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR,
+  //       );
+  //     }
+  //     throw new Error("Unknown error occurred while getting device tokens");
+  //   }
+  // }
 }

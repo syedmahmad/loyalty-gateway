@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 import { Controller, Get, Query, Req } from "@nestjs/common";
 import { Request } from "express";
 import { CouponsService } from "./coupons.service";
@@ -11,7 +12,7 @@ export class CouponsController {
     @Req() req: Request,
     @Query("customerId") customerId: string,
     @Query("product") product: string,
-    @Query("language_code") language_code: string,
+    @Query("language_code") language_code: string
   ) {
     const tenantId = req["tenant_id"] as string;
     const bUId = req["BU_id"] as string;
@@ -24,14 +25,14 @@ export class CouponsController {
     });
   }
 
-  @Get("validate")
-  async validateCoupon(
+  @Get("coupon-criteria")
+  async couponCriteria(
     @Req() req: Request,
     @Query("coupon_code") coupon_code: string,
   ) {
     const tenantId = req["tenant_id"] as string;
     const bUId = req["BU_id"] as string;
-    return await this.service.validateCoupon({
+    return await this.service.couponCriteria({
       tenantId,
       bUId,
       coupon_code,

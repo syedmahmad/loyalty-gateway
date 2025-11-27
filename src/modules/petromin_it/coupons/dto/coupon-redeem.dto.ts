@@ -1,6 +1,5 @@
 import {
   IsString,
-  IsUUID,
   IsOptional,
   IsArray,
   ValidateNested,
@@ -57,6 +56,10 @@ export class VehicleDto {
   @IsOptional()
   @IsString()
   body_type: string;
+
+  @IsOptional()
+  @IsString()
+  vehicle_type: string;
 }
 
 export class ServiceDto {
@@ -82,21 +85,25 @@ export class MetadataDto {
   @IsString()
   invoice_no: string;
 
+  @IsOptional()
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => ProductDto)
   products: ProductDto[];
 
+  @IsOptional()
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => VehicleDto)
   vehicle: VehicleDto[];
 
+  @IsOptional()
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => ServiceDto)
   services: ServiceDto[];
 
+  @IsOptional()
   @ValidateNested()
   @Type(() => ReferralDto)
   referral: ReferralDto;

@@ -10,13 +10,14 @@ import {
 } from "@nestjs/common";
 import axios, { AxiosError } from "axios";
 import { GetProductServicesDto } from "../dto/product.dto";
+import { PLACEHOLDERIMAGE } from "src/config/constants";
 
 @Injectable()
 export class ProductsService {
   async getProducts(filters: GetProductServicesDto) {
     const apiUrl = `${process.env.DRAGON_WORKSHOPS_URL}/fe/product/list`;
     const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
-
+    console.log("hello world/////////////////", authKey, apiUrl);
     const payloadObj = {
       ...filters,
       isTrending: filters?.isTrending ? 1 : 0,
@@ -28,10 +29,21 @@ export class ProductsService {
           "auth-key": authKey,
         },
       });
+      console.log("//////////////////", apiUrl, response);
 
       const data = response?.data ?? {};
       const products = data.products || [];
       const filteredData = products.map((product) => {
+        const images = (product.images || []).map((singleImage) => ({
+          url: singleImage.url,
+          imageRole: singleImage.imageRole,
+        }));
+
+        const selectedImage =
+          images.find((img) => img.imageRole === "COVER")?.url ||
+          images[0]?.url ||
+          PLACEHOLDERIMAGE.PRODUCT;
+
         return {
           id: product?.id || null,
           sku: product?.sku || null,
@@ -39,8 +51,9 @@ export class ProductsService {
           price: product?.price || null,
           name: product?.locale?.name || null,
           description: product.locale?.description || null,
-          image: product?.image || null,
+          image: selectedImage,
           isTrending: product?.isTrending || 0,
+          name_en: product?.slug || null,
         };
       });
 
@@ -53,6 +66,7 @@ export class ProductsService {
         limit: data?.limit,
       };
     } catch (error: any) {
+      console.log("///////////////////error", error);
       if (error instanceof AxiosError) {
         const data = error.response?.data as { message?: string };
         console.error(
@@ -96,13 +110,13 @@ export class ProductsService {
         });
       }
 
-      const images =
-        product?.images &&
-        product?.images?.map((singleImage: { id: string; url: string }) => {
-          return {
-            url: singleImage.url,
-          };
-        });
+      const images = (
+        product?.images?.length
+          ? product.images
+          : [{ url: PLACEHOLDERIMAGE.PRODUCT }]
+      ).map((singleImage: { url?: string }) => ({
+        url: singleImage?.url || PLACEHOLDERIMAGE.PRODUCT,
+      }));
 
       const serviceArr =
         product?.serviceProducts &&
@@ -117,12 +131,14 @@ export class ProductsService {
       const filteredData = {
         id: product?.id || null,
         name: product?.locale?.name || null,
+        description: product?.locale?.description || null,
         price: {
           actual: product?.price || null,
           original: product?.price || null,
         },
         images,
         servicesIncluded: serviceArr,
+        product_benefit: [],
       };
       return {
         success: true,

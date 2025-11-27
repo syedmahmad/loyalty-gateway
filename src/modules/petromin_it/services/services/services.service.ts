@@ -10,6 +10,7 @@ import {
 } from "@nestjs/common";
 import axios, { AxiosError } from "axios";
 import { GetServicesPackageDto } from "../dto/service.dto";
+import { PLACEHOLDERIMAGE } from "src/config/constants";
 
 @Injectable()
 export class ServicesService {
@@ -33,6 +34,16 @@ export class ServicesService {
       const data = response?.data ?? {};
       const packages = data.packages || [];
       const filteredData = packages.map((singlepackage) => {
+        const images = (singlepackage.images || []).map((singleImage) => ({
+          url: singleImage.url,
+          imageRole: singleImage.imageRole,
+        }));
+
+        const selectedImage =
+          images.find((img) => img.imageRole === "COVER")?.url ||
+          images[0]?.url ||
+          PLACEHOLDERIMAGE.PACKAGE;
+
         const services = singlepackage.services.map((singleService) => {
           return {
             id: singleService?.service?.id || null,
@@ -40,7 +51,7 @@ export class ServicesService {
             totalPrice: singleService?.service?.totalPrice || null,
             labourCharges: singleService?.service?.labourCharges || null,
             estimatedMinutes: singleService?.service?.estimatedMinutes || null,
-            image: singleService?.service?.image || null,
+            image: singleService?.service?.image || PLACEHOLDERIMAGE.PACKAGE,
             name: singleService?.service?.locale?.name || null,
             description: singleService?.service?.locale?.description || null,
           };
@@ -52,10 +63,11 @@ export class ServicesService {
           discount: singlepackage?.discount || null,
           name: singlepackage?.locale?.name || null,
           description: singlepackage.locale?.description || null,
-          image: singlepackage?.image || null,
+          image: selectedImage,
           most_booked_services: singlepackage?.isMostBooked || 0,
           is_recommended: singlepackage?.isRecommended || 0,
           services,
+          name_en: singlepackage?.slug || null,
         };
       });
 
@@ -112,12 +124,17 @@ export class ServicesService {
       }
 
       const images =
-        packageObj?.images &&
-        packageObj?.images?.map((singleImage: { id: string; url: string }) => {
-          return {
-            url: singleImage.url,
-          };
-        });
+        packageObj?.images?.length > 0
+          ? packageObj.images.map(
+              (singleImage: { id: string; url: string }) => ({
+                url: singleImage?.url || PLACEHOLDERIMAGE.PACKAGE,
+              })
+            )
+          : [
+              {
+                url: PLACEHOLDERIMAGE.PACKAGE,
+              },
+            ];
 
       const serviceArr =
         packageObj?.services &&
@@ -125,22 +142,49 @@ export class ServicesService {
           return {
             id: singleService?.service?.id || null,
             label: singleService?.service?.locale?.name || null,
-            image: singleService?.service?.images?.[0]?.url,
+            image:
+              singleService?.service?.images?.[0]?.url ||
+              PLACEHOLDERIMAGE.PACKAGE,
           };
         });
 
       const filteredData = {
         id: packageObj?.id || null,
         name: packageObj?.locale?.name || null,
+        description: packageObj?.locale?.description || null,
         price: {
           actual: packageObj?.basePrice || null,
           original: packageObj?.totalPrice || null,
         },
         specifications: {
           warranty: packageObj?.warranty
-            ? `${packageObj.warranty.warrantyValue || ""} ${packageObj.warranty.warrantyUnit || ""}`.trim()
+            ? `${[
+                packageObj.warranty.warrantyValue
+                  ? `${packageObj.warranty.warrantyValue}`
+                  : null,
+                packageObj.warranty.warrantyUnit || null,
+                "warranty",
+              ]
+                .filter(Boolean)
+                .join(" ")}${
+                packageObj.warranty.warrantyKm
+                  ? ` or Every ${packageObj.warranty.warrantyKm}km`
+                  : ""
+              }`.trim()
             : null,
-          serviceInterval: packageObj?.warranty?.warrantyKm || null,
+          packageDurationInMinutes: packageObj?.estimatedMinutes,
+          packageInterval: packageObj?.recommendation
+            ? `Every ${[
+                packageObj.recommendation.recommendedAfterKm
+                  ? `${packageObj.recommendation.recommendedAfterKm}km`
+                  : null,
+                packageObj.recommendation.recommendedAfterValue
+                  ? `${packageObj.recommendation.recommendedAfterValue} ${packageObj.recommendation.recommendedAfterUnit || ""}`
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(" ")}`
+            : null,
         },
         images,
         servicesIncluded: serviceArr,
