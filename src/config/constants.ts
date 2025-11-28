@@ -9,10 +9,7 @@ export const COUPONTYPES = {
 };
 
 export const PLACEHOLDERIMAGE = {
-  PRODUCT:
-    "https://imgnp.gogomotor.com/dragon-download/uploads/products_placeholder_1763450972627.png",
-  SERVICE:
-    "https://imgnp.gogomotor.com/dragon-download/uploads/services_placeholder_1761724899299_1763450972627.png",
-  PACKAGE:
-    "https://imgnp.gogomotor.com/dragon-download/uploads/offer_placeholder_1761815374175_1763450972625.png",
+  PRODUCT: "product/placeholder/product-placeholder_1764318845372.png",
+  SERVICE: "service/placeholder/service-placeholder_1764318784871.png",
+  PACKAGE: "package/placeholder/package-placeholder_1764318879598.png",
 };

@@ -226,6 +226,7 @@ export class WorkstationsService {
   async getAllServices(filters: GetAllServicesDto) {
     const baseUrl = `${process.env.DRAGON_WORKSHOPS_URL}/fe/service/list`;
     const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
+    const imageBaseUrl = process.env.DRAGON_BUCKET_BASE_URL;
 
     const payloadObj = {
       ...filters,
@@ -249,10 +250,14 @@ export class WorkstationsService {
           imageRole: singleImage.imageRole,
         }));
 
-        const selectedImage =
+        let selectedImage =
           images.find((img) => img.imageRole === "COVER")?.url ||
           images[0]?.url ||
           PLACEHOLDERIMAGE.SERVICE;
+
+        const imagePath = selectedImage;
+
+        selectedImage = `${imageBaseUrl}${selectedImage}`;
 
         return {
           id: singleService?.id || null,
@@ -267,6 +272,7 @@ export class WorkstationsService {
           service_duration: null,
           applicable_warranty: null,
           name_en: singleService?.slug || null,
+          imagePath,
         };
       });
 
@@ -302,6 +308,7 @@ export class WorkstationsService {
   async getAllServiceCategory(filters: GetAllServicesDto) {
     const baseUrl = `${process.env.DRAGON_WORKSHOPS_URL}/fe/service/category/list`;
     const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
+    const imageBaseUrl = process.env.DRAGON_BUCKET_BASE_URL;
 
     try {
       const response = await axios.post(baseUrl, filters, {
@@ -313,12 +320,14 @@ export class WorkstationsService {
       const data = response?.data ?? {};
       const serviceCategories = data.serviceCategories || [];
       const filteredData = serviceCategories.map((singleCategory) => {
+        const imagePath = singleCategory?.image || PLACEHOLDERIMAGE.SERVICE;
         return {
           id: singleCategory?.id || null,
-          image: singleCategory?.image || PLACEHOLDERIMAGE.SERVICE,
+          image: `${imageBaseUrl}${imagePath}`,
           name: singleCategory?.locale?.name || null,
           description: singleCategory?.locale?.description || null,
           name_en: singleCategory?.slug || null,
+          imagePath,
         };
       });
 
@@ -354,6 +363,7 @@ export class WorkstationsService {
   async getAllServiceSubCategory(filters: GetAllServicesDto) {
     const baseUrl = `${process.env.DRAGON_WORKSHOPS_URL}/fe/service/sub-category/list`;
     const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
+    const imageBaseUrl = process.env.DRAGON_BUCKET_BASE_URL;
 
     try {
       const response = await axios.post(baseUrl, filters, {
@@ -366,12 +376,14 @@ export class WorkstationsService {
       const subCategories = data.subCategories || [];
 
       const filteredData = subCategories.map((singleSubCategory) => {
+        const imagePath = singleSubCategory?.image || PLACEHOLDERIMAGE.SERVICE;
         return {
           id: singleSubCategory?.id || null,
-          image: singleSubCategory?.image || PLACEHOLDERIMAGE.SERVICE,
+          image: `${imageBaseUrl}${imagePath}`,
           name: singleSubCategory?.locale?.name || null,
           description: singleSubCategory?.locale?.description || null,
           name_en: singleSubCategory?.slug || null,
+          imagePath,
         };
       });
 
@@ -407,6 +419,7 @@ export class WorkstationsService {
   async getSingleService(id, filters) {
     const baseUrl = `${process.env.DRAGON_WORKSHOPS_URL}/fe/service/${id}`;
     const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
+    const imageBaseUrl = process.env.DRAGON_BUCKET_BASE_URL;
 
     try {
       const response = await axios.get(baseUrl, {
@@ -429,19 +442,25 @@ export class WorkstationsService {
 
       const images =
         service?.images?.length > 0
-          ? service.images.map((singleImage: { id: string; url: string }) => ({
-              url: singleImage?.url || PLACEHOLDERIMAGE.SERVICE,
-            }))
+          ? service.images.map((singleImage: { id: string; url: string }) => {
+              const imagePath = singleImage?.url || PLACEHOLDERIMAGE.SERVICE;
+              return {
+                url: `${imageBaseUrl}${imagePath}`,
+                imagePath,
+              };
+            })
           : [
               {
-                url: PLACEHOLDERIMAGE.SERVICE,
+                url: `${imageBaseUrl}${PLACEHOLDERIMAGE.SERVICE}`,
+                imagePath: PLACEHOLDERIMAGE.SERVICE,
               },
             ];
 
       const whenNeeded = service?.whenNeeded || [];
       const whenNeededArr = whenNeeded.map((item: any) => ({
-        icon: item?.icon || null,
+        icon: `${imageBaseUrl}${item?.icon || null}`,
         text: item?.locale?.text || null,
+        imagePath: item?.icon || null,
       }));
 
       const filteredData = {
