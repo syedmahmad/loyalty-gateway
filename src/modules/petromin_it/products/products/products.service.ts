@@ -17,7 +17,10 @@ export class ProductsService {
   async getProducts(filters: GetProductServicesDto) {
     const apiUrl = `${process.env.DRAGON_WORKSHOPS_URL}/fe/product/list`;
     const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
+    const imageBaseUrl = process.env.DRAGON_BUCKET_BASE_URL;
+
     console.log("hello world/////////////////", authKey, apiUrl);
+
     const payloadObj = {
       ...filters,
       isTrending: filters?.isTrending ? 1 : 0,
@@ -39,10 +42,13 @@ export class ProductsService {
           imageRole: singleImage.imageRole,
         }));
 
-        const selectedImage =
+        let selectedImage =
           images.find((img) => img.imageRole === "COVER")?.url ||
           images[0]?.url ||
           PLACEHOLDERIMAGE.PRODUCT;
+
+        const imagePath = selectedImage;
+        selectedImage = `${imageBaseUrl}${selectedImage}`;
 
         return {
           id: product?.id || null,
@@ -54,6 +60,7 @@ export class ProductsService {
           image: selectedImage,
           isTrending: product?.isTrending || 0,
           name_en: product?.slug || null,
+          imagePath: imagePath,
         };
       });
 
@@ -90,6 +97,7 @@ export class ProductsService {
   async getSingleProduct(id, filters) {
     const baseUrl = `${process.env.DRAGON_WORKSHOPS_URL}/fe/product/${id}`;
     const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
+    const imageBaseUrl = process.env.DRAGON_BUCKET_BASE_URL;
 
     try {
       const response = await axios.get(baseUrl, {
@@ -114,17 +122,25 @@ export class ProductsService {
         product?.images?.length
           ? product.images
           : [{ url: PLACEHOLDERIMAGE.PRODUCT }]
-      ).map((singleImage: { url?: string }) => ({
-        url: singleImage?.url || PLACEHOLDERIMAGE.PRODUCT,
-      }));
+      ).map((singleImage: { url?: string }) => {
+        const finalPath = singleImage?.url || PLACEHOLDERIMAGE.PRODUCT;
+        return {
+          url: `${imageBaseUrl}${finalPath}`,
+          imagePath: finalPath,
+        };
+      });
 
       const serviceArr =
         product?.serviceProducts &&
         product?.serviceProducts?.map((singleService: any) => {
+          const imagePath =
+            singleService?.service?.images?.[0]?.url ||
+            PLACEHOLDERIMAGE.PACKAGE;
           return {
             id: singleService?.service?.id || null,
             label: singleService?.service?.locale?.name || null,
-            image: singleService?.service?.images?.[0]?.url,
+            image: `${imageBaseUrl}${imagePath}`,
+            imagePath: imagePath,
           };
         });
 
