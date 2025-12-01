@@ -229,7 +229,6 @@
   "no_transaction_history": "No Transaction History",
   "no_vehicle_selected": "No vehicle selected",
   "no_vehicles_added": "No Vehicles Added",
-  "not_available": "Not available",
   "notifications": "Notifications",
   "notifications_empty_message": "You'll receive notifications, service reminders for your cars here",
   "offer_type": "Offer Type",
@@ -262,6 +261,13 @@
   "popular_brands": "Popular brands",
   "preferences": "Preferences",
   "price_based_on_car_condition": "Price based on car condition",
+  "set_your_expected_price": "Set your expected price",
+  "best_selling_price": "Best-selling price!",
+  "estimated_market_value": "Your car’s estimated market value",
+  "enter_price": "Enter price",
+  "price_is_negotiable": "Price is negotiable",
+  "use_keypad_to_enter_price": "Use the keypad to enter a price",
+  "continue_action": "Continue",
   "priority_appointment_booking": "Priority appointment booking",
   "privacy_policy": "Privacy Policy",
   "processing": "Processing...",
@@ -484,4 +490,41 @@
   ,"get_best_price_for_your_car": "Get best price for your car"
   ,"buyers_looking_1000_plus": "1000+ buyers looking"
   ,"percent_100_free": "100% FREE"
+  ,"listed_for_sale": "Listed for sale"
+  ,"listing_for_sale": "Listing for sale"
+  ,"free_listing": "FREE LISTING"
+  ,"qcready": "QCREADY"
+  ,"car_details_under_review": "Your car details are under review and will be live soon!"
+  ,"edit_kms_driven": "Edit kms driven"
+  ,"edit_price": "Edit price"
+  ,"update_photos": "Update photos"
+  ,"mark_sold": "Mark sold"
+  ,"remove_listing": "Remove listing"
+  ,"mark_as_sold": "Mark as sold"
+  ,"mark_vehicle_as_sold": "Mark {vehicleName} as sold"
+  ,"remove_car_details_permanently": "This will remove the car and its details from your garage permanently."
+  ,"car_listing_ready": "Your car listing is ready"
+  ,"review_info_before_publishing": "Review the information below before publishing."
+  ,"allow_buyers_reach_out": "Allow buyers to reach out to you via"
+  ,"phone_call": "Phone call"
+  ,"whatsapp": "Whatsapp"
+  ,"enter_your_email": "Enter your email"
+  ,"allow_marketing_emails": "Allow gogomotors to send emails and communication."
+  ,"confirm_publish": "Confirm & publish"
+  ,"agree_terms_conditions": "By continuing, I agree to gogo motor's Terms & Condition"
+  ,"your_vehicle": "Your vehicle"
+  ,"loading_valuation_text": "Loading..."
+  ,"error_loading_valuation": "Error loading valuation"
+  ,"api_unsuccessful_response": "API returned unsuccessful response"
+  ,"not_available": "N/A"
+  ,"sar_currency": "SAR"
+  ,"listing_under_review": "Your listing is under review"
+  ,"notified_once_live": "You'll be notified once your car is live"
+  ,"share": "Share"
+  ,"update_car_valuation": "Update car valuation"
+  ,"list_car_for_sale": "List car for sale"
+  ,"select_your_option": "Select your option"
+  ,"fast_selling_more_buyers": "Fast selling. More buyers.\nBetter offers."
+  ,"last_valuation_was_done": "Last valuation was done {daysAgo}. Get the latest and most accurate price."
+  ,"get_latest_accurate_price": "Get the latest and most accurate price."
 }
