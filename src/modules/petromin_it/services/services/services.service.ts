@@ -17,6 +17,7 @@ export class ServicesService {
   async getPackages(filters: GetServicesPackageDto) {
     const apiUrl = `${process.env.DRAGON_WORKSHOPS_URL}/fe/package/list`;
     const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
+    const imageBaseUrl = process.env.DRAGON_BUCKET_BASE_URL;
 
     const payloadObj = {
       ...filters,
@@ -39,21 +40,29 @@ export class ServicesService {
           imageRole: singleImage.imageRole,
         }));
 
-        const selectedImage =
+        let selectedImage =
           images.find((img) => img.imageRole === "COVER")?.url ||
           images[0]?.url ||
           PLACEHOLDERIMAGE.PACKAGE;
 
+        const imagePath = selectedImage;
+
+        selectedImage = `${imageBaseUrl}${selectedImage}`;
+
         const services = singlepackage.services.map((singleService) => {
+          const imagePath =
+            singleService?.service?.image || PLACEHOLDERIMAGE.PACKAGE;
+
           return {
             id: singleService?.service?.id || null,
             basePrice: singleService?.service?.basePrice || null,
             totalPrice: singleService?.service?.totalPrice || null,
             labourCharges: singleService?.service?.labourCharges || null,
             estimatedMinutes: singleService?.service?.estimatedMinutes || null,
-            image: singleService?.service?.image || PLACEHOLDERIMAGE.PACKAGE,
+            image: `${imageBaseUrl}${imagePath}`,
             name: singleService?.service?.locale?.name || null,
             description: singleService?.service?.locale?.description || null,
+            imagePath: imagePath,
           };
         });
 
@@ -68,6 +77,7 @@ export class ServicesService {
           is_recommended: singlepackage?.isRecommended || 0,
           services,
           name_en: singlepackage?.slug || null,
+          imagePath: imagePath,
         };
       });
 
@@ -103,6 +113,7 @@ export class ServicesService {
   async getSinglePackage(id, filters) {
     const baseUrl = `${process.env.DRAGON_WORKSHOPS_URL}/fe/package/${id}`;
     const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
+    const imageBaseUrl = process.env.DRAGON_BUCKET_BASE_URL;
 
     try {
       const response = await axios.get(baseUrl, {
@@ -126,25 +137,32 @@ export class ServicesService {
       const images =
         packageObj?.images?.length > 0
           ? packageObj.images.map(
-              (singleImage: { id: string; url: string }) => ({
-                url: singleImage?.url || PLACEHOLDERIMAGE.PACKAGE,
-              })
+              (singleImage: { id: string; url: string }) => {
+                const imagePath = singleImage?.url || PLACEHOLDERIMAGE.PACKAGE;
+                return {
+                  url: `${imageBaseUrl}${imagePath}`,
+                  imagePath: imagePath,
+                };
+              }
             )
           : [
               {
-                url: PLACEHOLDERIMAGE.PACKAGE,
+                url: `${imageBaseUrl}${PLACEHOLDERIMAGE.PACKAGE}`,
+                imagePath: PLACEHOLDERIMAGE.PACKAGE,
               },
             ];
 
       const serviceArr =
         packageObj?.services &&
         packageObj?.services?.map((singleService: any) => {
+          const imagePath =
+            singleService?.service?.images?.[0]?.url ||
+            PLACEHOLDERIMAGE.PACKAGE;
           return {
             id: singleService?.service?.id || null,
             label: singleService?.service?.locale?.name || null,
-            image:
-              singleService?.service?.images?.[0]?.url ||
-              PLACEHOLDERIMAGE.PACKAGE,
+            image: `${imageBaseUrl}${imagePath}`,
+            imagePath: imagePath,
           };
         });
 

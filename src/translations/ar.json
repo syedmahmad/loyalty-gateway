@@ -229,7 +229,6 @@
   "no_transaction_history": "لا يوجد تاريخ معاملات",
   "no_vehicle_selected": "لم يتم اختيار مركبة",
   "no_vehicles_added": "لم يتم إضافة مركبات",
-  "not_available": "غير متوفر",
   "notifications": "الإشعارات",
   "notifications_empty_message": "ستتلقى هنا الإشعارات وتذكيرات الخدمة لسياراتك",
   "offer_type": "نوع العرض",
@@ -262,6 +261,13 @@
   "popular_brands": "العلامات التجارية الشائعة",
   "preferences": "التفضيلات",
   "price_based_on_car_condition": "السعر بناءً على حالة السيارة",
+  "set_your_expected_price": "حدد السعر المتوقع",
+  "best_selling_price": "أفضل سعر بيع!",
+  "estimated_market_value": "القيمة السوقية التقديرية لسيارتك",
+  "enter_price": "أدخل السعر",
+  "price_is_negotiable": "السعر قابل للتفاوض",
+  "use_keypad_to_enter_price": "استخدم لوحة الأرقام لإدخال السعر",
+  "continue_action": "متابعة",
   "priority_appointment_booking": "حجز مواعيد بأولوية",
   "privacy_policy": "سياسة الخصوصية",
   "processing": "جاري المعالجة...",
@@ -484,4 +490,41 @@
   ,"get_best_price_for_your_car": "احصل على أفضل سعر لسيارتك"
   ,"buyers_looking_1000_plus": "+1000 مشتري يبحثون"
   ,"percent_100_free": "%100 مجاناً"
+  ,"listed_for_sale": "معروضة للبيع"
+  ,"listing_for_sale": "قيد الإدراج للبيع"
+  ,"free_listing": "إدراج مجاني"
+  ,"qcready": "جاهز للمراجعة"
+  ,"car_details_under_review": "تفاصيل سيارتك قيد المراجعة وستكون متاحة قريباً!"
+  ,"edit_kms_driven": "تعديل الكيلومترات المقطوعة"
+  ,"edit_price": "تعديل السعر"
+  ,"update_photos": "تحديث الصور"
+  ,"mark_sold": "تم البيع"
+  ,"remove_listing": "إزالة الإدراج"
+  ,"mark_as_sold": "تم البيع"
+  ,"mark_vehicle_as_sold": "تم بيع {vehicleName}"
+  ,"remove_car_details_permanently": "سيؤدي هذا إلى إزالة السيارة وتفاصيلها من المرآب الخاص بك بشكل دائم."
+  ,"car_listing_ready": "إدراج سيارتك جاهز"
+  ,"review_info_before_publishing": "راجع المعلومات أدناه قبل النشر."
+  ,"allow_buyers_reach_out": "السماح للمشترين بالتواصل معك عبر"
+  ,"phone_call": "مكالمة هاتفية"
+  ,"whatsapp": "واتساب"
+  ,"enter_your_email": "أدخل بريدك الإلكتروني"
+  ,"allow_marketing_emails": "السماح لـ gogomotors بإرسال رسائل البريد الإلكتروني والتواصل."
+  ,"confirm_publish": "تأكيد ونشر"
+  ,"agree_terms_conditions": "بالمتابعة، أوافق على الشروط والأحكام الخاصة بـ gogo motor"
+  ,"your_vehicle": "مركبتك"
+  ,"loading_valuation_text": "جاري التحميل..."
+  ,"error_loading_valuation": "خطأ في تحميل التقييم"
+  ,"api_unsuccessful_response": "أعادت واجهة برمجة التطبيقات استجابة غير ناجحة"
+  ,"not_available": "غير متاح"
+  ,"sar_currency": "ريال"
+  ,"listing_under_review": "إدراجك قيد المراجعة"
+  ,"notified_once_live": "سيتم إشعارك بمجرد أن تصبح سيارتك متاحة"
+  ,"share": "مشاركة"
+  ,"update_car_valuation": "تحديث تقييم السيارة"
+  ,"list_car_for_sale": "إدراج السيارة للبيع"
+  ,"select_your_option": "اختر خيارك"
+  ,"fast_selling_more_buyers": "بيع سريع. المزيد من المشترين.\nعروض أفضل."
+  ,"last_valuation_was_done": "تم إجراء آخر تقييم {daysAgo}. احصل على أحدث وأدق سعر."
+  ,"get_latest_accurate_price": "احصل على أحدث وأدق سعر."
 }
