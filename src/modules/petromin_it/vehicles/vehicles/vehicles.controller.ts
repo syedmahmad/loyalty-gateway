@@ -1,5 +1,9 @@
-import { Body, Controller, Get, Param, Post, Req } from "@nestjs/common";
+import { Body, Controller, Get, Param, Patch, Post, Req } from "@nestjs/common";
 import { VehiclesService } from "./vehicles.service";
+import {
+  CreateCarListingDto,
+  MarkVehicleSoldDto,
+} from "../dto/create-car-listing.dto";
 // import { CreateVehicleDto } from "../dto/create-vehicle.dto";
 
 @Controller("vehicles")
@@ -68,9 +72,16 @@ export class VehiclesController {
   }
 
   @Post("/self-listing")
-  async selfListingApi(@Req() req: Request, @Body() body: any) {
+  async selfListingApi(@Req() req: Request, @Body() body: CreateCarListingDto) {
     const tenantId = req["tenant_id"] as string;
     const bUId = req["BU_id"] as string;
     return await this.service.selfListing(tenantId, bUId, body);
+  }
+
+  @Patch("/mark-sold")
+  async markSold(@Req() req: Request, @Body() body: MarkVehicleSoldDto) {
+    const tenantId = req["tenant_id"] as string;
+    const bUId = req["BU_id"] as string;
+    return await this.service.markSold(tenantId, bUId, body);
   }
 }
