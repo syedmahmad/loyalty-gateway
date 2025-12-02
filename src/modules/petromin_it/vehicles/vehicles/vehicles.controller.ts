@@ -1,4 +1,13 @@
-import { Body, Controller, Get, Param, Patch, Post, Req } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Req,
+} from "@nestjs/common";
 import { VehiclesService } from "./vehicles.service";
 import {
   CreateCarListingDto,
@@ -83,5 +92,29 @@ export class VehiclesController {
     const tenantId = req["tenant_id"] as string;
     const bUId = req["BU_id"] as string;
     return await this.service.markSold(tenantId, bUId, body);
+  }
+
+  @Delete("delete-self-listing")
+  async deleteVehicleFromGogo(
+    @Req() req: Request,
+    @Body() dto: MarkVehicleSoldDto,
+  ) {
+    const tenantId = req["tenant_id"] as string;
+    const bUId = req["BU_id"] as string;
+    return await this.service.removeVehicleFromGogoMotor(tenantId, bUId, dto);
+  }
+
+  @Patch("update-self-listing-details")
+  async updateSelfListingDetails(
+    @Req() req: Request,
+    @Body() dto: MarkVehicleSoldDto,
+  ) {
+    const tenantId = req["tenant_id"] as string;
+    const bUId = req["BU_id"] as string;
+    return await this.service.updateVehicleDetailsOnGogoMotor(
+      tenantId,
+      bUId,
+      dto,
+    );
   }
 }

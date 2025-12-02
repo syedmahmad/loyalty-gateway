@@ -226,6 +226,76 @@ export class VehiclesService {
     }
   }
 
+  async updateVehicleDetailsOnGogoMotor(tenantId, bUId, body) {
+    try {
+      const response = await axios.patch(
+        `/vehicles/update-self-listing-details`,
+        {
+          ...body,
+        },
+        {
+          headers: {
+            "x-tenant-id": tenantId,
+            "x-business-unit-id": bUId,
+          },
+        },
+      );
+      return response.data;
+    } catch (error: any) {
+      console.error(
+        "Error while fetching vehicle service list:",
+        error?.response?.data || error.message,
+      );
+
+      const errResponse = error?.response?.data;
+      throw new HttpException(
+        {
+          success: false,
+          message:
+            errResponse?.message || "Failed to fetch vehicle service list",
+          error: errResponse?.error || "Request Error",
+          statusCode: errResponse?.statusCode || 500,
+        },
+        errResponse?.statusCode || 500,
+      );
+    }
+  }
+
+  async removeVehicleFromGogoMotor(tenantId, bUId, body) {
+    try {
+      const response = await axios.patch(
+        `/vehicles/delete-self-listing`,
+        {
+          ...body,
+        },
+        {
+          headers: {
+            "x-tenant-id": tenantId,
+            "x-business-unit-id": bUId,
+          },
+        },
+      );
+      return response.data;
+    } catch (error: any) {
+      console.error(
+        "Error while fetching vehicle service list:",
+        error?.response?.data || error.message,
+      );
+
+      const errResponse = error?.response?.data;
+      throw new HttpException(
+        {
+          success: false,
+          message:
+            errResponse?.message || "Failed to fetch vehicle service list",
+          error: errResponse?.error || "Request Error",
+          statusCode: errResponse?.statusCode || 500,
+        },
+        errResponse?.statusCode || 500,
+      );
+    }
+  }
+
   async getLastFeedback(tenantId, bUId, customerId) {
     try {
       const response = await axios.get(
