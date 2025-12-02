@@ -66,4 +66,11 @@ export class VehiclesController {
       body.plateNo,
     );
   }
+
+  @Post("/self-listing")
+  async selfListingApi(@Req() req: Request, @Body() body: any) {
+    const tenantId = req["tenant_id"] as string;
+    const bUId = req["BU_id"] as string;
+    return await this.service.selfListing(tenantId, bUId, body);
+  }
 }
