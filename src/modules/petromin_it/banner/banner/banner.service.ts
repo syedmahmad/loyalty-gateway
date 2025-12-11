@@ -7,8 +7,8 @@ import axios, { AxiosError } from "axios";
 
 @Injectable()
 export class BannerService {
-  async getBanners(languageCode: string = "en") {
-    const cmsUrl = `${process.env.CMS_BASE_URL}&langcode=${languageCode}`;
+  async getBanners(filter = "", page = "", languageCode: string = "en") {
+    const cmsUrl = `${process.env.CMS_BASE_URL}?page=${page}&filter=${filter}&langcode=${languageCode}`;
     const assetBase = process.env.CMS_ASSETS_URL;
     try {
       const response = await axios.get(cmsUrl);
@@ -39,7 +39,7 @@ export class BannerService {
         // Instead of throwing a generic Error, throw a NestJS HttpException to propagate the actual error message and status code to the client (e.g., Postman)
         throw new HttpException(
           data?.message || "Error fetching Banner",
-          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR,
+          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR
         );
       }
 
@@ -47,7 +47,7 @@ export class BannerService {
         "Unknown error occurred while fetching banner",
         error instanceof AxiosError && error.response?.status
           ? error.response.status
-          : HttpStatus.INTERNAL_SERVER_ERROR,
+          : HttpStatus.INTERNAL_SERVER_ERROR
       );
     }
   }
