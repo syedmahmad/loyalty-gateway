@@ -1,4 +1,4 @@
-import { IsArray, IsNotEmpty, IsString } from "class-validator";
+import { ArrayNotEmpty, IsArray, IsNotEmpty, IsString, ValidateNested } from "class-validator";
 import { Type } from "class-transformer";
 
 export class CouponDto {
@@ -21,6 +21,8 @@ export class CouponDto {
 
 export class CouponSyncDto {
   @IsArray()
+  @ArrayNotEmpty()
+  @ValidateNested({ each: true })
   @Type(() => CouponDto)
   coupons: CouponDto[];
 }
