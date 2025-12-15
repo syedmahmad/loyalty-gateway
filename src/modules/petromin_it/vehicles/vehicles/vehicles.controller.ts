@@ -8,11 +8,13 @@ import {
   Post,
   Req,
 } from "@nestjs/common";
+import { Request } from "express";
 import { VehiclesService } from "./vehicles.service";
 import {
   CreateCarListingDto,
   MarkVehicleSoldDto,
 } from "../dto/create-car-listing.dto";
+import { GogoWebhookDto } from "../dto/gogo-webhook.dto";
 // import { CreateVehicleDto } from "../dto/create-vehicle.dto";
 
 @Controller("vehicles")
@@ -78,6 +80,13 @@ export class VehiclesController {
       body.customer_id,
       body.plateNo,
     );
+  }
+
+  @Post("/self-listing-webhook")
+  async receiveWebhook(@Req() req: Request, @Body() dto: GogoWebhookDto) {
+    const tenantId = req["tenant_id"] as string;
+    const bUId = req["BU_id"] as string;
+    return await this.service.handleGogoWebhook(tenantId, bUId, dto);
   }
 
   @Post("/self-listing")

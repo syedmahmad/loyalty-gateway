@@ -191,6 +191,34 @@ export class VehiclesService {
     }
   }
 
+  async handleGogoWebhook(tenantId, bUId, body) {
+    try {
+      const response = await axios.post(
+        `/vehicles/self-listing-webhook`,
+        body,
+        {
+          headers: {
+            "x-tenant-id": tenantId,
+            "x-business-unit-id": bUId,
+          },
+        },
+      );
+      return response.data;
+    } catch (error: any) {
+      // If error.response exists, it's an error from backend (e.g., BadRequestException, etc)
+      if (error.response) {
+        // Axios throws for non-2xx, so just throw what backend sends to us directly to caller
+        throw new HttpException(
+          error.response.data?.message ||
+            "Failed to handle self listing webhook",
+          error.response.status || 500,
+        );
+      }
+      // If it's another error (network, etc)
+      throw new HttpException("Failed to handle self listing webhook", 500);
+    }
+  }
+
   async markSold(tenantId, bUId, body) {
     try {
       const response = await axios.patch(
