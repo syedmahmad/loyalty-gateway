@@ -51,7 +51,7 @@ export class HomeService {
 
     // Always fetch banners and workshops (non-dependent on login status)
     promises.push(
-      this.bannerService.getBanners("en").catch((error) => {
+      this.bannerService.getBanners("Dragon", "Homepage", language_code).catch((error) => {
         console.error("Error fetching banners:", error);
         return { result: [] };
       })

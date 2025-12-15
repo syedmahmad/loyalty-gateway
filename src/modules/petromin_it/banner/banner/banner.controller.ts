@@ -10,7 +10,7 @@ export class BannerController {
   async getBanners(
     @Query("filter") filter: string,
     @Query("page") page: string,
-    @Param("language_code") languageCode: string
+    @Param("language_code") languageCode: string,
   ) {
     return this.bannerService.getBanners(filter, page, languageCode);
   }
