@@ -8,14 +8,22 @@ import { CreateLeadDto } from "../dto/lead.dto";
 
 @Injectable()
 export class LeadService {
-  async create(payloads: CreateLeadDto) {
+  async create(payloads: CreateLeadDto, headers) {
     const baseUrl = `${process.env.DRAGON_WORKSHOPS_URL}/lead/create`;
     const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
-
+    
     try {
       const response = await axios.post(baseUrl, payloads, {
         headers: {
           "auth-key": authKey,
+          sub_source: headers.sub_source,
+          referer: headers.referer,
+          language: headers.language,
+          appversion: headers.appversion,
+          platform: headers.platform,
+          deviceid: headers.deviceid,
+          devicemodel: headers.devicemodel,
+          osversion: headers.osversion,
         },
       });
 

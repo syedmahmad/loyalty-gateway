@@ -1,4 +1,4 @@
-import { Body, Controller, Post } from "@nestjs/common";
+import { Body, Controller, Headers, Post } from "@nestjs/common";
 import { LeadService } from "./lead.service";
 import { CreateLeadDto } from "../dto/lead.dto";
 
@@ -7,7 +7,10 @@ export class LeadController {
   constructor(private readonly leadService: LeadService) {}
 
   @Post("/create")
-  async create(@Body() payloads: CreateLeadDto) {
-    return this.leadService.create(payloads);
+  async create(
+    @Body() payloads: CreateLeadDto,
+    @Headers() headers: Record<string, string>
+  ) {
+    return this.leadService.create(payloads, headers);
   }
 }
