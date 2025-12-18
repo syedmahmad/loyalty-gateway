@@ -15,11 +15,11 @@ export class CouponsService {
     } catch (error: any) {
       console.error(
         "Error fetching coupons:",
-        error?.response?.data || error.message
+        error?.response?.data || error.message,
       );
 
       throw new Error(
-        error?.response?.data?.message || "Failed to fetch coupons"
+        error?.response?.data?.message || "Failed to fetch coupons",
       );
     }
   }
@@ -37,7 +37,7 @@ export class CouponsService {
   async earnCoupon(
     customerTransactionLogs: any,
     tenantId: string,
-    BUId: string
+    BUId: string,
   ) {
     try {
       const response = await axios.post(
@@ -45,7 +45,7 @@ export class CouponsService {
         { ...customerTransactionLogs, tenantId, BUId },
         {
           headers: { "Content-Type": "application/json" },
-        }
+        },
       );
       return response.data;
     } catch (error: any) {
@@ -59,7 +59,7 @@ export class CouponsService {
     customerId,
     tenantId,
     bUId,
-    language_code: string = "en"
+    language_code: string = "en",
   ) {
     try {
       const response = await axios.post(
@@ -68,13 +68,13 @@ export class CouponsService {
           customerId,
           tenantId,
           bUId,
-        }
+        },
       );
       return response.data;
     } catch (error: any) {
       console.error(
         "Error fetching coupons:",
-        error?.response?.data || error.message
+        error?.response?.data || error.message,
       );
 
       const errResponse = error?.response?.data;
@@ -85,7 +85,7 @@ export class CouponsService {
           error: errResponse?.error || "Request Error",
           statusCode: errResponse?.statusCode || 500,
         },
-        errResponse?.statusCode || 500
+        errResponse?.statusCode || 500,
       );
     }
   }
@@ -93,7 +93,7 @@ export class CouponsService {
   async syncCoupons(
     bodyPayload: CouponSyncDto,
     tenantId: string,
-    BUId: string
+    BUId: string,
   ) {
     try {
       const response = await axios.post(
@@ -101,7 +101,7 @@ export class CouponsService {
         { ...bodyPayload, tenantId, BUId },
         {
           headers: { "Content-Type": "application/json" },
-        }
+        },
       );
       return response.data;
     } catch (error: any) {
