@@ -328,6 +328,7 @@ export class WorkstationsService {
           description: singleCategory?.locale?.description || null,
           name_en: singleCategory?.slug || null,
           imagePath,
+          servicesCount: singleCategory?.serviceCount
         };
       });
 
