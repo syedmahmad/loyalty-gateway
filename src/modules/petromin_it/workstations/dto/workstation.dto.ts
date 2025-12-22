@@ -120,12 +120,12 @@ export class GetWorkstationServicesDto {
 
   @IsOptional()
   @Type(() => Number)
-  @IsNumber({ maxDecimalPlaces: 8 })
+  @IsNumber()
   latitude?: number;
 
   @IsOptional()
   @Type(() => Number)
-  @IsNumber({ maxDecimalPlaces: 8 })
+  @IsNumber()
   longitude?: number;
 }
 
