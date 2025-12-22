@@ -1,9 +1,18 @@
-import { Body, Controller, Get, Param, Post, Req } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Req,
+  UnauthorizedException,
+} from "@nestjs/common";
 import { CouponsService } from "./coupons.service";
 import { Request } from "express";
 import { CouponRedeemDto } from "../dto/coupon-redeem.dto";
 import { CouponSyncDto } from "../dto/coupon-sync.dto";
 import { CouponValidateDto } from "../dto/coupon-validate.dto";
+import * as jwt from "jsonwebtoken";
 
 @Controller("coupons")
 export class CouponsController {
@@ -31,7 +40,7 @@ export class CouponsController {
   async getCustomerCoupons(
     @Req() req: Request,
     @Param("customerId") customerId: string,
-    @Param("language_code") language_code: string
+    @Param("language_code") language_code: string,
   ) {
     const tenantId = req["tenant_id"] as string;
     const bUId = req["BU_id"] as string;
@@ -39,12 +48,27 @@ export class CouponsController {
       customerId,
       tenantId,
       bUId,
-      language_code
+      language_code,
     );
   }
 
   @Post("/sync")
   async syncCoupons(@Req() req: Request, @Body() body: CouponSyncDto) {
+    const authHeader = req.headers["authorization"];
+
+    if (!authHeader) {
+      throw new UnauthorizedException("Missing Authorization header");
+    }
+
+    const token = authHeader.split(" ")[1];
+
+    const decoded: any = jwt.decode(token);
+
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
+    if (!decoded || !decoded.name || decoded.name !== "Rusty") {
+      throw new UnauthorizedException("Invalid token in payload");
+    }
+
     const tenantId = req["tenant_id"] as string;
     const BUId = req["BU_id"] as string;
     return await this.service.syncCoupons(body, tenantId, BUId);

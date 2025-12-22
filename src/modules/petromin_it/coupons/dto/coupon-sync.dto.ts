@@ -1,4 +1,10 @@
-import { ArrayNotEmpty, IsArray, IsNotEmpty, IsString, ValidateNested } from "class-validator";
+import {
+  ArrayNotEmpty,
+  IsArray,
+  IsNotEmpty,
+  IsString,
+  ValidateNested,
+} from "class-validator";
 import { Type } from "class-transformer";
 
 export class CouponDto {
@@ -8,7 +14,7 @@ export class CouponDto {
 
   @IsString()
   @IsNotEmpty()
-  customer_phone_no: string; // (required)
+  customer_phone: string; // (required)
 
   @IsString()
   @IsNotEmpty()
