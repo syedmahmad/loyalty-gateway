@@ -230,9 +230,17 @@ export class WorkstationsService {
 
     const payloadObj = {
       ...filters,
-      isMostBooked: filters?.most_booked_services ? 1 : 0,
-      isRecommended: filters?.is_recommended ? 1 : 0,
     };
+
+    if (filters?.most_booked_services !== undefined) {
+      payloadObj["isMostBooked"] = filters?.most_booked_services ? 1 : 0;
+      delete payloadObj.most_booked_services;
+    }
+
+    if (filters?.is_recommended !== undefined) {
+      payloadObj["isRecommended"] = filters?.is_recommended ? 1 : 0;
+      delete payloadObj.is_recommended;
+    }
 
     try {
       const response = await axios.post(baseUrl, payloadObj, {
@@ -328,7 +336,7 @@ export class WorkstationsService {
           description: singleCategory?.locale?.description || null,
           name_en: singleCategory?.slug || null,
           imagePath,
-          servicesCount: singleCategory?.serviceCount
+          servicesCount: singleCategory?.serviceCount,
         };
       });
 
@@ -501,6 +509,8 @@ export class WorkstationsService {
                 .filter(Boolean)
                 .join(" ")}`
             : null,
+          isCertifiedTechnicians: service.isCertifiedTechnicians,
+          isGenuineParts: service.isGenuineParts,
         },
         images,
         category: {

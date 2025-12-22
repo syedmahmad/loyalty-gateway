@@ -203,6 +203,8 @@ export class ServicesService {
                 .filter(Boolean)
                 .join(" ")}`
             : null,
+          isCertifiedTechnicians: packageObj.isCertifiedTechnicians,
+          isGenuineParts: packageObj.isGenuineParts,
         },
         images,
         servicesIncluded: serviceArr,
