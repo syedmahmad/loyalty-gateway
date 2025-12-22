@@ -509,6 +509,8 @@ export class WorkstationsService {
                 .filter(Boolean)
                 .join(" ")}`
             : null,
+          isCertifiedTechnicians: service.isCertifiedTechnicians,
+          isGenuineParts: service.isGenuineParts,
         },
         images,
         category: {
