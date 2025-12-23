@@ -176,6 +176,7 @@ export class WorkstationsService {
           };
         });
 
+        const phone = ws.phoneCode ? `${ws?.phoneCode}${ws?.phoneNumber}` : ws?.phoneNumber;
         return {
           name: ws.locale?.name || null,
           description: ws.locale?.description || null,
@@ -186,7 +187,7 @@ export class WorkstationsService {
           logoImage: process.env.WORKSTATION_LOGO_URL || null,
           operatingHours: operatingHours || [],
           distance: `${ws.distance ? ws.distance : 0} km`,
-          phoneNumber: `${ws?.phoneCode}${ws?.phoneNumber}`,
+          phoneNumber: phone,
           rating: ws?.gmbSummary?.rating || "",
           reviewCount: ws?.gmbSummary?.reviewCount || 0,
           categories,
