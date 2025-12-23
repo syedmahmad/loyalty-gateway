@@ -25,10 +25,7 @@ export class GetCustomerDataDto {
 
   @IsOptional()
   @IsString()
-  // @Matches(/^(en|ar)$/, {
-  //   message: "language_code must be either 'en' or 'ar'",
-  // })
-  language_code: string;
+  language_code?: string;
 }
 
 export class BurnTransactionDto {
@@ -54,6 +51,10 @@ export class BurnTransactionDto {
   @IsOptional()
   @IsString()
   remarks?: string; // Additional description
+
+  @IsOptional()
+  @IsString()
+  invoice_id?: string; // Additional description
   //#endregion
 }
 
