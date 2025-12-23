@@ -44,7 +44,7 @@ export class HomeService {
     let workshopItems: any[] = [];
     let couponsResponse: any[] = [];
     let notificationCount = 0;
-    let vehiclesItems: any[] = [];
+    // let vehiclesItems: any[] = [];
 
     // Create array of promises for parallel execution
     const promises: Promise<any>[] = [];
@@ -120,14 +120,14 @@ export class HomeService {
           })
       );
 
-      promises.push(
-        this.vehicleService
-          .getCustomerVehicle(customer_id, tenantUuId, businessUnitUuId)
-          .catch((error) => {
-            console.error("Error fetching vehicles:", error);
-            return { result: { vehicles: [] } };
-          })
-      );
+      // promises.push(
+      //   this.vehicleService
+      //     .getCustomerVehicle(customer_id, tenantUuId, businessUnitUuId)
+      //     .catch((error) => {
+      //       console.error("Error fetching vehicles:", error);
+      //       return { result: { vehicles: [] } };
+      //     })
+      // );
     }
 
     // Execute all promises in parallel
@@ -143,7 +143,7 @@ export class HomeService {
         preferencesResult,
         couponsResult,
         notificationsResult,
-        vehiclesResult,
+        // vehiclesResult,
       ] = results;
 
       // Process banner results
@@ -179,9 +179,9 @@ export class HomeService {
       }
 
       // Process vehicles results
-      if (vehiclesResult.status === "fulfilled") {
-        vehiclesItems = vehiclesResult.value?.result?.vehicles || [];
-      }
+      // if (vehiclesResult.status === "fulfilled") {
+      //   vehiclesItems = vehiclesResult.value?.result?.vehicles || [];
+      // }
     } else {
       // Results for non-logged-in users: [banners, workshops]
       const [bannerResult, workshopResult] = results;
@@ -215,12 +215,13 @@ export class HomeService {
         },
         {
           id: "vehicle_info",
-          items: vehiclesItems.map((v: any) => ({
-            image: v.image,
-            year: v.year,
-            make: v.make,
-            model: v.model,
-          })),
+          items: []
+          // items: vehiclesItems.map((v: any) => ({
+          //   image: v.image,
+          //   year: v.year,
+          //   make: v.make,
+          //   model: v.model,
+          // })),
         },
         {
           id: "services",
