@@ -41,92 +41,136 @@ export class HomeService {
     let customerData: any = {};
     let preferences: any = { preferred_lang: language_code };
     let bannerItems: any[] = [];
-    let workshopItems: any[] = [];
+    const workshopItems: any[] = [];
     let couponsResponse: any[] = [];
     let notificationCount = 0;
     // let vehiclesItems: any[] = [];
 
+    // For measuring time per API
+    const apiLabels: string[] = [];
+    const apiTimers: number[] = [];
+
     // Create array of promises for parallel execution
     const promises: Promise<any>[] = [];
 
+    // Helper to wrap a promise and measure execution time
+    const timed = <T>(label: string, promiseFn: () => Promise<T>): Promise<T> => {
+      const idx = apiLabels.length;
+      apiLabels.push(label);
+      apiTimers.push(Date.now());
+      return promiseFn().finally(() => {
+        const end = Date.now();
+        const elapsed = end - apiTimers[idx];
+        console.log(`[HomeService] API "${label}" took ${elapsed}ms`);
+      });
+    };
+
     // Always fetch banners and workshops (non-dependent on login status)
     promises.push(
-      this.bannerService.getBanners("Dragon", "Homepage", language_code).catch((error) => {
-        console.error("Error fetching banners:", error);
-        return { result: [] };
-      })
+      timed(
+        "getBanners",
+        () =>
+          this.bannerService.getBanners("Dragon", "Homepage", language_code).catch((error) => {
+            console.error("Error fetching banners:", error);
+            return { result: [] };
+          })
+      )
     );
 
-    promises.push(
-      this.workstationsService
-        .getWorkstations({
-          limit,
-          latitude: parseFloat(latitude),
-          longitude: parseFloat(longitude),
-          langCode: language_code,
-        })
-        .catch((error) => {
-          console.error(
-            "Error fetching workshops:",
-            error?.response?.data || error
-          );
-          return { result: [] };
-        })
-    );
+    // promises.push(
+    //   timed(
+    //     "getWorkstations",
+    //     () =>
+    //       this.workstationsService
+    //         .getWorkstations({
+    //           limit,
+    //           latitude: parseFloat(latitude),
+    //           longitude: parseFloat(longitude),
+    //           langCode: language_code,
+    //         })
+    //         .catch((error) => {
+    //           console.error(
+    //             "Error fetching workshops:",
+    //             error?.response?.data || error
+    //           );
+    //           return { result: [] };
+    //         })
+    //   )
+    // );
 
     // If logged in, add user-specific service calls
     if (isLoggedIn) {
       promises.push(
-        this.profileService.getProfile(customer_id).catch((error) => {
-          console.error("Error fetching customer profile:", error);
-          return { result: {} };
-        })
+        timed(
+          "getProfile",
+          () =>
+            this.profileService.getProfile(customer_id).catch((error) => {
+              console.error("Error fetching customer profile:", error);
+              return { result: {} };
+            })
+        )
       );
 
       promises.push(
-        this.preferencesService
-          .getByCustomerUuid(customer_id)
-          .catch((error) => {
-            console.error("Error fetching preferences:", error);
-            return { preferred_lang: language_code };
-          })
+        timed(
+          "getPreferences",
+          () =>
+            this.preferencesService
+              .getByCustomerUuid(customer_id)
+              .catch((error) => {
+                console.error("Error fetching preferences:", error);
+                return { preferred_lang: language_code };
+              })
+        )
       );
 
       promises.push(
-        this.couponsService
-          .getCustomerCoupons(
-            customer_id,
-            tenantUuId,
-            businessUnitUuId,
-            language_code
-          )
-          .catch((error) => {
-            console.error("Error fetching coupons:", error);
-            return { result: [] };
-          })
+        timed(
+          "getCustomerCoupons",
+          () =>
+            this.couponsService
+              .getCustomerCoupons(
+                customer_id,
+                tenantUuId,
+                businessUnitUuId,
+                language_code
+              )
+              .catch((error) => {
+                console.error("Error fetching coupons:", error);
+                return { result: [] };
+              })
+        )
       );
 
       promises.push(
-        this.notificationService
-          .getUserNotifications(
-            customer_id,
-            1, // default page
-            10, // default offset
-            "en" // default language_code
-          )
-          .catch((error) => {
-            console.error("Error fetching notifications:", error);
-            return { data: { unread_count: 0 } };
-          })
+        timed(
+          "getUserNotifications",
+          () =>
+            this.notificationService
+              .getUserNotifications(
+                customer_id,
+                1, // default page
+                10, // default offset
+                "en" // default language_code
+              )
+              .catch((error) => {
+                console.error("Error fetching notifications:", error);
+                return { data: { unread_count: 0 } };
+              })
+        )
       );
 
       // promises.push(
-      //   this.vehicleService
-      //     .getCustomerVehicle(customer_id, tenantUuId, businessUnitUuId)
-      //     .catch((error) => {
-      //       console.error("Error fetching vehicles:", error);
-      //       return { result: { vehicles: [] } };
-      //     })
+      //   timed(
+      //     "getCustomerVehicle",
+      //     () =>
+      //       this.vehicleService
+      //         .getCustomerVehicle(customer_id, tenantUuId, businessUnitUuId)
+      //         .catch((error) => {
+      //           console.error("Error fetching vehicles:", error);
+      //           return { result: { vehicles: [] } };
+      //         })
+      //   )
       // );
     }
 
@@ -138,7 +182,7 @@ export class HomeService {
       // Results for logged-in users: [banners, workshops, profile, preferences, coupons, notifications, vehicles]
       const [
         bannerResult,
-        workshopResult,
+        // workshopResult,
         profileResult,
         preferencesResult,
         couponsResult,
@@ -152,9 +196,9 @@ export class HomeService {
       }
 
       // Process workshop results
-      if (workshopResult.status === "fulfilled") {
-        workshopItems = workshopResult.value?.result || [];
-      }
+      // if (workshopResult.status === "fulfilled") {
+      //   workshopItems = workshopResult.value?.result || [];
+      // }
 
       // Process profile results
       if (profileResult.status === "fulfilled") {
@@ -184,7 +228,8 @@ export class HomeService {
       // }
     } else {
       // Results for non-logged-in users: [banners, workshops]
-      const [bannerResult, workshopResult] = results;
+      // const [bannerResult, workshopResult] = results;
+      const [bannerResult] = results;
 
       // Process banner results
       if (bannerResult.status === "fulfilled") {
@@ -192,9 +237,9 @@ export class HomeService {
       }
 
       // Process workshop results
-      if (workshopResult.status === "fulfilled") {
-        workshopItems = workshopResult.value?.result || [];
-      }
+      // if (workshopResult.status === "fulfilled") {
+      //   workshopItems = workshopResult.value?.result || [];
+      // }
     }
 
     return {
@@ -241,13 +286,13 @@ export class HomeService {
         },
         {
           id: "workshops",
-          items:
-            workshopItems?.map((item) => {
-              return {
-                latitude: item.latitude,
-                longitude: item.longitude,
-              };
-            }) || [],
+          items: [],
+            // workshopItems?.map((item) => {
+            //   return {
+            //     latitude: item.latitude,
+            //     longitude: item.longitude,
+            //   };
+            // }) || [],
         },
         {
           id: "offers",
