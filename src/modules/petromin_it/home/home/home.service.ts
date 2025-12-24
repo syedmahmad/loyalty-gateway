@@ -41,7 +41,7 @@ export class HomeService {
     let customerData: any = {};
     let preferences: any = { preferred_lang: language_code };
     let bannerItems: any[] = [];
-    const workshopItems: any[] = [];
+    let workshopItems: any[] = [];
     let couponsResponse: any[] = [];
     let notificationCount = 0;
     // let vehiclesItems: any[] = [];
@@ -77,26 +77,26 @@ export class HomeService {
       )
     );
 
-    // promises.push(
-    //   timed(
-    //     "getWorkstations",
-    //     () =>
-    //       this.workstationsService
-    //         .getWorkstations({
-    //           limit,
-    //           latitude: parseFloat(latitude),
-    //           longitude: parseFloat(longitude),
-    //           langCode: language_code,
-    //         })
-    //         .catch((error) => {
-    //           console.error(
-    //             "Error fetching workshops:",
-    //             error?.response?.data || error
-    //           );
-    //           return { result: [] };
-    //         })
-    //   )
-    // );
+    promises.push(
+      timed(
+        "getWorkstations",
+        () =>
+          this.workstationsService
+            .getWorkstations({
+              limit,
+              latitude: parseFloat(latitude),
+              longitude: parseFloat(longitude),
+              langCode: language_code,
+            })
+            .catch((error) => {
+              console.error(
+                "Error fetching workshops:",
+                error?.response?.data || error
+              );
+              return { result: [] };
+            })
+      )
+    );
 
     // If logged in, add user-specific service calls
     if (isLoggedIn) {
@@ -182,7 +182,7 @@ export class HomeService {
       // Results for logged-in users: [banners, workshops, profile, preferences, coupons, notifications, vehicles]
       const [
         bannerResult,
-        // workshopResult,
+        workshopResult,
         profileResult,
         preferencesResult,
         couponsResult,
@@ -196,9 +196,9 @@ export class HomeService {
       }
 
       // Process workshop results
-      // if (workshopResult.status === "fulfilled") {
-      //   workshopItems = workshopResult.value?.result || [];
-      // }
+      if (workshopResult.status === "fulfilled") {
+        workshopItems = workshopResult.value?.result || [];
+      }
 
       // Process profile results
       if (profileResult.status === "fulfilled") {
@@ -228,8 +228,8 @@ export class HomeService {
       // }
     } else {
       // Results for non-logged-in users: [banners, workshops]
-      // const [bannerResult, workshopResult] = results;
-      const [bannerResult] = results;
+      const [bannerResult, workshopResult] = results;
+      // const [bannerResult] = results;
 
       // Process banner results
       if (bannerResult.status === "fulfilled") {
@@ -237,9 +237,9 @@ export class HomeService {
       }
 
       // Process workshop results
-      // if (workshopResult.status === "fulfilled") {
-      //   workshopItems = workshopResult.value?.result || [];
-      // }
+      if (workshopResult.status === "fulfilled") {
+        workshopItems = workshopResult.value?.result || [];
+      }
     }
 
     return {
@@ -286,13 +286,12 @@ export class HomeService {
         },
         {
           id: "workshops",
-          items: [],
-            // workshopItems?.map((item) => {
-            //   return {
-            //     latitude: item.latitude,
-            //     longitude: item.longitude,
-            //   };
-            // }) || [],
+          items: workshopItems?.map((item) => {
+              return {
+                latitude: item.latitude,
+                longitude: item.longitude,
+              };
+            }) || [],
         },
         {
           id: "offers",
