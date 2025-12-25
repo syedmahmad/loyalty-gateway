@@ -282,6 +282,8 @@ export class WorkstationsService {
           applicable_warranty: null,
           name_en: singleService?.slug || null,
           imagePath,
+          benefits: singleService?.benefits || null,
+          whatIsIncluded: singleService?.whatIsIncluded || null,
         };
       });
 
@@ -520,6 +522,8 @@ export class WorkstationsService {
           description: service?.category?.locale?.description || null,
         },
         whenNeeded: whenNeededArr,
+        benefits: service?.benefits || null,
+        whatIsIncluded: service?.whatIsIncluded || null,
       };
       return {
         success: true,
