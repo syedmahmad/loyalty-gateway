@@ -1,3 +1,4 @@
+import { Transform } from "class-transformer";
 import {
   IsEmail,
   IsOptional,
@@ -6,7 +7,6 @@ import {
   IsUrl,
   IsNotEmpty,
 } from "class-validator";
-
 export class UpdateProfileDto {
   @IsOptional()
   @IsString()
@@ -56,6 +56,9 @@ export class UpdateProfileDto {
   address?: string;
 
   @IsOptional()
+  @Transform(({ value }) =>
+    typeof value === "string" ? value.replace(/ /g, "%20") : value,
+  )
   @IsUrl()
   image_url?: string;
 }
