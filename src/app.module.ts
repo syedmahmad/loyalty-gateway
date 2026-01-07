@@ -146,11 +146,11 @@ export class AppModule {
         {
           path: "home",
           method: RequestMethod.ALL,
-        }
-        // {
-        //   path: "home/(.*)",
-        //   method: RequestMethod.ALL,
-        // },
+        },
+        {
+          path: "/",
+          method: RequestMethod.ALL,
+        },
       )
       .forRoutes("*");
 
