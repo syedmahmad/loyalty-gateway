@@ -1,3 +1,6 @@
+if (process.env.NODE_ENV === "production") {
+  import("newrelic");
+}
 import { NestFactory } from "@nestjs/core";
 import { AppModule } from "./app.module";
 import { TimeoutInterceptor } from "./interceptors/timeout.interceptor";

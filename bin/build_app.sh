@@ -18,4 +18,4 @@ dotenv -e .env -- npm run build
 
 echo "🚀 Restarting PM2 process..."
 pm2 delete loyalty-gateway || true
-dotenv -e .env -- pm2 start npm --name "loyalty-gateway" -- run start:dev
+dotenv -e .env -- pm2 start npm --name "loyalty-gateway" -- run start:prod
