@@ -59,7 +59,7 @@ import { SparepartModule } from "./modules/petromin_it/sparepart/sparepart.modul
       throttlers: [
         {
           ttl: 30000, // 30 seconds time window
-          limit: 30, // Max 30 requests per window per client
+          limit: 1000, // Max 1000 requests per window per client
         },
       ],
     }),
