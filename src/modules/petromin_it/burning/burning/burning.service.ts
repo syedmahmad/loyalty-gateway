@@ -12,6 +12,7 @@ export class BurningService {
 
   async getCustomerData(body: any) {
     try {
+      console.log("getCustomerData//////////////", body?.customer_phone_number);
       const res = await axios.post(`${this.baseUrl}/getCustomerData`, body);
       return res.data;
     } catch (error) {
