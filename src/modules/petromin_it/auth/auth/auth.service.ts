@@ -4,6 +4,7 @@ import axios, { AxiosError } from "axios";
 import {
   GetOtpDto,
   VerifyOtpDto,
+  RegisterFromSpareitDto,
 } from "src/modules/petromin_it/auth/dto/auth.dto";
 
 @Injectable()
@@ -81,6 +82,32 @@ export class AuthService {
           error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR,
         );
       }
+    }
+  }
+
+  async registerFromSpareit(body: RegisterFromSpareitDto) {
+    try {
+      const response = await axios.post("/auth/register-from-spareit", body);
+      return response.data;
+    } catch (error: unknown) {
+      if (error instanceof AxiosError) {
+        const data = error.response?.data as { message?: string };
+        console.error(
+          "Error registering from Petromin:",
+          data?.message ?? error.message,
+        );
+        throw new HttpException(
+          data?.message || "Failed to register from Petromin",
+          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR,
+        );
+      }
+
+      throw new HttpException(
+        "Unknown error occurred while registering from Petromin",
+        error instanceof AxiosError && error.response?.status
+          ? error.response.status
+          : HttpStatus.INTERNAL_SERVER_ERROR,
+      );
     }
   }
 }
