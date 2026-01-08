@@ -14,7 +14,7 @@ export class CouponDto {
 
   @IsString()
   @IsNotEmpty()
-  customer_phone: string; // (required)
+  customer_phone_no: string; // (required)
 
   @IsString()
   @IsNotEmpty()
