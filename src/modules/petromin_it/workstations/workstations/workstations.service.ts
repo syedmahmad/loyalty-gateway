@@ -321,6 +321,8 @@ export class WorkstationsService {
     const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
     const imageBaseUrl = process.env.DRAGON_BUCKET_BASE_URL;
 
+    const lang = filters?.langCode || 'en';
+
     try {
       const response = await axios.post(baseUrl, filters, {
         headers: {
@@ -340,6 +342,25 @@ export class WorkstationsService {
           name_en: singleCategory?.slug || null,
           imagePath,
           servicesCount: singleCategory?.serviceCount,
+           /** ✅ SUBCATEGORIES */
+        subCategories: (singleCategory?.subCategories || []).map(
+          (subCategory) => {
+            const subLocale =
+              Array.isArray(subCategory?.locales)
+                ? subCategory.locales.find(
+                    (l) => l.languageCode === lang
+                  )
+                : subCategory?.locale;
+
+            const img = subCategory?.image ? `${imageBaseUrl}${subCategory?.image}` : null;
+            return {
+              id: subCategory?.id ?? null,
+              image: img, 
+              name: subLocale?.name ?? null,
+              description: subLocale?.description ?? null,
+            };
+          }
+        ),
         };
       });
 
