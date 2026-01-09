@@ -5,6 +5,7 @@ import {
   GetAllServicesDto,
   GetSingleServiceDto,
   GetWorkstationServicesDto,
+  GetWorkstationServicesV1Dto
 } from "../dto/workstation.dto";
 
 @Controller("workstations")
@@ -15,6 +16,11 @@ export class WorkstationsController {
   @Post("")
   async getWorkstations(@Body() requestBody: GetWorkstationServicesDto) {
     return this.workstationsService.getWorkstations(requestBody);
+  }
+
+  @Post("/get-all")
+  async getWorkstationsV1(@Body() requestBody: GetWorkstationServicesV1Dto) {
+    return this.workstationsService.getWorkstationsV1(requestBody);
   }
 
   @Post("/get-all-services")

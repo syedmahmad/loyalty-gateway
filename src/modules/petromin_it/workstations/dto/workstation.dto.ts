@@ -129,6 +129,54 @@ export class GetWorkstationServicesDto {
   longitude?: number;
 }
 
+export class GetWorkstationServicesV1Dto {
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  page?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  limit?: number;
+
+  @IsOptional()
+  @IsString()
+  search?: string;
+
+  @IsOptional()
+  @IsArray()
+  @Type(() => Number)
+  status?: number[];
+
+  @IsOptional()
+  @IsString()
+  langCode?: string;
+
+  @IsOptional()
+  @IsArray()
+  @IsUUID("all", { each: true })
+  serviceIds?: string[];
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  latitude?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  longitude?: number;
+
+  @IsOptional()
+  @IsString()
+  categoryId?: string;
+
+  @IsOptional()
+  @IsString()
+  subCategoryId?: string;
+}
+
 export class GetSingleServiceDto {
   @IsOptional()
   @IsString()

@@ -12,6 +12,7 @@ import axios, { AxiosError } from "axios";
 import {
   GetAllServicesDto,
   GetWorkstationServicesDto,
+  GetWorkstationServicesV1Dto,
 } from "../dto/workstation.dto";
 import { PLACEHOLDERIMAGE } from "src/config/constants";
 
@@ -191,6 +192,91 @@ export class WorkstationsService {
           rating: ws?.gmbSummary?.rating || "",
           reviewCount: ws?.gmbSummary?.reviewCount || 0,
           categories,
+          // services,
+        };
+      });
+
+      return {
+        success: true,
+        message: "Success",
+        result: filteredData,
+        total: data?.total,
+        page: data?.page,
+        limit: data?.limit,
+      };
+    } catch (error: any) {
+      if (error instanceof AxiosError) {
+        const data = error.response?.data as { message?: string };
+        console.error(
+          "Error fetching Workstations:",
+          data?.message ?? error.message
+        );
+
+        throw new HttpException(
+          data?.message || "Error fetching Workstations",
+          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR
+        );
+      }
+
+      throw new HttpException(
+        "Unknown error occurred while fetching workstations",
+        HttpStatus.INTERNAL_SERVER_ERROR
+      );
+    }
+  }
+
+  async getWorkstationsV1(filters: GetWorkstationServicesV1Dto) {
+    const apiUrl = `${process.env.DRAGON_WORKSHOPS_URL}/fe/workstation/get-all`;
+    const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
+
+    try {
+      const response = await axios.post(apiUrl, filters, {
+        headers: {
+          "auth-key": authKey,
+        },
+      });
+
+      const data = response?.data ?? {};
+      const workstations = data.workstations || [];
+      const filteredData = workstations.map((ws) => {
+        // const categories =
+        //   ws.categories?.map((cat) => ({
+        //     name: cat?.locale?.name || null,
+        //     subCategories:
+        //       cat?.subCategories?.map((sub) => ({
+        //         name: sub?.locale?.name || null,
+        //       })) || [],
+        //   })) || [];
+        // Use formatted address generator
+        const address = this.formatAddress(ws);
+
+        const operatingHours = Array.isArray(ws.workingHours)
+          ? // eslint-disable-next-line @typescript-eslint/no-unused-vars
+            ws.workingHours.map(({ id, ...rest }) => rest)
+          : [];
+
+        // const services = ws.services.map((service) => {
+        //   return {
+        //     id: service?.id || null,
+        //     name: service?.locale?.name || null,
+        //   };
+        // });
+
+        const phone = ws.phoneCode ? `${ws?.phoneCode}${ws?.phoneNumber}` : ws?.phoneNumber;
+        return {
+          name: ws.locale?.name || null,
+          description: ws.locale?.description || null,
+          latitude: ws.address?.latitude || null,
+          longitude: ws.address?.longitude || null,
+          city: ws.address?.city?.name || "",
+          address: address || null,
+          logoImage: process.env.WORKSTATION_LOGO_URL || null,
+          operatingHours: operatingHours || [],
+          distance: `${ws.distance ? ws.distance : 0} km`,
+          phoneNumber: phone,
+          rating: ws?.gmbSummary?.rating || "",
+          reviewCount: ws?.gmbSummary?.reviewCount || 0,
+          // categories,
           // services,
         };
       });
