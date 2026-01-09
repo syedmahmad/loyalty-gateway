@@ -169,12 +169,12 @@ export class WorkstationsService {
             ws.workingHours.map(({ id, ...rest }) => rest)
           : [];
 
-        const services = ws.services.map((service) => {
-          return {
-            id: service?.id || null,
-            name: service?.locale?.name || null,
-          };
-        });
+        // const services = ws.services.map((service) => {
+        //   return {
+        //     id: service?.id || null,
+        //     name: service?.locale?.name || null,
+        //   };
+        // });
 
         const phone = ws.phoneCode ? `${ws?.phoneCode}${ws?.phoneNumber}` : ws?.phoneNumber;
         return {
@@ -191,7 +191,7 @@ export class WorkstationsService {
           rating: ws?.gmbSummary?.rating || "",
           reviewCount: ws?.gmbSummary?.reviewCount || 0,
           categories,
-          services,
+          // services,
         };
       });
 
