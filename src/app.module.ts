@@ -41,6 +41,7 @@ import { ProductsModule } from "./modules/petromin_it/products/products.module";
 import { ServicesModule } from "./modules/petromin_it/services/services.module";
 import { LeadModule } from "./modules/petromin_it/lead/lead.module";
 import { SparepartModule } from "./modules/petromin_it/sparepart/sparepart.module";
+import { CacheModuleConfig } from "src/config/cache.module.config";
 
 @Module({
   /**
@@ -116,6 +117,7 @@ import { SparepartModule } from "./modules/petromin_it/sparepart/sparepart.modul
     ServicesModule,
     LeadModule,
     SparepartModule,
+    CacheModuleConfig,
   ],
   controllers: [AppController, QrCodesController],
   providers: [

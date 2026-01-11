@@ -6,6 +6,7 @@ import {
   Post,
   Req,
   UnauthorizedException,
+  UseInterceptors,
 } from "@nestjs/common";
 import { CouponsService } from "./coupons.service";
 import { Request } from "express";
@@ -13,6 +14,8 @@ import { CouponRedeemDto } from "../dto/coupon-redeem.dto";
 import { CouponSyncDto } from "../dto/coupon-sync.dto";
 import { CouponValidateDto } from "../dto/coupon-validate.dto";
 import * as jwt from "jsonwebtoken";
+import { CacheTTL } from "@nestjs/cache-manager";
+import { RedisCacheInterceptor } from "src/interceptors/redis-cache.interceptor";
 
 @Controller("coupons")
 export class CouponsController {
@@ -37,6 +40,9 @@ export class CouponsController {
   }
 
   @Get("/:customerId/:language_code")
+  // mili seconds
+  @CacheTTL(43200000)
+  @UseInterceptors(RedisCacheInterceptor)
   async getCustomerCoupons(
     @Req() req: Request,
     @Param("customerId") customerId: string,

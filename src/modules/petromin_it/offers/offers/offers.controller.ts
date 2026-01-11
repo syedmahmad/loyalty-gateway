@@ -1,6 +1,16 @@
-import { Body, Controller, Get, Post, Query, Req } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Get,
+  Post,
+  Query,
+  Req,
+  UseInterceptors,
+} from "@nestjs/common";
 import { Request } from "express";
 import { OffersService } from "./offers.service";
+import { RedisCacheInterceptor } from "src/interceptors/redis-cache.interceptor";
+import { CacheTTL } from "@nestjs/cache-manager";
 
 @Controller("offers")
 export class OffersController {
@@ -23,6 +33,9 @@ export class OffersController {
   }
 
   @Get("/active-and-expired-offers")
+  // mili seconds
+  @CacheTTL(43200000)
+  @UseInterceptors(RedisCacheInterceptor)
   async getAllActiveAndExpiredOffers(
     @Req() req: Request,
     @Query("langCode") langCode?: string,
