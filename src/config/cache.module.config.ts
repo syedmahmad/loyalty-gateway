@@ -25,6 +25,10 @@ import { ConfigModule, ConfigService } from "@nestjs/config";
 
           const keyvRedis = createKeyv({
             url: redisUrl,
+            socket: {
+              tls: true,
+              rejectUnauthorized: false, // <-- equivalent to redis-cli --tls-insecure
+            },
           });
 
           return {
