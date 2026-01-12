@@ -19,4 +19,4 @@ dotenv -e .env -- npm run build
 echo "🚀 Restarting PM2 process..."
 pm2 delete loyalty-gateway || true
 # dotenv -e .env -- pm2 start npm --name "loyalty-gateway" -- run start:prod
-dotenv -e .env -- pm2 start dist/main.js --name loyalty-gateway  -i 3  --max-memory-restart 2G  --node-args="-r newrelic --max-old-space-size=2048"
+dotenv -e .env -- pm2 start dist/main.js --name loyalty-gateway  -i 3  --max-memory-restart 2G  --node-args="--require newrelic --max-old-space-size=2048"
