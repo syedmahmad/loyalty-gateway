@@ -8,17 +8,17 @@ export class OffersService {
   async findAll({ tenantId, page = 1, pageSize = 10, langCode = "en" }) {
     try {
       const response = await axios.get(
-        `/offers/third-party/${tenantId}?page=${page}&pageSize=${pageSize}&langCode=${langCode}`,
+        `/offers/third-party/${tenantId}?page=${page}&pageSize=${pageSize}&langCode=${langCode}`
       );
       return response.data;
     } catch (error: any) {
       console.error(
         "Error fetching offers:",
-        error?.response?.data || error.message,
+        error?.response?.data || error.message
       );
 
       throw new Error(
-        error?.response?.data?.message || "Failed to fetch offers",
+        error?.response?.data?.message || "Failed to fetch offers"
       );
     }
   }
@@ -26,17 +26,17 @@ export class OffersService {
   async getAllActiveAndExpiredOffers({ tenantId, langCode }) {
     try {
       const response = await axios.get(
-        `/offers/active-and-expired-offers/${tenantId}?langCode=${langCode}`,
+        `/offers/active-and-expired-offers/${tenantId}?langCode=${langCode}`
       );
       return response.data;
     } catch (error: any) {
       console.error(
         "Error fetching offers:",
-        error?.response?.data || error.message,
+        error?.response?.data || error.message
       );
 
       throw new Error(
-        error?.response?.data?.message || "Failed to fetch offers",
+        error?.response?.data?.message || "Failed to fetch offers"
       );
     }
   }
@@ -55,11 +55,48 @@ export class OffersService {
     } catch (error: any) {
       console.error(
         "Error fetching single offer:",
-        error?.response?.data || error.message,
+        error?.response?.data || error.message
       );
 
       throw new Error(
-        error?.response?.data?.message || "Failed to fetch single offer",
+        error?.response?.data?.message || "Failed to fetch single offer"
+      );
+    }
+  }
+
+  async getBusinessActiveAndExpiredOffers({ tenantId, langCode }) {
+    try {
+      const response = await axios.get(
+        `/offers/business-active-and-expired-offers/${tenantId}?langCode=${langCode}`
+      );
+      return response.data;
+    } catch (error: any) {
+      console.error(
+        "Error fetching offers:",
+        error?.response?.data || error.message
+      );
+
+      throw new Error(
+        error?.response?.data?.message || "Failed to fetch offers"
+      );
+    }
+  }
+
+  async createBusinessOffer({ dto, tenantId, businessUnitId }) {
+    try {
+      const response = await axios.post(
+        `/offers/business/create/${tenantId}/${businessUnitId}`,
+        dto
+      );
+      return response.data;
+    } catch (error: any) {
+      console.error(
+        "Failed to save offer:",
+        error?.response?.data || error.message
+      );
+
+      throw new Error(
+        error?.response?.data?.message || "Failed to save offers"
       );
     }
   }
