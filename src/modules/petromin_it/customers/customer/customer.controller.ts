@@ -23,6 +23,12 @@ import { FileInterceptor, FilesInterceptor } from "@nestjs/platform-express";
 @Controller("customer")
 export class CustomerController {
   constructor(private readonly service: CustomerService) {}
+
+  @Get(":uuid")
+  async getCustomer(@Param("uuid") uuid: string) {
+    return await this.service.getCustomer(uuid);
+  }
+
   @Get("/scan-qr/:uuid")
   async scanQr(@Req() req: Request, @Param("uuid") uuid: string) {
     return await this.service.scanQr(req, uuid);
@@ -32,7 +38,7 @@ export class CustomerController {
   async syc(@Req() req: Request, @Body() dto: BulkCreateCustomerDto) {
     if (dto.customers.length > 200) {
       throw new BadRequestException(
-        "A maximum of 200 records can be synced at one time. Please reduce the number of records and try again."
+        "A maximum of 200 records can be synced at one time. Please reduce the number of records and try again.",
       );
     }
     const tenant: string = req["tenant"];
@@ -66,7 +72,7 @@ export class CustomerController {
   async uploadProfileImage(
     @Req() req: Request,
     @Param("customerId") customerId: string,
-    @UploadedFile() file: Express.Multer.File
+    @UploadedFile() file: Express.Multer.File,
   ) {
     return await this.service.uploadProfileImage(req, customerId, file);
   }
@@ -75,7 +81,7 @@ export class CustomerController {
   @UseInterceptors(FilesInterceptor("files"))
   async uploadVehicleImage(
     @Param("customerId") customerId: string,
-    @UploadedFiles() files: Express.Multer.File[]
+    @UploadedFiles() files: Express.Multer.File[],
   ) {
     return await this.service.uploadVehicleImage(customerId, files);
   }
