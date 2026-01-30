@@ -1,5 +1,6 @@
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
-
+/* eslint-disable @typescript-eslint/no-unsafe-call */
 import {
   BadRequestException,
   Body,
@@ -8,6 +9,7 @@ import {
   Param,
   Post,
   Req,
+  UnauthorizedException,
   UploadedFile,
   UploadedFiles,
   UseInterceptors,
@@ -19,14 +21,55 @@ import { BurnPointsDto, BurnWithCampaignDto } from "../dto/burn-points.dto";
 import { EarnPointsDto } from "../dto/earn-points.dto";
 import { CustomerDto } from "../dto/customer.dto";
 import { FileInterceptor, FilesInterceptor } from "@nestjs/platform-express";
+import * as jwt from "jsonwebtoken";
 
 @Controller("customer")
 export class CustomerController {
   constructor(private readonly service: CustomerService) {}
 
   @Get(":uuid")
-  async getCustomer(@Param("uuid") uuid: string) {
+  async getCustomer(@Req() req: Request, @Param("uuid") uuid: string) {
+    const authHeader = req.headers["authorization"];
+
+    if (!authHeader) {
+      throw new UnauthorizedException("Missing Authorization header");
+    }
+
+    const token = authHeader.split(" ")[1];
+
+    const decoded: any = jwt.decode(token);
+    // Check both lowercase and capitalized property variants
+    const name = decoded?.name || decoded?.Name;
+    const iss = decoded?.iss || decoded?.Iss;
+    if (!decoded || !(name === "Dragon" && iss === "Loyalty")) {
+      throw new UnauthorizedException(
+        `Invalid token in payload: ${JSON.stringify(decoded)}`,
+      );
+    }
     return await this.service.getCustomer(uuid);
+  }
+
+  // Petromin Express
+  @Post("/PE/invoices")
+  async getCustomerPEInvoices(@Req() req: Request, @Body() filters: any) {
+    const authHeader = req.headers["authorization"];
+
+    if (!authHeader) {
+      throw new UnauthorizedException("Missing Authorization header");
+    }
+
+    const token = authHeader.split(" ")[1];
+
+    const decoded: any = jwt.decode(token);
+    // Check both lowercase and capitalized property variants
+    const name = decoded?.name || decoded?.Name;
+    const iss = decoded?.iss || decoded?.Iss;
+    if (!decoded || !(name === "Dragon" && iss === "Loyalty")) {
+      throw new UnauthorizedException(
+        `Invalid token in payload: ${JSON.stringify(decoded)}`,
+      );
+    }
+    return await this.service.getCustomerPEInvoices(filters);
   }
 
   @Get("/scan-qr/:uuid")

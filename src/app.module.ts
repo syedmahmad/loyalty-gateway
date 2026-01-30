@@ -150,6 +150,14 @@ export class AppModule {
           method: RequestMethod.ALL,
         },
         {
+          path: "/customer/PE/invoices",
+          method: RequestMethod.POST,
+        },
+        {
+          path: "/customer/:uuid",
+          method: RequestMethod.GET,
+        },
+        {
           path: "/",
           method: RequestMethod.ALL,
         },
