@@ -11,6 +11,7 @@ import { Request } from "express";
 import { OffersService } from "./offers.service";
 import { RedisCacheInterceptor } from "src/interceptors/redis-cache.interceptor";
 import { CacheTTL } from "@nestjs/cache-manager";
+import { CreateBusinessOfferDto } from "../dto/offer.dto";
 
 @Controller("offers")
 export class OffersController {
@@ -64,8 +65,6 @@ export class OffersController {
       langCode,
     });
   }
-<<<<<<< Updated upstream
-=======
 
   @Get("/business-active-and-expired-offers")
   async getBusinessActiveAndExpiredOffers(
@@ -93,5 +92,4 @@ export class OffersController {
       businessUnitId,
     });
   }
->>>>>>> Stashed changes
 }
