@@ -35,8 +35,8 @@ export class OffersController {
 
   @Get("/active-and-expired-offers")
   // mili seconds
-  @CacheTTL(1)
-  @UseInterceptors(RedisCacheInterceptor)
+  // @CacheTTL(43200000)
+  // @UseInterceptors(RedisCacheInterceptor)
   async getAllActiveAndExpiredOffers(
     @Req() req: Request,
     @Query("langCode") langCode?: string,
