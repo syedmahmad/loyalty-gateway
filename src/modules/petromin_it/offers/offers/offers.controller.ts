@@ -34,7 +34,7 @@ export class OffersController {
 
   @Get("/active-and-expired-offers")
   // mili seconds
-  @CacheTTL(43200000)
+  @CacheTTL(1)
   @UseInterceptors(RedisCacheInterceptor)
   async getAllActiveAndExpiredOffers(
     @Req() req: Request,
@@ -64,4 +64,34 @@ export class OffersController {
       langCode,
     });
   }
+<<<<<<< Updated upstream
+=======
+
+  @Get("/business-active-and-expired-offers")
+  async getBusinessActiveAndExpiredOffers(
+    @Req() req: Request,
+    @Query("langCode") langCode?: string,
+  ) {
+    const tenantId = req["tenant_id"] as string;
+    return await this.service.getBusinessActiveAndExpiredOffers({
+      tenantId,
+      langCode,
+    });
+  }
+
+  @Post("/business/create")
+  async createBusinessOffer(
+    @Req() req: Request,
+    @Body() dto: CreateBusinessOfferDto,
+  ) {
+    const tenantId = req["tenant_id"] as string;
+    const businessUnitId = req["BU_id"] as string;
+
+    return await this.service.createBusinessOffer({
+      dto,
+      tenantId,
+      businessUnitId,
+    });
+  }
+>>>>>>> Stashed changes
 }
