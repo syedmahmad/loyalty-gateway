@@ -1,4 +1,3 @@
-/* eslint-disable prettier/prettier */
 /* eslint-disable @typescript-eslint/no-unsafe-call */
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
@@ -177,7 +176,9 @@ export class WorkstationsService {
         //   };
         // });
 
-        const phone = ws.phoneCode ? `${ws?.phoneCode}${ws?.phoneNumber}` : ws?.phoneNumber;
+        const phone = ws.phoneCode
+          ? `${ws?.phoneCode}${ws?.phoneNumber}`
+          : ws?.phoneNumber;
         return {
           name: ws.locale?.name || null,
           description: ws.locale?.description || null,
@@ -209,18 +210,18 @@ export class WorkstationsService {
         const data = error.response?.data as { message?: string };
         console.error(
           "Error fetching Workstations:",
-          data?.message ?? error.message
+          data?.message ?? error.message,
         );
 
         throw new HttpException(
           data?.message || "Error fetching Workstations",
-          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR
+          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR,
         );
       }
 
       throw new HttpException(
         "Unknown error occurred while fetching workstations",
-        HttpStatus.INTERNAL_SERVER_ERROR
+        HttpStatus.INTERNAL_SERVER_ERROR,
       );
     }
   }
@@ -262,7 +263,9 @@ export class WorkstationsService {
         //   };
         // });
 
-        const phone = ws.phoneCode ? `${ws?.phoneCode}${ws?.phoneNumber}` : ws?.phoneNumber;
+        const phone = ws.phoneCode
+          ? `${ws?.phoneCode}${ws?.phoneNumber}`
+          : ws?.phoneNumber;
         return {
           name: ws.locale?.name || null,
           description: ws.locale?.description || null,
@@ -294,18 +297,105 @@ export class WorkstationsService {
         const data = error.response?.data as { message?: string };
         console.error(
           "Error fetching Workstations:",
-          data?.message ?? error.message
+          data?.message ?? error.message,
         );
 
         throw new HttpException(
           data?.message || "Error fetching Workstations",
-          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR
+          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR,
         );
       }
 
       throw new HttpException(
         "Unknown error occurred while fetching workstations",
-        HttpStatus.INTERNAL_SERVER_ERROR
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      );
+    }
+  }
+
+  async getWorkstationsV2(filters: GetWorkstationServicesV1Dto) {
+    const apiUrl = `${process.env.DRAGON_WORKSHOPS_URL_V2}/fe/workstation/get-all`;
+    const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
+
+    try {
+      const response = await axios.post(apiUrl, filters, {
+        headers: {
+          "auth-key": authKey,
+        },
+      });
+
+      const data = response?.data ?? {};
+      const workstations = data.workstations || [];
+      const filteredData = workstations.map((ws) => {
+        // const categories =
+        //   ws.categories?.map((cat) => ({
+        //     name: cat?.locale?.name || null,
+        //     subCategories:
+        //       cat?.subCategories?.map((sub) => ({
+        //         name: sub?.locale?.name || null,
+        //       })) || [],
+        //   })) || [];
+        // Use formatted address generator
+        const address = this.formatAddress(ws);
+
+        const operatingHours = Array.isArray(ws.workingHours)
+          ? // eslint-disable-next-line @typescript-eslint/no-unused-vars
+            ws.workingHours.map(({ id, ...rest }) => rest)
+          : [];
+
+        // const services = ws.services.map((service) => {
+        //   return {
+        //     id: service?.id || null,
+        //     name: service?.locale?.name || null,
+        //   };
+        // });
+
+        const phone = ws.phoneCode
+          ? `${ws?.phoneCode}${ws?.phoneNumber}`
+          : ws?.phoneNumber;
+        return {
+          name: ws.locale?.name || null,
+          description: ws.locale?.description || null,
+          latitude: ws.address?.latitude || null,
+          longitude: ws.address?.longitude || null,
+          city: ws.address?.city?.name || "",
+          address: address || null,
+          logoImage: process.env.WORKSTATION_LOGO_URL || null,
+          operatingHours: operatingHours || [],
+          distance: `${ws.distance ? ws.distance : 0} km`,
+          phoneNumber: phone,
+          rating: ws?.gmbSummary?.rating || "",
+          reviewCount: ws?.gmbSummary?.reviewCount || 0,
+          // categories,
+          // services,
+        };
+      });
+
+      return {
+        success: true,
+        message: "Success",
+        result: filteredData,
+        total: data?.total,
+        page: data?.page,
+        limit: data?.limit,
+      };
+    } catch (error: any) {
+      if (error instanceof AxiosError) {
+        const data = error.response?.data as { message?: string };
+        console.error(
+          "Error fetching Workstations:",
+          data?.message ?? error.message,
+        );
+
+        throw new HttpException(
+          data?.message || "Error fetching Workstations",
+          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR,
+        );
+      }
+
+      throw new HttpException(
+        "Unknown error occurred while fetching workstations",
+        HttpStatus.INTERNAL_SERVER_ERROR,
       );
     }
   }
@@ -386,18 +476,18 @@ export class WorkstationsService {
         const data = error.response?.data as { message?: string };
         console.error(
           "Error fetching workstations services:",
-          data?.message ?? error.message
+          data?.message ?? error.message,
         );
 
         throw new HttpException(
           data?.message || "Error fetching workstations services",
-          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR
+          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR,
         );
       }
 
       throw new HttpException(
         "Unknown error occurred while fetching workstations",
-        HttpStatus.INTERNAL_SERVER_ERROR
+        HttpStatus.INTERNAL_SERVER_ERROR,
       );
     }
   }
@@ -407,7 +497,7 @@ export class WorkstationsService {
     const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
     const imageBaseUrl = process.env.DRAGON_BUCKET_BASE_URL;
 
-    const lang = filters?.langCode || 'en';
+    const lang = filters?.langCode || "en";
 
     try {
       const response = await axios.post(baseUrl, filters, {
@@ -428,25 +518,24 @@ export class WorkstationsService {
           name_en: singleCategory?.slug || null,
           imagePath,
           servicesCount: singleCategory?.serviceCount,
-           /** ✅ SUBCATEGORIES */
-        subCategories: (singleCategory?.subCategories || []).map(
-          (subCategory) => {
-            const subLocale =
-              Array.isArray(subCategory?.locales)
-                ? subCategory.locales.find(
-                    (l) => l.languageCode === lang
-                  )
+          /** ✅ SUBCATEGORIES */
+          subCategories: (singleCategory?.subCategories || []).map(
+            (subCategory) => {
+              const subLocale = Array.isArray(subCategory?.locales)
+                ? subCategory.locales.find((l) => l.languageCode === lang)
                 : subCategory?.locale;
 
-            const img = subCategory?.image ? `${imageBaseUrl}${subCategory?.image}` : null;
-            return {
-              id: subCategory?.id ?? null,
-              image: img, 
-              name: subLocale?.name ?? null,
-              description: subLocale?.description ?? null,
-            };
-          }
-        ),
+              const img = subCategory?.image
+                ? `${imageBaseUrl}${subCategory?.image}`
+                : null;
+              return {
+                id: subCategory?.id ?? null,
+                image: img,
+                name: subLocale?.name ?? null,
+                description: subLocale?.description ?? null,
+              };
+            },
+          ),
         };
       });
 
@@ -463,18 +552,18 @@ export class WorkstationsService {
         const data = error.response?.data as { message?: string };
         console.error(
           "Error fetching service category:",
-          data?.message ?? error.message
+          data?.message ?? error.message,
         );
 
         throw new HttpException(
           data?.message || "Error fetching service category",
-          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR
+          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR,
         );
       }
 
       throw new HttpException(
         "Unknown error occurred while fetching service category",
-        HttpStatus.INTERNAL_SERVER_ERROR
+        HttpStatus.INTERNAL_SERVER_ERROR,
       );
     }
   }
@@ -519,18 +608,18 @@ export class WorkstationsService {
         const data = error.response?.data as { message?: string };
         console.error(
           "Error fetching service subcategory:",
-          data?.message ?? error.message
+          data?.message ?? error.message,
         );
 
         throw new HttpException(
           data?.message || "Error fetching service subcategory",
-          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR
+          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR,
         );
       }
 
       throw new HttpException(
         "Unknown error occurred while fetching service category",
-        HttpStatus.INTERNAL_SERVER_ERROR
+        HttpStatus.INTERNAL_SERVER_ERROR,
       );
     }
   }
@@ -646,18 +735,18 @@ export class WorkstationsService {
         const data = error.response?.data as { message?: string };
         console.error(
           "Error fetching service:",
-          data?.message ?? error.message
+          data?.message ?? error.message,
         );
 
         throw new HttpException(
           data?.message || "Error fetching service ",
-          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR
+          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR,
         );
       }
 
       throw new HttpException(
         "Unknown error occurred while fetching service",
-        HttpStatus.INTERNAL_SERVER_ERROR
+        HttpStatus.INTERNAL_SERVER_ERROR,
       );
     }
   }

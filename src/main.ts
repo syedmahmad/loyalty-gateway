@@ -8,6 +8,8 @@ import {
   BadRequestException,
   ValidationError,
   ValidationPipe,
+  VERSION_NEUTRAL,
+  VersioningType,
 } from "@nestjs/common";
 import * as bodyParser from "body-parser";
 
@@ -41,6 +43,11 @@ async function bootstrap() {
   app.enableCors({
     origin: true, // Allow all origins like localhost as ravis is testing this locally
     credentials: true,
+  });
+  app.enableVersioning({
+    type: VersioningType.URI,
+    prefix: "v",
+    defaultVersion: VERSION_NEUTRAL, // 👈 THIS IS THE KEY
   });
   app.useGlobalPipes(
     new ValidationPipe({
