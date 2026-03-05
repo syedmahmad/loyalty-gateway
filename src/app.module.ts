@@ -10,6 +10,7 @@ import { PointsModule } from "./modules/points/points.module";
 import { IntegrationsModule } from "./modules/integrations/integrations.module";
 import { TiersModule } from "./modules/petromin_it/tiers/tiers.module";
 import { TenantMiddleware } from "./middleware/tenant.middleware";
+import { CrossSystemMiddleware } from "./middleware/cross-system.middleware";
 import { BusinessUnitService } from "src/modules/business_unit/business_unit/business_unit.service";
 import { BusinessUnitModule } from "./modules/business_unit/business_unit.module";
 import { ScheduleModule } from "@nestjs/schedule";
@@ -158,11 +159,20 @@ export class AppModule {
           method: RequestMethod.GET,
         },
         {
+          path: "/customer/reward-history",
+          method: RequestMethod.POST,
+        },
+        {
           path: "/",
           method: RequestMethod.ALL,
         },
       )
       .forRoutes("*");
+
+    consumer.apply(CrossSystemMiddleware).forRoutes({
+      path: "customer/reward-history",
+      method: RequestMethod.POST,
+    });
 
     consumer.apply(GatewayLoggerMiddleware).forRoutes("*");
   }

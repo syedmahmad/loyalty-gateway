@@ -22,6 +22,7 @@ import { EarnPointsDto } from "../dto/earn-points.dto";
 import { CustomerDto, CustomerRewardHistoryDto } from "../dto/customer.dto";
 import { FileInterceptor, FilesInterceptor } from "@nestjs/platform-express";
 import * as jwt from "jsonwebtoken";
+import { CrossSystemAccessible } from "src/decorators/cross-system-accessible.decorator";
 
 @Controller("customer")
 export class CustomerController {
@@ -105,6 +106,7 @@ export class CustomerController {
     return await this.service.burnPointsWithCampaign(body);
   }
 
+  @CrossSystemAccessible()
   @Post("reward-history")
   async getRewardHistory(@Body() dto: CustomerRewardHistoryDto) {
     return await this.service.getRewardHistory(dto);
