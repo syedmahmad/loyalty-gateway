@@ -180,6 +180,54 @@ export class LoyaltyController {
     }
   }
 
+  /**
+   * 📱 MOBILE BANNER API 1: Get pending (unclaimed) points for a logged-in customer.
+   *
+   * Headers required: x-tenant-id, x-business-unit-id (validated by TenantMiddleware)
+   * Request body: { uuid: string }  ← customer uuid from the mobile app session
+   *
+   * Response: { total_pending_points, invoice_count, invoices: [{ invoice_no, invoice_date, invoice_amount, pending_points }] }
+   */
+  @Post("pending-points")
+  async getPendingPoints(
+    @Req() req: Request,
+    @Body() body: { customer_id: string },
+  ) {
+    if (!body?.customer_id) {
+      throw new UnauthorizedException("uuid is required");
+    }
+    const tenantId = req["tenant_id"] as string;
+    const BUId = req["BU_id"] as string;
+    console.log(
+      `📱 getPendingPoints — tenant: ${tenantId}, BU: ${BUId}, uuid: ${body.customer_id}`,
+    );
+    return this.loyaltyService.getPendingPoints(body.customer_id);
+  }
+
+  /**
+   * 📱 MOBILE BANNER API 2: Claim all pending invoices for a logged-in customer.
+   *
+   * Headers required: x-tenant-id, x-business-unit-id (validated by TenantMiddleware)
+   * Request body: { uuid: string }  ← customer uuid from the mobile app session
+   *
+   * Response: { total_points_claimed, invoices_claimed, invoices_skipped, invoices_failed }
+   */
+  @Post("claim-points")
+  async claimPoints(
+    @Req() req: Request,
+    @Body() body: { customer_id: string },
+  ) {
+    if (!body?.customer_id) {
+      throw new UnauthorizedException("uuid is required");
+    }
+    const tenantId = req["tenant_id"] as string;
+    const BUId = req["BU_id"] as string;
+    console.log(
+      `📱 claimPoints — tenant: ${tenantId}, BU: ${BUId}, uuid: ${body.customer_id}`,
+    );
+    return this.loyaltyService.claimPoints(body.customer_id);
+  }
+
   @Get("translations")
   getTranslations(@Query("language_code") language_code: string = "en") {
     return this.loyaltyService.getTranslations(language_code);

@@ -242,6 +242,50 @@ export class LoyaltyService {
     }
   }
 
+  /**
+   * 📱 MOBILE BANNER API 1: Get pending (unclaimed) points for a logged-in customer.
+   * Calls: POST /resty-invoices/pending-points
+   *
+   * Returns total pending points + per-invoice breakdown so the app can show the banner.
+   */
+  async getPendingPoints(uuid: string) {
+    try {
+      const response = await axios.post(
+        "/resty-invoices/pending-points",
+        { uuid },
+        { headers: { "Content-Type": "application/json" } },
+      );
+      return response.data;
+    } catch (error: any) {
+      const status: number = error.response?.status || 500;
+      const message =
+        error?.response?.data || "Failed to retrieve pending points";
+      throw new HttpException(message, status);
+    }
+  }
+
+  /**
+   * 📱 MOBILE BANNER API 2: Claim all pending invoices for a logged-in customer.
+   * Calls: POST /resty-invoices/claim-points
+   *
+   * Claims every unclaimed invoice in one shot: creates wallet transactions,
+   * updates wallet balances, sends a single notification.
+   */
+  async claimPoints(uuid: string) {
+    try {
+      const response = await axios.post(
+        "/resty-invoices/claim-points",
+        { uuid },
+        { headers: { "Content-Type": "application/json" } },
+      );
+      return response.data;
+    } catch (error: any) {
+      const status: number = error.response?.status || 500;
+      const message = error?.response?.data || "Failed to claim pending points";
+      throw new HttpException(message, status);
+    }
+  }
+
   getTranslations(language_code: string = "en") {
     try {
       // Validate language code
