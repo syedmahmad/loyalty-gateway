@@ -19,7 +19,7 @@ import { BulkCreateCustomerDto } from "../dto/create-customer.dto";
 import { TenantMapper } from "src/mappers/tenantMapper";
 import { BurnPointsDto, BurnWithCampaignDto } from "../dto/burn-points.dto";
 import { EarnPointsDto } from "../dto/earn-points.dto";
-import { CustomerDto } from "../dto/customer.dto";
+import { CustomerDto, CustomerRewardHistoryDto } from "../dto/customer.dto";
 import { FileInterceptor, FilesInterceptor } from "@nestjs/platform-express";
 import * as jwt from "jsonwebtoken";
 
@@ -103,6 +103,11 @@ export class CustomerController {
   @Post("/burn/with-campaign")
   async burnPointsWithCampaign(@Body() body: BurnWithCampaignDto) {
     return await this.service.burnPointsWithCampaign(body);
+  }
+
+  @Post("reward-history")
+  async getRewardHistory(@Body() dto: CustomerRewardHistoryDto) {
+    return await this.service.getRewardHistory(dto);
   }
 
   @Post("")
