@@ -10,7 +10,7 @@ import { GetManufacturerDto } from "../dto/sparepart.dto";
 export class SparepartService {
   async getManufacturers(payloads: GetManufacturerDto) {
     const baseUrl = `${process.env.DRAGON_WORKSHOPS_URL}/fe/manufacturers`;
-    const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
+    const authKey = process.env.DRAGON_AUTH_KEY;
 
     try {
       const response = await axios.post(baseUrl, payloads, {
@@ -46,18 +46,18 @@ export class SparepartService {
         const data = error.response?.data as { message?: string };
         console.error(
           "Error while fetching manufacturers:",
-          data?.message ?? error.message
+          data?.message ?? error.message,
         );
 
         throw new HttpException(
           data?.message || "Error while fetching manufacturers",
-          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR
+          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR,
         );
       }
 
       throw new HttpException(
         "Unknown error occurred while Error while fetching manufacturers",
-        HttpStatus.INTERNAL_SERVER_ERROR
+        HttpStatus.INTERNAL_SERVER_ERROR,
       );
     }
   }

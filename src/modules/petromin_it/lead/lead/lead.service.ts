@@ -10,8 +10,8 @@ import { CreateLeadDto } from "../dto/lead.dto";
 export class LeadService {
   async create(payloads: CreateLeadDto, headers) {
     const baseUrl = `${process.env.DRAGON_WORKSHOPS_URL}/lead/create`;
-    const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
-    
+    const authKey = process.env.DRAGON_AUTH_KEY;
+
     try {
       const response = await axios.post(baseUrl, payloads, {
         headers: {
@@ -32,7 +32,7 @@ export class LeadService {
       if (!data) {
         throw new HttpException(
           "Empty response received from lead service",
-          HttpStatus.BAD_REQUEST
+          HttpStatus.BAD_REQUEST,
         );
       }
 
@@ -49,18 +49,18 @@ export class LeadService {
         const data = error.response?.data as { message?: string };
         console.error(
           "Error while creating lead:",
-          data?.message ?? error.message
+          data?.message ?? error.message,
         );
 
         throw new HttpException(
           data?.message || "Error while creating lead",
-          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR
+          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR,
         );
       }
 
       throw new HttpException(
         "Unknown error occurred while Error while creating lead",
-        HttpStatus.INTERNAL_SERVER_ERROR
+        HttpStatus.INTERNAL_SERVER_ERROR,
       );
     }
   }

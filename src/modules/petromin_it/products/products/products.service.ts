@@ -16,7 +16,7 @@ import { PLACEHOLDERIMAGE } from "src/config/constants";
 export class ProductsService {
   async getProducts(filters: GetProductServicesDto) {
     const apiUrl = `${process.env.DRAGON_WORKSHOPS_URL}/fe/product/list`;
-    const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
+    const authKey = process.env.DRAGON_AUTH_KEY;
     const imageBaseUrl = process.env.DRAGON_BUCKET_BASE_URL;
 
     console.log("hello world/////////////////", authKey, apiUrl);
@@ -78,25 +78,25 @@ export class ProductsService {
         const data = error.response?.data as { message?: string };
         console.error(
           "Error fetching products:",
-          data?.message ?? error.message
+          data?.message ?? error.message,
         );
 
         throw new HttpException(
           data?.message || "Error fetching products",
-          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR
+          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR,
         );
       }
 
       throw new HttpException(
         "Unknown error occurred while fetching products",
-        HttpStatus.INTERNAL_SERVER_ERROR
+        HttpStatus.INTERNAL_SERVER_ERROR,
       );
     }
   }
 
   async getSingleProduct(id, filters) {
     const baseUrl = `${process.env.DRAGON_WORKSHOPS_URL}/fe/product/${id}`;
-    const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
+    const authKey = process.env.DRAGON_AUTH_KEY;
     const imageBaseUrl = process.env.DRAGON_BUCKET_BASE_URL;
 
     try {
@@ -170,18 +170,18 @@ export class ProductsService {
         const data = error.response?.data as { message?: string };
         console.error(
           "Error fetching product:",
-          data?.message ?? error.message
+          data?.message ?? error.message,
         );
 
         throw new HttpException(
           data?.message || "Error fetching product ",
-          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR
+          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR,
         );
       }
 
       throw new HttpException(
         "Unknown error occurred while fetching product",
-        HttpStatus.INTERNAL_SERVER_ERROR
+        HttpStatus.INTERNAL_SERVER_ERROR,
       );
     }
   }

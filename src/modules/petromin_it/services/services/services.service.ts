@@ -16,7 +16,7 @@ import { PLACEHOLDERIMAGE } from "src/config/constants";
 export class ServicesService {
   async getPackages(filters: GetServicesPackageDto) {
     const apiUrl = `${process.env.DRAGON_WORKSHOPS_URL}/fe/package/list`;
-    const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
+    const authKey = process.env.DRAGON_AUTH_KEY;
     const imageBaseUrl = process.env.DRAGON_BUCKET_BASE_URL;
 
     const payloadObj = {
@@ -94,25 +94,25 @@ export class ServicesService {
         const data = error.response?.data as { message?: string };
         console.error(
           "Error fetching package:",
-          data?.message ?? error.message
+          data?.message ?? error.message,
         );
 
         throw new HttpException(
           data?.message || "Error fetching package",
-          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR
+          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR,
         );
       }
 
       throw new HttpException(
         "Unknown error occurred while fetching package",
-        HttpStatus.INTERNAL_SERVER_ERROR
+        HttpStatus.INTERNAL_SERVER_ERROR,
       );
     }
   }
 
   async getSinglePackage(id, filters) {
     const baseUrl = `${process.env.DRAGON_WORKSHOPS_URL}/fe/package/${id}`;
-    const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
+    const authKey = process.env.DRAGON_AUTH_KEY;
     const imageBaseUrl = process.env.DRAGON_BUCKET_BASE_URL;
 
     try {
@@ -143,7 +143,7 @@ export class ServicesService {
                   url: `${imageBaseUrl}${imagePath}`,
                   imagePath: imagePath,
                 };
-              }
+              },
             )
           : [
               {
@@ -224,18 +224,18 @@ export class ServicesService {
         const data = error.response?.data as { message?: string };
         console.error(
           "Error fetching package:",
-          data?.message ?? error.message
+          data?.message ?? error.message,
         );
 
         throw new HttpException(
           data?.message || "Error fetching package ",
-          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR
+          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR,
         );
       }
 
       throw new HttpException(
         "Unknown error occurred while fetching package",
-        HttpStatus.INTERNAL_SERVER_ERROR
+        HttpStatus.INTERNAL_SERVER_ERROR,
       );
     }
   }

@@ -10,7 +10,7 @@ import { GetGoogleReviewsDto } from "../dto/workstation.dto";
 export class WorkstationsGmbService {
   async getAllGoogleReviews(filters: GetGoogleReviewsDto) {
     const baseUrl = `${process.env.DRAGON_WORKSHOPS_URL}/workstation-gmb/google-reviews`;
-    const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
+    const authKey = process.env.DRAGON_AUTH_KEY;
 
     try {
       const response = await axios.post(baseUrl, filters, {
@@ -30,18 +30,18 @@ export class WorkstationsGmbService {
         const data = error.response?.data as { message?: string };
         console.error(
           "Error fetching google reviews:",
-          data?.message ?? error.message
+          data?.message ?? error.message,
         );
 
         throw new HttpException(
           data?.message || "Error fetching google reviews",
-          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR
+          error.response?.status || HttpStatus.INTERNAL_SERVER_ERROR,
         );
       }
 
       throw new HttpException(
         "Unknown error occurred while fetching google reviews",
-        HttpStatus.INTERNAL_SERVER_ERROR
+        HttpStatus.INTERNAL_SERVER_ERROR,
       );
     }
   }

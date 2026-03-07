@@ -141,7 +141,7 @@ export class WorkstationsService {
 
   async getWorkstations(filters: GetWorkstationServicesDto) {
     const apiUrl = `${process.env.DRAGON_WORKSHOPS_URL}/fe/workstation/list`;
-    const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
+    const authKey = process.env.DRAGON_AUTH_KEY;
 
     try {
       const response = await axios.post(apiUrl, filters, {
@@ -228,7 +228,7 @@ export class WorkstationsService {
 
   async getWorkstationsV1(filters: GetWorkstationServicesV1Dto) {
     const apiUrl = `${process.env.DRAGON_WORKSHOPS_URL}/fe/workstation/get-all`;
-    const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
+    const authKey = process.env.DRAGON_AUTH_KEY;
 
     try {
       const response = await axios.post(apiUrl, filters, {
@@ -315,7 +315,7 @@ export class WorkstationsService {
 
   async getWorkstationsV2(filters: GetWorkstationServicesV1Dto) {
     const apiUrl = `${process.env.DRAGON_WORKSHOPS_URL_V2}/fe/workstation/get-all`;
-    const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
+    const authKey = process.env.DRAGON_AUTH_KEY;
 
     try {
       const response = await axios.post(apiUrl, filters, {
@@ -402,7 +402,7 @@ export class WorkstationsService {
 
   async getAllServices(filters: GetAllServicesDto) {
     const baseUrl = `${process.env.DRAGON_WORKSHOPS_URL}/fe/service/list`;
-    const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
+    const authKey = process.env.DRAGON_AUTH_KEY;
     const imageBaseUrl = process.env.DRAGON_BUCKET_BASE_URL;
 
     const payloadObj = {
@@ -494,7 +494,7 @@ export class WorkstationsService {
 
   async getAllServiceCategory(filters: GetAllServicesDto) {
     const baseUrl = `${process.env.DRAGON_WORKSHOPS_URL}/fe/service/category/list`;
-    const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
+    const authKey = process.env.DRAGON_AUTH_KEY;
     const imageBaseUrl = process.env.DRAGON_BUCKET_BASE_URL;
 
     const lang = filters?.langCode || "en";
@@ -570,7 +570,7 @@ export class WorkstationsService {
 
   async getAllServiceSubCategory(filters: GetAllServicesDto) {
     const baseUrl = `${process.env.DRAGON_WORKSHOPS_URL}/fe/service/sub-category/list`;
-    const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
+    const authKey = process.env.DRAGON_AUTH_KEY;
     const imageBaseUrl = process.env.DRAGON_BUCKET_BASE_URL;
 
     try {
@@ -626,7 +626,7 @@ export class WorkstationsService {
 
   async getSingleService(id, filters) {
     const baseUrl = `${process.env.DRAGON_WORKSHOPS_URL}/fe/service/${id}`;
-    const authKey = process.env.DRAGON_WORKSHOPS_AUTH_KEY;
+    const authKey = process.env.DRAGON_AUTH_KEY;
     const imageBaseUrl = process.env.DRAGON_BUCKET_BASE_URL;
 
     try {
