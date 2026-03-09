@@ -407,16 +407,20 @@ export class WorkstationsService {
 
     const payloadObj = {
       ...filters,
+      isRecommended: 1,
     };
+    // After deleting is_recommended, payloadObj will not contain the is_recommended property (if it existed in filters),
+    // and will always contain isRecommended: 1.
+    delete payloadObj.is_recommended;
+
+    // if (filters?.is_recommended !== undefined) {
+    //   payloadObj["isRecommended"] = filters?.is_recommended ? 1 : 0;
+    //   delete payloadObj.is_recommended;
+    // }
 
     if (filters?.most_booked_services !== undefined) {
       payloadObj["isMostBooked"] = filters?.most_booked_services ? 1 : 0;
       delete payloadObj.most_booked_services;
-    }
-
-    if (filters?.is_recommended !== undefined) {
-      payloadObj["isRecommended"] = filters?.is_recommended ? 1 : 0;
-      delete payloadObj.is_recommended;
     }
 
     try {
