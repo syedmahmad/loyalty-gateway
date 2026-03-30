@@ -15,6 +15,21 @@ import * as path from "path";
 
 @Injectable()
 export class LoyaltyService {
+  async getPrograms(token: string, customerPhone?: string) {
+    try {
+      const params = customerPhone ? { customer_phone: customerPhone } : {};
+      const response = await axios.get("/loyalty/programs", {
+        params,
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      return response.data;
+    } catch (error: any) {
+      const status: any = error.response?.status || 500;
+      const message = error?.response?.data || "Unexpected error from programs API";
+      throw new HttpException(message, status);
+    }
+  }
+
   async earn(earnLoyaltyDto: EarnLoyaltyDto, tenantId: string, BUId: string) {
     try {
       const response = await axios.post(

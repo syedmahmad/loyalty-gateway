@@ -21,6 +21,19 @@ import { BurnTransactionDto } from "../dto/burn-transaction.dto";
 export class LoyaltyController {
   constructor(private readonly loyaltyService: LoyaltyService) {}
 
+  @Get("programs")
+  async getPrograms(
+    @Req() req: Request,
+    @Query("customer_phone") customerPhone?: string,
+  ) {
+    const authHeader = req.headers["authorization"];
+    if (!authHeader) {
+      throw new UnauthorizedException("Authorization header is required");
+    }
+    const token = authHeader.split(" ")[1];
+    return this.loyaltyService.getPrograms(token, customerPhone);
+  }
+
   @Post("earn")
   async earn(@Req() req: Request, @Body() earnLoyaltyDto: EarnLoyaltyDto) {
     const tenantId = req["tenant_id"] as string;

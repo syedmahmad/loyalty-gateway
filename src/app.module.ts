@@ -166,6 +166,10 @@ export class AppModule {
           path: "/",
           method: RequestMethod.ALL,
         },
+        {
+          path: "loyalty/programs",
+          method: RequestMethod.GET,
+        },
       )
       .forRoutes("*");
 
