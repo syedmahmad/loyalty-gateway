@@ -30,6 +30,66 @@ export class LoyaltyService {
     }
   }
 
+  async getRedemptionInfo(
+    token: string,
+    customerPhone: string,
+    programUuid: string,
+    transactionAmount?: number,
+  ) {
+    try {
+      const params: any = { customer_phone: customerPhone, program_uuid: programUuid };
+      if (transactionAmount !== undefined) params.transaction_amount = transactionAmount;
+      const response = await axios.get("/loyalty/redemption-info", {
+        params,
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      return response.data;
+    } catch (error: any) {
+      const status: any = error.response?.status || 500;
+      const message = error?.response?.data || "Unexpected error from redemption-info API";
+      throw new HttpException(message, status);
+    }
+  }
+
+  async requestTransaction(token: string, body: Record<string, any>) {
+    try {
+      const response = await axios.post("/loyalty/request-transaction", body, {
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      });
+      return response.data;
+    } catch (error: any) {
+      const status: any = error.response?.status || 500;
+      const message = error?.response?.data || "Unexpected error from request-transaction API";
+      throw new HttpException(message, status);
+    }
+  }
+
+  async confirmTransaction(token: string, body: Record<string, any>) {
+    try {
+      const response = await axios.post("/loyalty/confirm-transaction", body, {
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      });
+      return response.data;
+    } catch (error: any) {
+      const status: any = error.response?.status || 500;
+      const message = error?.response?.data || "Unexpected error from confirm-transaction API";
+      throw new HttpException(message, status);
+    }
+  }
+
+  async refund(token: string, body: Record<string, any>) {
+    try {
+      const response = await axios.post("/loyalty/refund", body, {
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      });
+      return response.data;
+    } catch (error: any) {
+      const status: any = error.response?.status || 500;
+      const message = error?.response?.data || "Unexpected error from refund API";
+      throw new HttpException(message, status);
+    }
+  }
+
   async earn(earnLoyaltyDto: EarnLoyaltyDto, tenantId: string, BUId: string) {
     try {
       const response = await axios.post(

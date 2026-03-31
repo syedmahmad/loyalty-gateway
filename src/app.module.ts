@@ -170,6 +170,22 @@ export class AppModule {
           path: "loyalty/programs",
           method: RequestMethod.GET,
         },
+        {
+          path: "loyalty/redemption-info",
+          method: RequestMethod.GET,
+        },
+        {
+          path: "loyalty/request-transaction",
+          method: RequestMethod.POST,
+        },
+        {
+          path: "loyalty/confirm-transaction",
+          method: RequestMethod.POST,
+        },
+        {
+          path: "loyalty/refund",
+          method: RequestMethod.POST,
+        },
       )
       .forRoutes("*");
 

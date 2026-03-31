@@ -245,4 +245,46 @@ export class LoyaltyController {
   getTranslations(@Query("language_code") language_code: string = "en") {
     return this.loyaltyService.getTranslations(language_code);
   }
+
+  // ── Checkout APIs ─────────────────────────────────────────────────────────
+  // All require: Authorization: Bearer <tenant-api-token>
+  // Token is forwarded as-is to the loyalty API — no TenantMiddleware involved.
+
+  @Get("redemption-info")
+  async getRedemptionInfo(
+    @Req() req: Request,
+    @Query("customer_phone") customerPhone: string,
+    @Query("program_uuid") programUuid: string,
+    @Query("transaction_amount") transactionAmount?: string,
+  ) {
+    const authHeader = req.headers["authorization"];
+    if (!authHeader) throw new UnauthorizedException("Authorization header is required");
+    const token = authHeader.split(" ")[1];
+    const amount = transactionAmount !== undefined ? parseFloat(transactionAmount) : undefined;
+    return this.loyaltyService.getRedemptionInfo(token, customerPhone, programUuid, amount);
+  }
+
+  @Post("request-transaction")
+  async requestTransaction(@Req() req: Request, @Body() body: any) {
+    const authHeader = req.headers["authorization"];
+    if (!authHeader) throw new UnauthorizedException("Authorization header is required");
+    const token = authHeader.split(" ")[1];
+    return this.loyaltyService.requestTransaction(token, body);
+  }
+
+  @Post("confirm-transaction")
+  async confirmTransaction(@Req() req: Request, @Body() body: any) {
+    const authHeader = req.headers["authorization"];
+    if (!authHeader) throw new UnauthorizedException("Authorization header is required");
+    const token = authHeader.split(" ")[1];
+    return this.loyaltyService.confirmTransaction(token, body);
+  }
+
+  @Post("refund")
+  async refund(@Req() req: Request, @Body() body: any) {
+    const authHeader = req.headers["authorization"];
+    if (!authHeader) throw new UnauthorizedException("Authorization header is required");
+    const token = authHeader.split(" ")[1];
+    return this.loyaltyService.refund(token, body);
+  }
 }
