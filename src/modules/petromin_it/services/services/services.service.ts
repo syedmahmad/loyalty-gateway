@@ -1,4 +1,3 @@
-/* eslint-disable prettier/prettier */
 /* eslint-disable @typescript-eslint/no-unsafe-call */
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
@@ -23,6 +22,7 @@ export class ServicesService {
       ...filters,
       isMostBooked: filters?.most_booked_services ? 1 : 0,
       isRecommended: filters?.is_recommended ? 1 : 0,
+      visibleOnApp: true,
     };
 
     try {

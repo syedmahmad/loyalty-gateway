@@ -1,4 +1,3 @@
-/* eslint-disable prettier/prettier */
 /* eslint-disable @typescript-eslint/no-unsafe-call */
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
@@ -19,11 +18,10 @@ export class ProductsService {
     const authKey = process.env.DRAGON_AUTH_KEY;
     const imageBaseUrl = process.env.DRAGON_BUCKET_BASE_URL;
 
-    console.log("hello world/////////////////", authKey, apiUrl);
-
     const payloadObj = {
       ...filters,
       isTrending: filters?.isTrending ? 1 : 0,
+      visibleOnApp: true,
     };
 
     try {
@@ -32,7 +30,6 @@ export class ProductsService {
           "auth-key": authKey,
         },
       });
-      console.log("//////////////////", apiUrl, response);
 
       const data = response?.data ?? {};
       const products = data.products || [];

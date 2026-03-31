@@ -408,6 +408,7 @@ export class WorkstationsService {
     const payloadObj = {
       ...filters,
       isRecommended: 1,
+      visibleOnApp: true,
     };
     // After deleting is_recommended, payloadObj will not contain the is_recommended property (if it existed in filters),
     // and will always contain isRecommended: 1.
@@ -503,8 +504,13 @@ export class WorkstationsService {
 
     const lang = filters?.langCode || "en";
 
+    const payloadObj = {
+      ...filters,
+      visibleOnApp: true,
+    };
+
     try {
-      const response = await axios.post(baseUrl, filters, {
+      const response = await axios.post(baseUrl, payloadObj, {
         headers: {
           "auth-key": authKey,
         },
