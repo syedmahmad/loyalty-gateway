@@ -419,9 +419,17 @@ export class WorkstationsService {
     //   delete payloadObj.is_recommended;
     // }
 
+    // petrominIT app always pass this to show trending services.
     if (filters?.most_booked_services !== undefined) {
       payloadObj["isMostBooked"] = filters?.most_booked_services ? 1 : 0;
       delete payloadObj.most_booked_services;
+    }
+
+    if (filters?.visibleOnWeb !== undefined) {
+      payloadObj["visibleOnWeb"] = filters?.visibleOnWeb ? true : false;
+      delete payloadObj.visibleOnWeb;
+      // delete default visibleOnApp value
+      delete payloadObj.visibleOnApp;
     }
 
     try {
