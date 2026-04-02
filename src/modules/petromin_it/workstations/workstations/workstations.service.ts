@@ -432,6 +432,13 @@ export class WorkstationsService {
       delete payloadObj.visibleOnApp;
     }
 
+    if (filters?.visibleOnGms !== undefined) {
+      payloadObj["visibleOnGms"] = filters?.visibleOnGms ? true : false;
+      delete payloadObj.visibleOnGms;
+      // delete default visibleOnApp value
+      delete payloadObj.visibleOnApp;
+    }
+
     try {
       const response = await axios.post(baseUrl, payloadObj, {
         headers: {
@@ -516,6 +523,20 @@ export class WorkstationsService {
       ...filters,
       visibleOnApp: true,
     };
+
+    if (filters?.visibleOnWeb !== undefined) {
+      payloadObj["visibleOnWeb"] = filters?.visibleOnWeb ? true : false;
+      delete payloadObj.visibleOnWeb;
+      // delete default visibleOnApp value
+      delete payloadObj.visibleOnApp;
+    }
+
+    if (filters?.visibleOnGms !== undefined) {
+      payloadObj["visibleOnGms"] = filters?.visibleOnGms ? true : false;
+      delete payloadObj.visibleOnGms;
+      // delete default visibleOnApp value
+      delete payloadObj.visibleOnApp;
+    }
 
     try {
       const response = await axios.post(baseUrl, payloadObj, {

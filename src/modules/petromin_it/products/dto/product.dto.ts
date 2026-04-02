@@ -40,6 +40,21 @@ export class GetProductServicesDto {
   @Type(() => Boolean)
   @IsBoolean()
   isTrending?: boolean;
+
+  @IsOptional()
+  @Type(() => Boolean)
+  @IsBoolean()
+  visibleOnApp?: boolean;
+
+  @IsOptional()
+  @Type(() => Boolean)
+  @IsBoolean()
+  visibleOnWeb?: boolean;
+
+  @IsOptional()
+  @Type(() => Boolean)
+  @IsBoolean()
+  visibleOnGms?: boolean;
 }
 
 export class GetSingleProductDto {
