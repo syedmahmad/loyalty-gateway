@@ -69,4 +69,12 @@ export class ConfirmBurnDto {
   @IsOptional()
   @IsString()
   coupon_code?: string;
+
+  /**
+   * Required when the tenant has otp_burn_required = 1.
+   * The customer receives this OTP via push notification after request-transaction.
+   */
+  @IsOptional()
+  @IsString()
+  otp?: string;
 }

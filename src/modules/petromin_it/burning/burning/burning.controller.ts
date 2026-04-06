@@ -82,12 +82,13 @@ export class BurningController {
   }
 
   /**
-   * POST /burning/otp/generate  (App-facing)
+   * @deprecated POST /burning/otp/generate is no longer part of the active flow.
    *
-   * Called by the mobile app — no MAC JWT check.
-   * TenantMiddleware provides tenant_id and BU_id from headers as usual.
-   * Customer selects points on the app screen, app sends this request,
-   * and the returned OTP is displayed with a countdown timer.
+   * OTP is now generated automatically inside POST /burning/request-transaction
+   * and delivered to the customer via push notification. The customer shares the
+   * OTP with the cashier who passes it in POST /burning/confirm-transaction as { otp }.
+   *
+   * This route is kept for backwards compatibility only.
    */
   @Post("otp/generate")
   async generateOtp(@Body() body: any) {
@@ -95,11 +96,12 @@ export class BurningController {
   }
 
   /**
-   * POST /burning/otp/verify  (MAC-facing)
+   * @deprecated POST /burning/otp/verify is no longer part of the active flow.
    *
-   * Called by the MAC system — requires Rusty JWT (same as all MAC endpoints).
-   * Cashier types the OTP shown on the customer's phone.
-   * Returns points_to_burn + discount_amount for MAC to use in request-transaction.
+   * OTP verification is now handled inside POST /burning/confirm-transaction.
+   * Pass { transaction_id, burn_point, otp } to confirm-transaction instead.
+   *
+   * This route is kept for backwards compatibility only.
    */
   @Post("otp/verify")
   async verifyOtp(@Req() req: Request, @Body() body: any) {
