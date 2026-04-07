@@ -82,13 +82,11 @@ export class BurningController {
   }
 
   /**
-   * @deprecated POST /burning/otp/generate is no longer part of the active flow.
+   * POST /burning/otp/generate  (App-facing — no MAC JWT required)
    *
-   * OTP is now generated automatically inside POST /burning/request-transaction
-   * and delivered to the customer via push notification. The customer shares the
-   * OTP with the cashier who passes it in POST /burning/confirm-transaction as { otp }.
-   *
-   * This route is kept for backwards compatibility only.
+   * Customer taps "Generate Redemption Code" on the app screen.
+   * The generated OTP is stored unlinked until the cashier calls
+   * request-transaction, which links it automatically.
    */
   @Post("otp/generate")
   async generateOtp(@Body() body: any) {
@@ -96,12 +94,10 @@ export class BurningController {
   }
 
   /**
-   * @deprecated POST /burning/otp/verify is no longer part of the active flow.
+   * POST /burning/otp/verify  (MAC-facing — requires Rusty JWT)
    *
-   * OTP verification is now handled inside POST /burning/confirm-transaction.
-   * Pass { transaction_id, burn_point, otp } to confirm-transaction instead.
-   *
-   * This route is kept for backwards compatibility only.
+   * Legacy standalone verify — kept for backwards compatibility.
+   * In the current flow, OTP verification happens inside confirm-transaction.
    */
   @Post("otp/verify")
   async verifyOtp(@Req() req: Request, @Body() body: any) {
