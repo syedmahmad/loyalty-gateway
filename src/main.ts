@@ -12,6 +12,7 @@ import {
   VersioningType,
 } from "@nestjs/common";
 import * as bodyParser from "body-parser";
+import { V1HttpExceptionFilter } from "./filters/v1-http-exception.filter";
 
 // Helper function to recursively flatten nested validation errors
 function flattenValidationErrors(
@@ -38,6 +39,7 @@ function flattenValidationErrors(
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.useGlobalInterceptors(new TimeoutInterceptor());
+  app.useGlobalFilters(new V1HttpExceptionFilter());
   app.use(bodyParser.json({ limit: "100mb" }));
   app.use(bodyParser.urlencoded({ limit: "100mb", extended: true }));
   app.enableCors({
