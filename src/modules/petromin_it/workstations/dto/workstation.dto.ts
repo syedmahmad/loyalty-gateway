@@ -51,6 +51,21 @@ export class GetAllServicesDto {
   @IsOptional()
   @Type(() => Boolean)
   @IsBoolean()
+  visibleOnWeb?: boolean;
+
+  @IsOptional()
+  @Type(() => Boolean)
+  @IsBoolean()
+  visibleOnApp?: boolean;
+
+  @IsOptional()
+  @Type(() => Boolean)
+  @IsBoolean()
+  visibleOnGms?: boolean;
+
+  @IsOptional()
+  @Type(() => Boolean)
+  @IsBoolean()
   is_recommended?: boolean;
 }
 export class GetGoogleReviewsDto {

@@ -1,5 +1,6 @@
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
-
+/* eslint-disable @typescript-eslint/no-unsafe-call */
 import {
   BadRequestException,
   Body,
@@ -8,6 +9,7 @@ import {
   Param,
   Post,
   Req,
+  UnauthorizedException,
   UploadedFile,
   UploadedFiles,
   UseInterceptors,
@@ -17,12 +19,60 @@ import { BulkCreateCustomerDto } from "../dto/create-customer.dto";
 import { TenantMapper } from "src/mappers/tenantMapper";
 import { BurnPointsDto, BurnWithCampaignDto } from "../dto/burn-points.dto";
 import { EarnPointsDto } from "../dto/earn-points.dto";
-import { CustomerDto } from "../dto/customer.dto";
+import { CustomerDto, CustomerRewardHistoryDto } from "../dto/customer.dto";
 import { FileInterceptor, FilesInterceptor } from "@nestjs/platform-express";
+import * as jwt from "jsonwebtoken";
+import { CrossSystemAccessible } from "src/decorators/cross-system-accessible.decorator";
 
 @Controller("customer")
 export class CustomerController {
   constructor(private readonly service: CustomerService) {}
+
+  @Get(":uuid")
+  async getCustomer(@Req() req: Request, @Param("uuid") uuid: string) {
+    const authHeader = req.headers["authorization"];
+
+    if (!authHeader) {
+      throw new UnauthorizedException("Missing Authorization header");
+    }
+
+    const token = authHeader.split(" ")[1];
+
+    const decoded: any = jwt.decode(token);
+    // Check both lowercase and capitalized property variants
+    const name = decoded?.name || decoded?.Name;
+    const iss = decoded?.iss || decoded?.Iss;
+    if (!decoded || !(name === "Dragon" && iss === "Loyalty")) {
+      throw new UnauthorizedException(
+        `Invalid token in payload: ${JSON.stringify(decoded)}`,
+      );
+    }
+    return await this.service.getCustomer(uuid);
+  }
+
+  // Petromin Express
+  @Post("/PE/invoices")
+  async getCustomerPEInvoices(@Req() req: Request, @Body() filters: any) {
+    const authHeader = req.headers["authorization"];
+
+    if (!authHeader) {
+      throw new UnauthorizedException("Missing Authorization header");
+    }
+
+    const token = authHeader.split(" ")[1];
+
+    const decoded: any = jwt.decode(token);
+    // Check both lowercase and capitalized property variants
+    const name = decoded?.name || decoded?.Name;
+    const iss = decoded?.iss || decoded?.Iss;
+    if (!decoded || !(name === "Dragon" && iss === "Loyalty")) {
+      throw new UnauthorizedException(
+        `Invalid token in payload: ${JSON.stringify(decoded)}`,
+      );
+    }
+    return await this.service.getCustomerPEInvoices(filters);
+  }
+
   @Get("/scan-qr/:uuid")
   async scanQr(@Req() req: Request, @Param("uuid") uuid: string) {
     return await this.service.scanQr(req, uuid);
@@ -32,7 +82,7 @@ export class CustomerController {
   async syc(@Req() req: Request, @Body() dto: BulkCreateCustomerDto) {
     if (dto.customers.length > 200) {
       throw new BadRequestException(
-        "A maximum of 200 records can be synced at one time. Please reduce the number of records and try again."
+        "A maximum of 200 records can be synced at one time. Please reduce the number of records and try again.",
       );
     }
     const tenant: string = req["tenant"];
@@ -56,6 +106,12 @@ export class CustomerController {
     return await this.service.burnPointsWithCampaign(body);
   }
 
+  @CrossSystemAccessible()
+  @Post("reward-history")
+  async getRewardHistory(@Body() dto: CustomerRewardHistoryDto) {
+    return await this.service.getRewardHistory(dto);
+  }
+
   @Post("")
   async customerInfo(@Req() req: Request, @Body() body: CustomerDto) {
     return await this.service.customerInfo(req, body);
@@ -66,7 +122,7 @@ export class CustomerController {
   async uploadProfileImage(
     @Req() req: Request,
     @Param("customerId") customerId: string,
-    @UploadedFile() file: Express.Multer.File
+    @UploadedFile() file: Express.Multer.File,
   ) {
     return await this.service.uploadProfileImage(req, customerId, file);
   }
@@ -75,7 +131,7 @@ export class CustomerController {
   @UseInterceptors(FilesInterceptor("files"))
   async uploadVehicleImage(
     @Param("customerId") customerId: string,
-    @UploadedFiles() files: Express.Multer.File[]
+    @UploadedFiles() files: Express.Multer.File[],
   ) {
     return await this.service.uploadVehicleImage(customerId, files);
   }

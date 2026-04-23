@@ -91,7 +91,7 @@ export class VehiclesService {
         },
         {
           headers: {
-            "auth-key": process.env.DRAGON_WORKSHOPS_AUTH_KEY,
+            "auth-key": process.env.DRAGON_AUTH_KEY,
             "Content-Type": "application/json",
           },
         },

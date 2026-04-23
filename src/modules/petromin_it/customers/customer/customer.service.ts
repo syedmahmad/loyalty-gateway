@@ -14,7 +14,7 @@ import * as FormData from "form-data";
 import { TiersService } from "src/modules/petromin_it/tiers/tiers/tiers.service";
 import { DataSource } from "typeorm";
 import { BurnWithCampaignDto } from "../dto/burn-points.dto";
-import { CustomerDto } from "../dto/customer.dto";
+import { CustomerDto, CustomerRewardHistoryDto } from "../dto/customer.dto";
 
 @Injectable()
 export class CustomerService {
@@ -22,6 +22,35 @@ export class CustomerService {
     private readonly tierService: TiersService,
     private readonly dataSource: DataSource
   ) {}
+
+  async getCustomer(uuid: string) {
+    try {
+      const res = await axios.get(
+        `${process.env.API_BASE_URL}/customers/${uuid}/profile/dragon`,
+      );
+      return res.data;
+    } catch (error) {
+      throw new HttpException(
+        error.response?.data || "customer fetch failed",
+        error.response?.status || 500,
+      );
+    }
+  }
+
+  async getCustomerPEInvoices(filters: any) {
+    try {
+      const res = await axios.post(
+        `${process.env.API_BASE_URL}/resty-invoices`,
+        filters,
+      );
+      return res.data;
+    } catch (error) {
+      throw new HttpException(
+        error.response?.data || "failed to fetch invoices.",
+        error.response?.status || 500,
+      );
+    }
+  }
 
   async scanQr(req: any, uuid: string) {
     try {
@@ -157,6 +186,21 @@ export class CustomerService {
         "Failed to upload customer profile image";
 
       throw new BadRequestException(error?.response?.data || message);
+    }
+  }
+
+  async getRewardHistory(body: CustomerRewardHistoryDto) {
+    try {
+      const res = await axios.post(
+        `${process.env.API_BASE_URL}/customers/reward-history`,
+        body,
+      );
+      return res.data;
+    } catch (error) {
+      throw new HttpException(
+        error.response?.data || "Failed to fetch reward history",
+        error.response?.status || 500,
+      );
     }
   }
 

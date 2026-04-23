@@ -1,4 +1,4 @@
-import { IsString, Matches } from "class-validator";
+import { IsNotEmpty, IsString, Matches } from "class-validator";
 
 export class CustomerDto {
   @IsString()
@@ -10,4 +10,14 @@ export class CustomerDto {
       "Phone must be a valid number from Saudi (+9665XXXXXXXX), Pakistan (+92XXXXXXXXXX), or India (+91XXXXXXXXXX)",
   })
   customer_phone_number: string;
+}
+
+export class CustomerRewardHistoryDto {
+  @IsNotEmpty()
+  @IsString()
+  mobile_number: string;
+
+  @IsNotEmpty()
+  @IsString()
+  lang_code: string;
 }
